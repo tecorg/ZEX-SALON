@@ -175,6 +175,25 @@ Namespace SalonPOS.Helpers
         End Function
 
         ''' <summary>
+        ''' Retrieves the official application icon from brand/zex_salon.ico or LOGOSALON.png.
+        ''' </summary>
+        Public Shared Function GetAppIcon() As Icon
+            Try
+                Dim icoPath As String = Path.Combine(_baseAssetPath, "brand", "zex_salon.ico")
+                If File.Exists(icoPath) Then
+                    Return New Icon(icoPath)
+                End If
+
+                Dim logoBmp As Bitmap = GetBrandAsset("zex_logo")
+                If logoBmp IsNot Nothing Then
+                    Return Icon.FromHandle(logoBmp.GetHicon())
+                End If
+            Catch
+            End Try
+            Return Nothing
+        End Function
+
+        ''' <summary>
         ''' Loads the general app background (backgrounds/app_base.png).
         ''' </summary>
         Public Shared Function GetAppBaseBackground() As Bitmap

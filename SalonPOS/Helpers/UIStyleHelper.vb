@@ -157,6 +157,11 @@ Namespace SalonPOS.Helpers
                 If prop IsNot Nothing Then prop.SetValue(form, True, Nothing)
             Catch
             End Try
+            Try
+                Dim appIcon = ZexAssetManager.GetAppIcon()
+                If appIcon IsNot Nothing Then form.Icon = appIcon
+            Catch
+            End Try
         End Sub
 
         ''' <summary>
@@ -233,6 +238,161 @@ Namespace SalonPOS.Helpers
             btn.Font = KufamFontManager.GetSemiBold(12.0F)
             btn.Cursor = Cursors.Hand
         End Sub
+
+        ''' <summary>
+        ''' Applies luxury pill shape (CornerRadius = 50px) to button with smooth hover glow and anti-aliased curves.
+        ''' </summary>
+        Public Shared Sub ApplyPillButton(btn As Button, bg As Color, fg As Color, Optional cornerRadius As Integer = 50)
+            btn.FlatStyle = FlatStyle.Flat
+            btn.FlatAppearance.BorderSize = 0
+            btn.BackColor = Color.Transparent
+            btn.ForeColor = fg
+            btn.Cursor = Cursors.Hand
+            btn.Font = KufamFontManager.GetSemiBold(11.5F)
+
+            Dim isHovered As Boolean = False
+            AddHandler btn.MouseEnter, Sub()
+                                           isHovered = True
+                                           btn.Invalidate()
+                                       End Sub
+            AddHandler btn.MouseLeave, Sub()
+                                           isHovered = False
+                                           btn.Invalidate()
+                                       End Sub
+
+            AddHandler btn.Paint, Sub(s, e)
+                                      Dim g = e.Graphics
+                                      g.SmoothingMode = SmoothingMode.AntiAlias
+                                      Dim glowMargin = 2
+                                      Dim drawRect = New Rectangle(glowMargin, glowMargin, btn.Width - (glowMargin * 2) - 1, btn.Height - (glowMargin * 2) - 1)
+                                      Dim rad = Math.Min(cornerRadius, drawRect.Height \ 2)
+
+                                      Using path = GetRoundedPath(drawRect, rad)
+                                          Dim fillCol = If(isHovered, Color.FromArgb(Math.Min(255, bg.R + 25), Math.Min(255, bg.G + 25), Math.Min(255, bg.B + 25)), bg)
+                                          Using brFill As New SolidBrush(fillCol)
+                                              g.FillPath(brFill, path)
+                                          End Using
+
+                                          If isHovered Then
+                                              Using pGlow As New Pen(Color.FromArgb(90, ThemeManager.AmberGlow), 2.5F)
+                                                  g.DrawPath(pGlow, path)
+                                              End Using
+                                          Else
+                                              Using pBorder As New Pen(Color.FromArgb(60, 60, 68), 1.0F)
+                                                  g.DrawPath(pBorder, path)
+                                              End Using
+                                          End If
+
+                                          Using brText As New SolidBrush(fg),
+                                                sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
+                                              g.DrawString(btn.Text, btn.Font, brText, drawRect, sf)
+                                          End Using
+                                      End Using
+                                  End Sub
+        End Sub
+
+        ''' <summary>
+        ''' Applies luxury pill shape (CornerRadius = 50px), blurred neon glow on hover,
+        ''' and persistent neon glow when active/focused.
+        ''' </summary>
+        Public Shared Sub ApplyPillContainerStyle(pnl As Panel, Optional cornerRadius As Integer = 50)
+            pnl.BorderStyle = BorderStyle.None
+            pnl.BackColor = Color.Transparent
+            Try
+                Dim prop = GetType(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance Or System.Reflection.BindingFlags.NonPublic)
+                If prop IsNot Nothing Then prop.SetValue(pnl, True, Nothing)
+            Catch
+            End Try
+
+            Dim isHovered As Boolean = False
+            Dim isFocused As Boolean = False
+
+            AddHandler pnl.MouseEnter, Sub()
+                                           isHovered = True
+                                           pnl.Invalidate()
+                                       End Sub
+            AddHandler pnl.MouseLeave, Sub()
+                                           If Not pnl.ClientRectangle.Contains(pnl.PointToClient(Cursor.Position)) Then
+                                               isHovered = False
+                                               pnl.Invalidate()
+                                           End If
+                                       End Sub
+
+            For Each ctrl As Control In pnl.Controls
+                AddHandler ctrl.MouseEnter, Sub()
+                                                isHovered = True
+                                                pnl.Invalidate()
+                                            End Sub
+                AddHandler ctrl.MouseLeave, Sub()
+                                                If Not pnl.ClientRectangle.Contains(pnl.PointToClient(Cursor.Position)) Then
+                                                    isHovered = False
+                                                    pnl.Invalidate()
+                                                End If
+                                            End Sub
+                AddHandler ctrl.GotFocus, Sub()
+                                              isFocused = True
+                                              pnl.Invalidate()
+                                          End Sub
+                AddHandler ctrl.LostFocus, Sub()
+                                               isFocused = False
+                                               pnl.Invalidate()
+                                           End Sub
+            Next
+
+            AddHandler pnl.Paint, Sub(s, e)
+                                      Dim g = e.Graphics
+                                      g.SmoothingMode = SmoothingMode.AntiAlias
+                                      Dim glowMargin = 3
+                                      Dim drawRect = New Rectangle(glowMargin, glowMargin, pnl.Width - (glowMargin * 2) - 1, pnl.Height - (glowMargin * 2) - 1)
+                                      Dim rad = Math.Min(cornerRadius, drawRect.Height \ 2)
+
+                                      Using path = GetRoundedPath(drawRect, rad)
+                                          Using brFill As New SolidBrush(Color.FromArgb(200, 22, 22, 26))
+                                              g.FillPath(brFill, path)
+                                          End Using
+
+                                          If isFocused Then
+                                              Using pBlur1 As New Pen(Color.FromArgb(45, ThemeManager.Accent), 6.0F)
+                                                  g.DrawPath(pBlur1, path)
+                                              End Using
+                                              Using pBlur2 As New Pen(Color.FromArgb(110, ThemeManager.AmberGlow), 3.0F)
+                                                  g.DrawPath(pBlur2, path)
+                                              End Using
+                                              Using pSharp As New Pen(ThemeManager.Accent, 1.8F)
+                                                  g.DrawPath(pSharp, path)
+                                              End Using
+                                          ElseIf isHovered Then
+                                              Using pBlur1 As New Pen(Color.FromArgb(35, ThemeManager.Accent), 5.0F)
+                                                  g.DrawPath(pBlur1, path)
+                                              End Using
+                                              Using pBlur2 As New Pen(Color.FromArgb(85, ThemeManager.AmberGlow), 2.5F)
+                                                  g.DrawPath(pBlur2, path)
+                                              End Using
+                                              Using pEdge As New Pen(Color.FromArgb(220, ThemeManager.Accent), 1.2F)
+                                                  g.DrawPath(pEdge, path)
+                                              End Using
+                                          Else
+                                              Using pNormal As New Pen(Color.FromArgb(60, 60, 68), 1.0F)
+                                                  g.DrawPath(pNormal, path)
+                                              End Using
+                                          End If
+                                      End Using
+                                  End Sub
+        End Sub
+
+        Public Shared Function GetRoundedPath(rect As Rectangle, radius As Integer) As GraphicsPath
+            Dim path As New GraphicsPath()
+            Dim d As Integer = radius * 2
+            If d > rect.Height Then d = rect.Height
+            If d > rect.Width Then d = rect.Width
+
+            path.AddArc(rect.X, rect.Y, d, d, 180, 90)
+            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90)
+            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90)
+            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90)
+            path.CloseFigure()
+            Return path
+        End Function
 
         ''' <summary>
         ''' Applies executive ZEX SALON luxury dark styling to DataGridView controls across all screens.

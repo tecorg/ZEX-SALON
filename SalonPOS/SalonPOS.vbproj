@@ -102,6 +102,9 @@
     <Compile Include="Controls\ServiceCardControl.vb" />
     <Compile Include="Controls\ExtraToggleButton.vb" />
     <Compile Include="Controls\ZexButton.vb" />
+    <Compile Include="Controls\ZexInputBox.vb" />
+    <Compile Include="Controls\ZexComboBox.vb" />
+    <Compile Include="Controls\ZexDatePicker.vb" />
     <Compile Include="Forms\FrmMain.vb" />
     <Compile Include="Forms\FrmDashboardChairs.vb" />
     <Compile Include="Forms\FrmStartServiceModal.vb" />

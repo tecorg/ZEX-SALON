@@ -172,7 +172,7 @@ Namespace SalonPOS.Forms
                 .Margin = New Padding(4, 0, 4, 0),
                 .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlatWithBorder(btnWalkInCustomer, ThemeManager.Surface, ThemeManager.AmberGlow, ThemeManager.Accent, 1)
+            UIStyleHelper.ApplyPillButton(btnWalkInCustomer, ThemeManager.Surface, ThemeManager.AmberGlow, 50)
             AddHandler btnWalkInCustomer.Click, Sub()
                                                     _selectedCustomer = New Customer With {.Id = 0, .Name = "عميل نقدي", .Phone = ""}
                                                     btnWalkInCustomer.Text = "عميل نقدي ✓"
@@ -184,16 +184,16 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Right,
                 .Width = 280,
                 .Height = 38,
-                .BackColor = ThemeManager.Surface,
-                .BorderStyle = BorderStyle.FixedSingle,
-                .Padding = New Padding(6, 6, 6, 4),
+                .BackColor = Color.Transparent,
+                .Padding = New Padding(14, 7, 14, 7),
                 .Margin = New Padding(4, 0, 4, 0)
             }
+            UIStyleHelper.ApplyPillContainerStyle(pnlCustomerSearchWrapper, 50)
 
             txtCustomerSearch = New TextBox With {
                 .Dock = DockStyle.Fill,
                 .BorderStyle = BorderStyle.None,
-                .BackColor = ThemeManager.Surface,
+                .BackColor = Color.FromArgb(22, 22, 26),
                 .ForeColor = ThemeManager.TextColor,
                 .Font = KufamFontManager.GetRegular(11.0F),
                 .RightToLeft = RightToLeft.Yes,
@@ -222,12 +222,12 @@ Namespace SalonPOS.Forms
             btnAddNewCustomerInline = New Button With {
                 .Text = "+ عميل جديد",
                 .Dock = DockStyle.Right,
-                .Width = 115,
+                .Width = 120,
                 .Height = 38,
                 .Margin = New Padding(4, 0, 4, 0),
                 .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlatWithBorder(btnAddNewCustomerInline, ThemeManager.Surface, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
+            UIStyleHelper.ApplyPillButton(btnAddNewCustomerInline, ThemeManager.SurfaceElevated, ThemeManager.TextColor, 50)
             AddHandler btnAddNewCustomerInline.Click, AddressOf ToggleInlineNewCustomerPanel
 
             lblInlineWarn = New Label With {
@@ -309,10 +309,10 @@ Namespace SalonPOS.Forms
 
             Dim pnlSearchBorder As New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = ThemeManager.Surface,
-                .BorderStyle = BorderStyle.FixedSingle,
-                .Padding = New Padding(8, 4, 8, 4)
+                .BackColor = Color.Transparent,
+                .Padding = New Padding(14, 6, 14, 6)
             }
+            UIStyleHelper.ApplyPillContainerStyle(pnlSearchBorder, 50)
 
             Dim lblSearchIcon As New Label With {
                 .Dock = DockStyle.Right,
@@ -327,7 +327,7 @@ Namespace SalonPOS.Forms
             txtSearchService = New TextBox With {
                 .Dock = DockStyle.Fill,
                 .BorderStyle = BorderStyle.None,
-                .BackColor = ThemeManager.Surface,
+                .BackColor = Color.FromArgb(22, 22, 26),
                 .ForeColor = ThemeManager.TextColor,
                 .Font = KufamFontManager.GetRegular(11.5F),
                 .RightToLeft = RightToLeft.Yes,

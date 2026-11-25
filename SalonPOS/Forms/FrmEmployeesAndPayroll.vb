@@ -3,6 +3,7 @@ Imports System.Collections.Generic
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
+Imports SalonPOS.Controls
 Imports SalonPOS.Data.Repositories
 Imports SalonPOS.Helpers
 Imports SalonPOS.Models
@@ -30,12 +31,12 @@ Namespace SalonPOS.Forms
         Private pnlPayrollContent As Panel
 
         ' --- TAB 1: Employees Controls ---
-        Private txtEmpName As TextBox
-        Private txtEmpPhone As TextBox
-        Private cboEmpJobTitle As ComboBox
-        Private txtEmpBaseSalary As TextBox
-        Private txtEmpCommission As TextBox
-        Private dtpHireDate As DateTimePicker
+        Private txtEmpName As ZexInputBox
+        Private txtEmpPhone As ZexInputBox
+        Private cboEmpJobTitle As ZexComboBox
+        Private txtEmpBaseSalary As ZexInputBox
+        Private txtEmpCommission As ZexInputBox
+        Private dtpHireDate As ZexDatePicker
         Private chkEmpActive As CheckBox
         Private btnSaveEmp As Button
         Private btnClearEmp As Button
@@ -196,7 +197,7 @@ Namespace SalonPOS.Forms
             ' Entry Form Card (Top)
             Dim pnlEmpForm As New Panel With {
                 .Dock = DockStyle.Top,
-                .Height = 170,
+                .Height = 185,
                 .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(16, 10, 16, 10),
                 .Margin = New Padding(0, 0, 0, 10)
@@ -214,7 +215,7 @@ Namespace SalonPOS.Forms
             ' Row 1: 4 columns TableLayoutPanel (Name, Phone, Job Title, Hire Date)
             Dim tblRow1 As New TableLayoutPanel With {
                 .Dock = DockStyle.Top,
-                .Height = 62,
+                .Height = 68,
                 .ColumnCount = 4,
                 .RowCount = 2,
                 .RightToLeft = RightToLeft.Yes,
@@ -225,23 +226,23 @@ Namespace SalonPOS.Forms
             tblRow1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 26.0F))
             tblRow1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 24.0F))
             tblRow1.RowStyles.Add(New RowStyle(SizeType.Absolute, 24.0F))
-            tblRow1.RowStyles.Add(New RowStyle(SizeType.Absolute, 36.0F))
+            tblRow1.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F))
 
             ' Col 0: Name
             Dim lblN As New Label With {.Text = "اسم الموظف / المصفف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpName = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
+            txtEmpName = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 38, .Placeholder = "اسم الموظف بالكامل..."}
             tblRow1.Controls.Add(lblN, 0, 0)
             tblRow1.Controls.Add(txtEmpName, 0, 1)
 
             ' Col 1: Phone
             Dim lblP As New Label With {.Text = "رقم الهاتف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpPhone = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
+            txtEmpPhone = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 38, .Placeholder = "رقم الهاتف..."}
             tblRow1.Controls.Add(lblP, 1, 0)
             tblRow1.Controls.Add(txtEmpPhone, 1, 1)
 
             ' Col 2: Job Title
             Dim lblJ As New Label With {.Text = "المسمى الوظيفي:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            cboEmpJobTitle = New ComboBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
+            cboEmpJobTitle = New ZexComboBox With {.Dock = DockStyle.Fill, .Height = 38}
             cboEmpJobTitle.Items.AddRange(New String() {"كوافير رئيسي", "مصفف شعر", "حلاق رجالي", "خبير عناية وبشرة", "مساعد تصفيف", "محاسب / كاشير", "عامل نظافة وضيافة"})
             cboEmpJobTitle.SelectedIndex = 0
             tblRow1.Controls.Add(lblJ, 2, 0)
@@ -249,14 +250,14 @@ Namespace SalonPOS.Forms
 
             ' Col 3: Hire Date
             Dim lblH As New Label With {.Text = "تاريخ التعيين:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            dtpHireDate = New DateTimePicker With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(10.5F), .Format = DateTimePickerFormat.Short}
+            dtpHireDate = New ZexDatePicker With {.Dock = DockStyle.Fill, .Height = 38}
             tblRow1.Controls.Add(lblH, 3, 0)
             tblRow1.Controls.Add(dtpHireDate, 3, 1)
 
             ' Row 2: Salaries, Commission, Active Checkbox, and Action Buttons
             Dim flowRow2 As New FlowLayoutPanel With {
                 .Dock = DockStyle.Top,
-                .Height = 52,
+                .Height = 56,
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
                 .Padding = New Padding(0, 8, 0, 0),
@@ -264,17 +265,17 @@ Namespace SalonPOS.Forms
             }
 
             Dim lblSal = New Label With {.Text = "الراتب الأساسي (ج.م):", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 145, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpBaseSalary = New TextBox With {.Width = 110, .Font = KufamFontManager.GetBold(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .Text = "3500", .RightToLeft = RightToLeft.Yes}
+            txtEmpBaseSalary = New ZexInputBox With {.Width = 115, .Height = 38, .Text = "3500"}
             Dim lblComm = New Label With {.Text = "نسبة العمولة %:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 115, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpCommission = New TextBox With {.Width = 80, .Font = KufamFontManager.GetBold(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .Text = "10.0", .RightToLeft = RightToLeft.Yes}
-            chkEmpActive = New CheckBox With {.Text = "نشط / على رأس العمل", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Checked = True, .Width = 170}
+            txtEmpCommission = New ZexInputBox With {.Width = 95, .Height = 38, .Text = "10.0"}
+            chkEmpActive = New CheckBox With {.Text = "نشط / على رأس العمل", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Checked = True, .Width = 170, .Height = 38}
 
             btnSaveEmp = New Button With {.Width = 150, .Height = 38, .Text = "💾 حفظ الموظف", .Font = KufamFontManager.GetBold(11.5F), .Margin = New Padding(12, 0, 6, 0)}
-            UIStyleHelper.ApplyButtonFlat(btnSaveEmp, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
+            UIStyleHelper.ApplyPillButton(btnSaveEmp, ThemeManager.Accent, Color.FromArgb(11, 11, 11), 50)
             AddHandler btnSaveEmp.Click, AddressOf OnSaveEmployeeClicked
 
             btnClearEmp = New Button With {.Width = 100, .Height = 38, .Text = "🔄 تفريغ", .Font = KufamFontManager.GetSemiBold(11.0F), .Margin = New Padding(4, 0, 4, 0)}
-            UIStyleHelper.ApplyButtonFlat(btnClearEmp, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
+            UIStyleHelper.ApplyPillButton(btnClearEmp, ThemeManager.SurfaceElevated, ThemeManager.TextColor, 50)
             AddHandler btnClearEmp.Click, AddressOf ClearEmployeeForm
 
             flowRow2.Controls.Add(lblSal)
@@ -458,7 +459,7 @@ Namespace SalonPOS.Forms
                 .Font = KufamFontManager.GetBold(11.5F),
                 .Margin = New Padding(10, 0, 10, 0)
             }
-            UIStyleHelper.ApplyButtonFlat(btnMarkAllPresent, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
+            UIStyleHelper.ApplyPillButton(btnMarkAllPresent, ThemeManager.Accent, Color.FromArgb(11, 11, 11), 50)
             AddHandler btnMarkAllPresent.Click, AddressOf OnMarkAllPresentClicked
 
             btnRefreshAttendance = New Button With {
@@ -467,7 +468,7 @@ Namespace SalonPOS.Forms
                 .Text = "🔄 تحديث",
                 .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnRefreshAttendance, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
+            UIStyleHelper.ApplyPillButton(btnRefreshAttendance, ThemeManager.SurfaceElevated, ThemeManager.TextColor, 50)
             AddHandler btnRefreshAttendance.Click, Sub() LoadAttendanceGrid()
 
             flowAtt.Controls.Add(lblD)
@@ -717,7 +718,7 @@ Namespace SalonPOS.Forms
             Dim pnlBtn As New FlowLayoutPanel With {.Width = 330, .Height = 55, .FlowDirection = FlowDirection.LeftToRight, .RightToLeft = RightToLeft.Yes, .Margin = New Padding(8, 0, 0, 0)}
             chkAdvAsExpense = New CheckBox With {.Text = "تسجيل كمصروف من درج الكاشير", .Font = KufamFontManager.GetSemiBold(10.5F), .ForeColor = ThemeManager.TextColor, .Checked = True, .Width = 240, .Height = 22}
             btnSaveAdv = New Button With {.Width = 150, .Height = 36, .Text = "💵 صرف السلفة", .Font = KufamFontManager.GetBold(11.0F)}
-            UIStyleHelper.ApplyButtonFlat(btnSaveAdv, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
+            UIStyleHelper.ApplyPillButton(btnSaveAdv, ThemeManager.Accent, ThemeManager.TextDarkOnAccent, 50)
             AddHandler btnSaveAdv.Click, AddressOf OnSaveAdvanceClicked
 
             pnlBtn.Controls.Add(chkAdvAsExpense)
@@ -980,7 +981,7 @@ Namespace SalonPOS.Forms
                 .Font = KufamFontManager.GetBold(11.5F),
                 .Margin = New Padding(12, 0, 12, 0)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCalcPayroll, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
+            UIStyleHelper.ApplyPillButton(btnCalcPayroll, ThemeManager.Accent, ThemeManager.TextDarkOnAccent, 50)
             AddHandler btnCalcPayroll.Click, Sub() LoadPayrollSummary()
 
             flowMonth.Controls.Add(dtpPayrollMonth)

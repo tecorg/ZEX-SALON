@@ -67,11 +67,19 @@ Namespace SalonPOS.Forms
             lblSalonTitle = New Label With {
                 .Dock = DockStyle.Right,
                 .AutoSize = False,
-                .Width = 220,
+                .Width = 160,
                 .Font = KufamFontManager.GetBold(15.0F),
                 .ForeColor = ThemeManager.AmberGlow,
                 .Text = "ZEX SALON",
                 .TextAlign = ContentAlignment.MiddleRight
+            }
+
+            Dim picLogo As New PictureBox With {
+                .Dock = DockStyle.Right,
+                .Width = 46,
+                .SizeMode = PictureBoxSizeMode.Zoom,
+                .Padding = New Padding(4, 4, 8, 4),
+                .Image = ZexAssetManager.GetBrandAsset("zex_logo")
             }
 
             lblDateTime = New Label With {
@@ -108,6 +116,7 @@ Namespace SalonPOS.Forms
             pnlHeader.Controls.Add(lblLicenseBadge)
             pnlHeader.Controls.Add(lblDateTime)
             pnlHeader.Controls.Add(lblSalonTitle)
+            pnlHeader.Controls.Add(picLogo)
 
             ' Top Header Orange Border Accent (#E65100)
             pnlGoldBorder = New Panel With {
