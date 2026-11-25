@@ -39,20 +39,21 @@ Namespace SalonPOS.Forms
             pnlSummary = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 85,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(15, 10, 15, 10)
             }
 
             Dim flowSummary As New FlowLayoutPanel With {
                 .Dock = DockStyle.Fill,
-                .FlowDirection = FlowDirection.RightToLeft
+                .FlowDirection = FlowDirection.RightToLeft,
+                .BackColor = ThemeManager.Surface
             }
 
-            lblSalesVal = CreateMetricCard(flowSummary, "المبيعات اليوم", "0 ج.م", UIStyleHelper.PrimaryColor)
-            lblCustVal = CreateMetricCard(flowSummary, "عدد العملاء", "0", Color.FromArgb(142, 68, 173))
-            lblSrvVal = CreateMetricCard(flowSummary, "الخدمات المنفذة", "0", Color.FromArgb(39, 174, 96))
-            lblExpVal = CreateMetricCard(flowSummary, "المصروفات", "0 ج.م", Color.FromArgb(211, 84, 0))
-            lblNetVal = CreateMetricCard(flowSummary, "صافي اليوم", "0 ج.م", Color.FromArgb(44, 62, 80))
+            lblSalesVal = CreateMetricCard(flowSummary, "المبيعات اليوم", "0 ج.م", ThemeManager.AmberGlow)
+            lblCustVal = CreateMetricCard(flowSummary, "عدد العملاء", "0", ThemeManager.TextColor)
+            lblSrvVal = CreateMetricCard(flowSummary, "الخدمات المنفذة", "0", ThemeManager.AmberGlow)
+            lblExpVal = CreateMetricCard(flowSummary, "المصروفات", "0 ج.م", ThemeManager.Accent)
+            lblNetVal = CreateMetricCard(flowSummary, "صافي اليوم", "0 ج.م", ThemeManager.AmberGlow)
 
             pnlSummary.Controls.Add(flowSummary)
 
@@ -62,7 +63,7 @@ Namespace SalonPOS.Forms
                 .AutoScroll = True,
                 .Padding = New Padding(20),
                 .FlowDirection = FlowDirection.RightToLeft,
-                .BackColor = UIStyleHelper.LightBgColor
+                .BackColor = ThemeManager.Background
             }
 
             Me.Controls.Add(flowChairs)
@@ -73,7 +74,7 @@ Namespace SalonPOS.Forms
             Dim pnl As New Panel With {
                 .Size = New Size(210, 65),
                 .Margin = New Padding(10, 0, 10, 0),
-                .BackColor = Color.FromArgb(248, 250, 252),
+                .BackColor = ThemeManager.SurfaceLight,
                 .BorderStyle = BorderStyle.FixedSingle
             }
 
@@ -81,15 +82,15 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 25,
                 .Text = title,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.DimGray,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
             Dim lblValue As New Label With {
                 .Dock = DockStyle.Fill,
                 .Text = initVal,
-                .Font = UIStyleHelper.FontPrice,
+                .Font = KufamFontManager.GetBold(15.0F),
                 .ForeColor = accentColor,
                 .TextAlign = ContentAlignment.MiddleCenter
             }

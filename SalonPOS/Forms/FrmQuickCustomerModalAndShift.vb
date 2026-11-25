@@ -26,19 +26,20 @@ Namespace SalonPOS.Forms
             Me.Text = "إضافة عميل جديد سريع"
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
             Me.MaximizeBox = False
+            Me.BackColor = ThemeManager.Background
 
-            Dim lblN As New Label With {.Text = "اسم العميل:", .Location = New Point(20, 20), .Size = New Size(320, 22), .Font = UIStyleHelper.FontBold}
-            txtName = New TextBox With {.Location = New Point(20, 45), .Size = New Size(320, 30), .Font = UIStyleHelper.FontRegular}
+            Dim lblN As New Label With {.Text = "اسم العميل:", .Location = New Point(20, 20), .Size = New Size(320, 22), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.TextColor}
+            txtName = New TextBox With {.Location = New Point(20, 45), .Size = New Size(320, 30), .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle}
 
-            Dim lblP As New Label With {.Text = "رقم الهاتف (اختياري):", .Location = New Point(20, 85), .Size = New Size(320, 22), .Font = UIStyleHelper.FontBold}
-            txtPhone = New TextBox With {.Location = New Point(20, 110), .Size = New Size(320, 30), .Font = UIStyleHelper.FontRegular}
+            Dim lblP As New Label With {.Text = "رقم الهاتف (اختياري):", .Location = New Point(20, 85), .Size = New Size(320, 22), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.TextColor}
+            txtPhone = New TextBox With {.Location = New Point(20, 110), .Size = New Size(320, 30), .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle}
 
-            btnSave = New Button With {.Text = "حفظ وإعادة التحديد", .Location = New Point(160, 160), .Size = New Size(180, 40)}
-            UIStyleHelper.ApplyButtonFlat(btnSave, UIStyleHelper.ActionGreen, Color.White)
+            btnSave = New Button With {.Text = "حفظ وإعادة التحديد", .Location = New Point(160, 160), .Size = New Size(180, 40), .Font = KufamFontManager.GetBold(11.0F)}
+            UIStyleHelper.ApplyButtonFlat(btnSave, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
             AddHandler btnSave.Click, AddressOf OnSaveClicked
 
-            btnCancel = New Button With {.Text = "إلغاء", .Location = New Point(20, 160), .Size = New Size(120, 40)}
-            UIStyleHelper.ApplyButtonFlat(btnCancel, Color.Gray, Color.White)
+            btnCancel = New Button With {.Text = "إلغاء", .Location = New Point(20, 160), .Size = New Size(120, 40), .Font = KufamFontManager.GetSemiBold(11.0F)}
+            UIStyleHelper.ApplyButtonFlat(btnCancel, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnCancel.Click, Sub() Me.Close()
 
             Me.Controls.Add(btnCancel)
@@ -92,24 +93,28 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 45,
                 .Text = $"بدء وردية جديدة باسم: {userName}",
-                .Font = UIStyleHelper.FontSubtitle,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(12.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter,
-                .BackColor = Color.FromArgb(240, 244, 248)
+                .BackColor = ThemeManager.Surface
             }
 
             Dim lblOpeningPrompt As New Label With {
                 .Text = "المبلغ الافتتاحي بالخزينة (العهدة الابتدائية):",
                 .Location = New Point(20, 60),
                 .Size = New Size(360, 25),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor
             }
 
             txtOpeningCash = New TextBox With {
                 .Location = New Point(20, 90),
                 .Size = New Size(360, 38),
-                .Font = UIStyleHelper.GetFont(14.0F, FontStyle.Bold),
+                .Font = KufamFontManager.GetBold(14.0F),
                 .RightToLeft = RightToLeft.Yes,
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
+                .BorderStyle = BorderStyle.FixedSingle,
                 .Text = "0.00"
             }
 
@@ -129,7 +134,7 @@ Namespace SalonPOS.Forms
                     .Margin = New Padding(3),
                     .Tag = p
                 }
-                UIStyleHelper.ApplyButtonFlat(btnP, Color.FromArgb(235, 240, 245), UIStyleHelper.ZexNavy)
+                UIStyleHelper.ApplyButtonFlat(btnP, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
                 AddHandler btnP.Click, Sub(senderObj, eArgs)
                                            txtOpeningCash.Text = $"{CType(CType(senderObj, Button).Tag, Double):N2}"
                                        End Sub
@@ -140,18 +145,18 @@ Namespace SalonPOS.Forms
                 .Text = "🔑 فتح الوردية الآن",
                 .Location = New Point(180, 205),
                 .Size = New Size(200, 48),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetBold(12.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnStartShift, Color.FromArgb(39, 174, 96), Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnStartShift, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
             AddHandler btnStartShift.Click, AddressOf OnStartShiftClicked
 
             btnCancel = New Button With {
                 .Text = "إلغاء",
                 .Location = New Point(20, 205),
                 .Size = New Size(140, 48),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCancel, Color.Gray, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCancel, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnCancel.Click, Sub() Me.Close()
 
             Me.Controls.Add(btnCancel)
@@ -212,17 +217,17 @@ Namespace SalonPOS.Forms
             lblShiftInfo = New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 45,
-                .Font = UIStyleHelper.FontSubtitle,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(13.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter,
                 .Text = "تقرير وتفاصيل أموال الوردية الحالية",
-                .BackColor = Color.FromArgb(240, 244, 248)
+                .BackColor = ThemeManager.Surface
             }
 
             Dim pnlInfo As New Panel With {
                 .Location = New Point(20, 55),
                 .Size = New Size(464, 300),
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .BorderStyle = BorderStyle.FixedSingle,
                 .Padding = New Padding(12),
                 .RightToLeft = RightToLeft.Yes
@@ -237,25 +242,25 @@ Namespace SalonPOS.Forms
                 Dim expectedCash As Double = openingCash + cashSales - expenses
                 Dim uName As String = If(Not String.IsNullOrEmpty(activeShift.UserName), activeShift.UserName, "الكاشير")
 
-                pnlInfo.Controls.Add(New Label With {.Text = $"رقم الوردية: #{activeShift.Id}  •  المسؤول: {uName}", .Location = New Point(10, 10), .Size = New Size(440, 25), .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy})
-                pnlInfo.Controls.Add(New Label With {.Text = $"وقت البدء: {activeShift.StartedAt:yyyy-MM-dd hh:mm tt}", .Location = New Point(10, 38), .Size = New Size(440, 22), .Font = UIStyleHelper.FontRegular, .ForeColor = Color.DimGray})
-                pnlInfo.Controls.Add(New Label With {.Text = $"💵 العهدة الافتتاحية بالدرج: {openingCash:N2} ج.م", .Location = New Point(10, 68), .Size = New Size(440, 24), .Font = UIStyleHelper.FontBold})
-                pnlInfo.Controls.Add(New Label With {.Text = $"🟢 إجمالي المبيعات النقدية (الكاش): +{cashSales:N2} ج.م", .Location = New Point(10, 96), .Size = New Size(440, 24), .Font = UIStyleHelper.FontBold, .ForeColor = Color.FromArgb(39, 174, 96)})
-                pnlInfo.Controls.Add(New Label With {.Text = $"💳 مبيعات البطاقات (الفيزا): {cardSales:N2} ج.م (غير مضافة للدرج)", .Location = New Point(10, 124), .Size = New Size(440, 22), .Font = UIStyleHelper.FontRegular, .ForeColor = Color.DimGray})
-                pnlInfo.Controls.Add(New Label With {.Text = $"📲 مبيعات التحويل الشبكي: {transferSales:N2} ج.م (غير مضافة للدرج)", .Location = New Point(10, 148), .Size = New Size(440, 22), .Font = UIStyleHelper.FontRegular, .ForeColor = Color.DimGray})
-                pnlInfo.Controls.Add(New Label With {.Text = $"🔴 إجمالي المصروفات المدفوعة: -{expenses:N2} ج.م", .Location = New Point(10, 174), .Size = New Size(440, 24), .Font = UIStyleHelper.FontBold, .ForeColor = Color.Red})
-                pnlInfo.Controls.Add(New Label With {.Text = $"------------------------------------------------------------", .Location = New Point(10, 202), .Size = New Size(440, 15)})
+                pnlInfo.Controls.Add(New Label With {.Text = $"رقم الوردية: #{activeShift.Id}  •  المسؤول: {uName}", .Location = New Point(10, 10), .Size = New Size(440, 25), .Font = KufamFontManager.GetBold(11.5F), .ForeColor = ThemeManager.AmberGlow})
+                pnlInfo.Controls.Add(New Label With {.Text = $"وقت البدء: {activeShift.StartedAt:yyyy-MM-dd hh:mm tt}", .Location = New Point(10, 38), .Size = New Size(440, 22), .Font = KufamFontManager.GetRegular(10.5F), .ForeColor = ThemeManager.TextMuted})
+                pnlInfo.Controls.Add(New Label With {.Text = $"💵 العهدة الافتتاحية بالدرج: {openingCash:N2} ج.م", .Location = New Point(10, 68), .Size = New Size(440, 24), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.TextColor})
+                pnlInfo.Controls.Add(New Label With {.Text = $"✦ إجمالي المبيعات النقدية (الكاش): +{cashSales:N2} ج.م", .Location = New Point(10, 96), .Size = New Size(440, 24), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.AmberGlow})
+                pnlInfo.Controls.Add(New Label With {.Text = $"💳 مبيعات البطاقات (الفيزا): {cardSales:N2} ج.م (غير مضافة للدرج)", .Location = New Point(10, 124), .Size = New Size(440, 22), .Font = KufamFontManager.GetRegular(10.5F), .ForeColor = ThemeManager.TextMuted})
+                pnlInfo.Controls.Add(New Label With {.Text = $"📲 مبيعات التحويل الشبكي: {transferSales:N2} ج.م (غير مضافة للدرج)", .Location = New Point(10, 148), .Size = New Size(440, 22), .Font = KufamFontManager.GetRegular(10.5F), .ForeColor = ThemeManager.TextMuted})
+                pnlInfo.Controls.Add(New Label With {.Text = $"• إجمالي المصروفات المدفوعة: -{expenses:N2} ج.م", .Location = New Point(10, 174), .Size = New Size(440, 24), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.DangerColor})
+                pnlInfo.Controls.Add(New Label With {.Text = $"------------------------------------------------------------", .Location = New Point(10, 202), .Size = New Size(440, 15), .ForeColor = ThemeManager.BorderColor})
 
                 lblExpectedCash = New Label With {
                     .Text = $"🧮 المبلغ المتوقع بالخزينة: {expectedCash:N2} ج.م",
                     .Location = New Point(10, 224),
                     .Size = New Size(440, 35),
-                    .Font = UIStyleHelper.GetFont(13.0F, FontStyle.Bold),
-                    .ForeColor = UIStyleHelper.ZexNavy
+                    .Font = KufamFontManager.GetBold(13.0F),
+                    .ForeColor = ThemeManager.AmberGlow
                 }
                 pnlInfo.Controls.Add(lblExpectedCash)
             Else
-                pnlInfo.Controls.Add(New Label With {.Text = "لا توجد وردية مفتوحة حالياً للنظام.", .Location = New Point(10, 80), .Size = New Size(440, 30), .Font = UIStyleHelper.FontBold, .ForeColor = Color.Red})
+                pnlInfo.Controls.Add(New Label With {.Text = "لا توجد وردية مفتوحة حالياً للنظام.", .Location = New Point(10, 80), .Size = New Size(440, 30), .Font = KufamFontManager.GetBold(11.5F), .ForeColor = ThemeManager.DangerColor})
             End If
 
             ' Actual Cash Entry Section
@@ -263,14 +268,18 @@ Namespace SalonPOS.Forms
                 .Text = "المبلغ الفعلي بالخزينة:",
                 .Location = New Point(260, 370),
                 .Size = New Size(220, 25),
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.TextColor,
                 .RightToLeft = RightToLeft.Yes
             }
 
             txtActualCash = New TextBox With {
                 .Location = New Point(260, 400),
                 .Size = New Size(220, 35),
-                .Font = UIStyleHelper.FontPrice,
+                .Font = KufamFontManager.GetBold(15.0F),
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
+                .BorderStyle = BorderStyle.FixedSingle,
                 .Text = If(activeShift IsNot Nothing, $"{(activeShift.OpeningCash + activeShift.CashSales - activeShift.TotalExpenses):N0}", "0")
             }
             AddHandler txtActualCash.TextChanged, Sub() CalculateVariance()
@@ -278,9 +287,10 @@ Namespace SalonPOS.Forms
             lblVariance = New Label With {
                 .Location = New Point(20, 370),
                 .Size = New Size(220, 65),
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(12.0F),
                 .TextAlign = ContentAlignment.MiddleCenter,
-                .BackColor = Color.FromArgb(245, 247, 250),
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.AmberGlow,
                 .Text = "الفرق: 0 ج.م"
             }
 
@@ -289,7 +299,8 @@ Namespace SalonPOS.Forms
                 .Location = New Point(20, 450),
                 .Size = New Size(464, 30),
                 .Checked = True,
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(10.5F),
+                .ForeColor = ThemeManager.TextColor,
                 .RightToLeft = RightToLeft.Yes
             }
 
@@ -297,18 +308,18 @@ Namespace SalonPOS.Forms
                 .Text = "🔒 تأكيد إغلاق الوردية والتصفية",
                 .Location = New Point(190, 490),
                 .Size = New Size(294, 50),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetBold(12.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCloseShift, Color.FromArgb(192, 57, 43), Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCloseShift, ThemeManager.DangerColor, Color.White)
             AddHandler btnCloseShift.Click, AddressOf OnCloseShiftClicked
 
             btnCancel = New Button With {
                 .Text = "إلغاء",
                 .Location = New Point(20, 490),
                 .Size = New Size(150, 50),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(11.5F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCancel, Color.Gray, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCancel, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnCancel.Click, Sub() Me.Close()
 
             Me.Controls.Add(btnCancel)
@@ -329,14 +340,14 @@ Namespace SalonPOS.Forms
             Dim variance As Double = actual - expected
 
             If variance = 0 Then
-                lblVariance.ForeColor = Color.FromArgb(39, 174, 96)
-                lblVariance.Text = "الفرق: 0.00 ج.م" & vbCrLf & "🟢 مطابقة تامة 100%"
+                lblVariance.ForeColor = ThemeManager.AmberGlow
+                lblVariance.Text = "الفرق: 0.00 ج.م" & vbCrLf & "✦ مطابقة تامة 100%"
             ElseIf variance < 0 Then
-                lblVariance.ForeColor = Color.Red
+                lblVariance.ForeColor = ThemeManager.DangerColor
                 lblVariance.Text = $"الفرق: {variance:N2} ج.م" & vbCrLf & "⚠️ عجز بالخزينة"
             Else
-                lblVariance.ForeColor = UIStyleHelper.ZexNavy
-                lblVariance.Text = $"الفرق: +{variance:N2} ج.م" & vbCrLf & "🔵 زيادة بالخزينة"
+                lblVariance.ForeColor = ThemeManager.Accent
+                lblVariance.Text = $"الفرق: +{variance:N2} ج.م" & vbCrLf & "✦ زيادة بالخزينة"
             End If
         End Sub
 

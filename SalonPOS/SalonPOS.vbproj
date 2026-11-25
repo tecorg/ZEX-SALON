@@ -101,6 +101,7 @@
     <Compile Include="Controls\ChairCardControl.vb" />
     <Compile Include="Controls\ServiceCardControl.vb" />
     <Compile Include="Controls\ExtraToggleButton.vb" />
+    <Compile Include="Controls\ZexButton.vb" />
     <Compile Include="Forms\FrmMain.vb" />
     <Compile Include="Forms\FrmDashboardChairs.vb" />
     <Compile Include="Forms\FrmStartServiceModal.vb" />
@@ -117,7 +118,15 @@
     <Compile Include="Forms\FrmUserModal.vb" />
     <Compile Include="Forms\FrmLogin.vb" />
     <Compile Include="Helpers\SecurityHelper.vb" />
+    <Compile Include="Helpers\KufamFontManager.vb" />
+    <Compile Include="Helpers\ZexAssetManager.vb" />
+    <Compile Include="Helpers\ThemeManager.vb" />
     <Compile Include="Helpers\UIStyleHelper.vb" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

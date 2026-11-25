@@ -30,22 +30,25 @@ Namespace SalonPOS.Forms
             Dim pnlTop As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 60,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(15, 12, 15, 12)
             }
 
             Dim lblS As New Label With {
                 .Text = "بحث سريع في العملاء:",
                 .Dock = DockStyle.Right,
-                .Width = 140,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Width = 160,
+                .Font = KufamFontManager.GetSemiBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
             txtSearch = New TextBox With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.FontRegular,
+                .Font = KufamFontManager.GetRegular(11.0F),
+                .BackColor = ThemeManager.SurfaceLight,
+                .ForeColor = ThemeManager.TextColor,
+                .BorderStyle = BorderStyle.FixedSingle,
                 .RightToLeft = RightToLeft.Yes
             }
             AddHandler txtSearch.TextChanged, Sub() LoadCustomers()
@@ -178,10 +181,10 @@ Namespace SalonPOS.Forms
             Dim cardInfo As New GroupBox With {
                 .Dock = DockStyle.Top,
                 .Height = 360,
-                .Text = "  بيانات الصالون والنشاط التجارية (بيانات اختيارية - غير إجبارية)  ",
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Text = "  بيانات الصالون والنشاط التجارى (بيانات اختيارية - غير إجبارية)  ",
+                .Font = KufamFontManager.GetSemiBold(12.0F),
+                .ForeColor = ThemeManager.AmberGlow,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(16),
                 .Margin = New Padding(0, 0, 0, 16)
             }
@@ -190,7 +193,7 @@ Namespace SalonPOS.Forms
             Dim pnlLogoBox As New Panel With {
                 .Dock = DockStyle.Left,
                 .Width = 200,
-                .BackColor = Color.FromArgb(248, 250, 252),
+                .BackColor = ThemeManager.SurfaceLight,
                 .BorderStyle = BorderStyle.FixedSingle,
                 .Padding = New Padding(8)
             }
@@ -199,8 +202,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 28,
                 .Text = "شعار الصالون (اختياري):",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
@@ -209,26 +212,26 @@ Namespace SalonPOS.Forms
                 .Height = 160,
                 .SizeMode = PictureBoxSizeMode.Zoom,
                 .BorderStyle = BorderStyle.FixedSingle,
-                .BackColor = Color.White
+                .BackColor = ThemeManager.Surface
             }
 
             btnSelectLogo = New Button With {
                 .Dock = DockStyle.Top,
                 .Height = 38,
                 .Text = "📷 اختر اللوجو",
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
                 .Margin = New Padding(0, 8, 0, 4)
             }
-            UIStyleHelper.ApplyButtonFlat(btnSelectLogo, UIStyleHelper.ZexNavy, Color.White)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnSelectLogo, ThemeManager.Surface, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
             AddHandler btnSelectLogo.Click, AddressOf OnSelectLogoClicked
 
             btnRemoveLogo = New Button With {
                 .Dock = DockStyle.Top,
                 .Height = 34,
                 .Text = "❌ حذف اللوجو",
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(10.5F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnRemoveLogo, Color.FromArgb(192, 57, 43), Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnRemoveLogo, ThemeManager.DangerColor, ThemeManager.TextColor)
             AddHandler btnRemoveLogo.Click, AddressOf OnRemoveLogoClicked
 
             pnlLogoBox.Controls.Add(btnRemoveLogo)
@@ -239,38 +242,39 @@ Namespace SalonPOS.Forms
             ' Right Inputs Container
             Dim pnlInputsContainer As New Panel With {
                 .Dock = DockStyle.Fill,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(12, 0, 0, 0)
             }
 
             ' Row 1: Salon Name & Currency
-            Dim pnlRow1 As New Panel With {.Dock = DockStyle.Top, .Height = 65}
-            Dim lblN As New Label With {.Text = "اسم الصالون / النشاط التجارى:", .Dock = DockStyle.Right, .Width = 200, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
-            txtSalonName = New TextBox With {.Dock = DockStyle.Fill, .Font = UIStyleHelper.FontRegular, .RightToLeft = RightToLeft.Yes}
-            Dim lblC As New Label With {.Text = "رمز العملة (مثل ج.م):", .Dock = DockStyle.Left, .Width = 140, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
-            txtCurrency = New TextBox With {.Dock = DockStyle.Left, .Width = 100, .Font = UIStyleHelper.FontRegular, .RightToLeft = RightToLeft.Yes, .TextAlign = HorizontalAlignment.Center}
+            Dim pnlRow1 As New Panel With {.Dock = DockStyle.Top, .Height = 65, .BackColor = ThemeManager.Surface}
+            Dim lblN As New Label With {.Text = "اسم الصالون / النشاط التجارى:", .Dock = DockStyle.Right, .Width = 200, .Font = KufamFontManager.GetSemiBold(11.0F), .ForeColor = ThemeManager.TextMuted}
+            txtSalonName = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceLight, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
+            Dim lblC As New Label With {.Text = "رمز العملة (مثل ج.م):", .Dock = DockStyle.Left, .Width = 140, .Font = KufamFontManager.GetSemiBold(11.0F), .ForeColor = ThemeManager.TextMuted}
+            txtCurrency = New TextBox With {.Dock = DockStyle.Left, .Width = 100, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceLight, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes, .TextAlign = HorizontalAlignment.Center}
             pnlRow1.Controls.Add(txtSalonName)
             pnlRow1.Controls.Add(lblN)
             pnlRow1.Controls.Add(txtCurrency)
             pnlRow1.Controls.Add(lblC)
 
             ' Row 2: Phone & Address
-            Dim pnlRow2 As New Panel With {.Dock = DockStyle.Top, .Height = 65}
-            Dim lblP As New Label With {.Text = "رقم الهاتف / التواصل:", .Dock = DockStyle.Right, .Width = 200, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
-            txtPhone = New TextBox With {.Dock = DockStyle.Fill, .Font = UIStyleHelper.FontRegular, .RightToLeft = RightToLeft.Yes}
+            Dim pnlRow2 As New Panel With {.Dock = DockStyle.Top, .Height = 65, .BackColor = ThemeManager.Surface}
+            Dim lblP As New Label With {.Text = "رقم الهاتف / التواصل:", .Dock = DockStyle.Right, .Width = 200, .Font = KufamFontManager.GetSemiBold(11.0F), .ForeColor = ThemeManager.TextMuted}
+            txtPhone = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceLight, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
             pnlRow2.Controls.Add(txtPhone)
             pnlRow2.Controls.Add(lblP)
 
             ' Row 3: Address
-            Dim pnlRow3 As New Panel With {.Dock = DockStyle.Top, .Height = 65}
-            Dim lblA As New Label With {.Text = "العنوان الكامل (اختياري):", .Dock = DockStyle.Right, .Width = 200, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
-            txtAddress = New TextBox With {.Dock = DockStyle.Fill, .Font = UIStyleHelper.FontRegular, .RightToLeft = RightToLeft.Yes}
+            Dim pnlRow3 As New Panel With {.Dock = DockStyle.Top, .Height = 65, .BackColor = ThemeManager.Surface}
+            Dim lblA As New Label With {.Text = "العنوان الكامل (اختياري):", .Dock = DockStyle.Right, .Width = 200, .Font = KufamFontManager.GetSemiBold(11.0F), .ForeColor = ThemeManager.TextMuted}
+            txtAddress = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceLight, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
             pnlRow3.Controls.Add(txtAddress)
             pnlRow3.Controls.Add(lblA)
 
             ' Row 4: Footer Message
-            Dim pnlRow4 As New Panel With {.Dock = DockStyle.Top, .Height = 65}
-            Dim lblF As New Label With {.Text = "رسالة أسفل الفاتورة (Footer):", .Dock = DockStyle.Right, .Width = 200, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
-            txtFooterMsg = New TextBox With {.Dock = DockStyle.Fill, .Font = UIStyleHelper.FontRegular, .RightToLeft = RightToLeft.Yes}
+            Dim pnlRow4 As New Panel With {.Dock = DockStyle.Top, .Height = 65, .BackColor = ThemeManager.Surface}
+            Dim lblF As New Label With {.Text = "رسالة أسفل الفاتورة (Footer):", .Dock = DockStyle.Right, .Width = 200, .Font = KufamFontManager.GetSemiBold(11.0F), .ForeColor = ThemeManager.TextMuted}
+            txtFooterMsg = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceLight, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
             pnlRow4.Controls.Add(txtFooterMsg)
             pnlRow4.Controls.Add(lblF)
 
@@ -283,7 +287,7 @@ Namespace SalonPOS.Forms
             cardInfo.Controls.Add(pnlLogoBox)
 
             ' Spacer
-            Dim pnlSpace1 As New Panel With {.Dock = DockStyle.Top, .Height = 16}
+            Dim pnlSpace1 As New Panel With {.Dock = DockStyle.Top, .Height = 16, .BackColor = ThemeManager.Background}
 
             ' -----------------------------------------------------------------
             ' CARD 2: Printer Selection Settings
@@ -292,28 +296,30 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 100,
                 .Text = "  إعدادات وتحديد طابعة الفواتير والتقارير  ",
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Font = KufamFontManager.GetSemiBold(12.0F),
+                .ForeColor = ThemeManager.AmberGlow,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(16),
                 .Margin = New Padding(0, 0, 0, 16)
             }
 
-            Dim pnlPrintRow As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(8, 8, 8, 8)}
+            Dim pnlPrintRow As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(8), .BackColor = ThemeManager.Surface}
 
             Dim lblPrinterLabel As New Label With {
                 .Dock = DockStyle.Right,
                 .Width = 180,
                 .Text = "اختر طابعة الفواتير:",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
             cboPrinters = New ComboBox With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
+                .Font = KufamFontManager.GetRegular(11.5F),
                 .DropDownStyle = ComboBoxStyle.DropDownList,
+                .BackColor = ThemeManager.SurfaceLight,
+                .ForeColor = ThemeManager.TextColor,
                 .RightToLeft = RightToLeft.Yes
             }
 
@@ -331,7 +337,7 @@ Namespace SalonPOS.Forms
             cardPrinter.Controls.Add(pnlPrintRow)
 
             ' Spacer
-            Dim pnlSpace2 As New Panel With {.Dock = DockStyle.Top, .Height = 16}
+            Dim pnlSpace2 As New Panel With {.Dock = DockStyle.Top, .Height = 16, .BackColor = ThemeManager.Background}
 
             ' -----------------------------------------------------------------
             ' CARD 3: Tax Settings (Default: WITHOUT TAX)
@@ -340,9 +346,9 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 110,
                 .Text = "  إعدادات الضريبة والعمل بدون ضريبة  ",
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Font = KufamFontManager.GetSemiBold(12.0F),
+                .ForeColor = ThemeManager.AmberGlow,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(16),
                 .Margin = New Padding(0, 0, 0, 16)
             }
@@ -352,39 +358,41 @@ Namespace SalonPOS.Forms
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
                 .WrapContents = False,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(8, 12, 8, 8)
             }
 
             chkEnableTax = New CheckBox With {
                 .Text = "تفعيل إتاحة الضريبة على الفاتورة (افتراضياً: بدون ضريبة)",
                 .AutoSize = True,
-                .Font = UIStyleHelper.GetFont(11.5F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetSemiBold(11.5F),
+                .ForeColor = ThemeManager.TextColor,
                 .Checked = False,
                 .Margin = New Padding(4, 6, 24, 4)
             }
             AddHandler chkEnableTax.CheckedChanged, Sub()
                                                          txtTaxRate.Enabled = chkEnableTax.Checked
-                                                         txtTaxRate.BackColor = If(chkEnableTax.Checked, Color.White, Color.FromArgb(240, 244, 248))
+                                                         txtTaxRate.BackColor = If(chkEnableTax.Checked, ThemeManager.SurfaceLight, ThemeManager.Surface)
                                                      End Sub
 
             Dim lblTaxLabel As New Label With {
                 .Text = "نسبة الضريبة (%):",
                 .AutoSize = True,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .Margin = New Padding(4, 8, 4, 4)
             }
 
             txtTaxRate = New TextBox With {
                 .Width = 100,
                 .Height = 36,
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
+                .Font = KufamFontManager.GetBold(12.0F),
                 .RightToLeft = RightToLeft.Yes,
                 .TextAlign = HorizontalAlignment.Center,
                 .Text = "14.0",
                 .Enabled = False,
-                .BackColor = Color.FromArgb(240, 244, 248),
+                .BackColor = ThemeManager.Surface,
+                .ForeColor = ThemeManager.TextColor,
                 .BorderStyle = BorderStyle.FixedSingle,
                 .Margin = New Padding(4, 4, 4, 4)
             }
@@ -395,18 +403,18 @@ Namespace SalonPOS.Forms
             cardTax.Controls.Add(flowTax)
 
             ' Spacer
-            Dim pnlSpace3 As New Panel With {.Dock = DockStyle.Top, .Height = 16}
+            Dim pnlSpace3 As New Panel With {.Dock = DockStyle.Top, .Height = 16, .BackColor = ThemeManager.Background}
 
             ' -----------------------------------------------------------------
-            ' CARD 4: Database Backup & Security (Full Feature GroupBox)
+            ' CARD 4: Database Backup & Security
             ' -----------------------------------------------------------------
             Dim cardBackup As New GroupBox With {
                 .Dock = DockStyle.Top,
                 .Height = 310,
                 .Text = "  إدارة وتفعيل النسخ الاحتياطي واستعادة البيانات (Database Backup & Security)  ",
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Font = KufamFontManager.GetSemiBold(12.0F),
+                .ForeColor = ThemeManager.AmberGlow,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(16),
                 .Margin = New Padding(0, 0, 0, 16)
             }
@@ -415,8 +423,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 28,
                 .Text = "✓ يتم حفظ نسخة احتياطية آمنة تلقائياً، ويمكنك تصدير أو استعادة النسخة الاحتياطية في أي وقت لضمان الأمان الفائق.",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.DarkGreen,
+                .Font = KufamFontManager.GetRegular(11.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
@@ -425,6 +433,7 @@ Namespace SalonPOS.Forms
                 .Height = 110,
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(4)
             }
 
@@ -432,50 +441,50 @@ Namespace SalonPOS.Forms
                 .Width = 220,
                 .Height = 46,
                 .Text = "📦 إنشاء نسخة احتياطية فورية",
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
                 .Margin = New Padding(4)
             }
-            UIStyleHelper.ApplyButtonFlat(btnBackupNow, UIStyleHelper.ActionGreen, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnBackupNow, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnBackupNow.Click, AddressOf OnBackupNowClicked
 
             btnBackupExport = New Button With {
                 .Width = 220,
                 .Height = 46,
                 .Text = "📂 تصدير لمجلد مخصص / فلاشة",
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
                 .Margin = New Padding(4)
             }
-            UIStyleHelper.ApplyButtonFlat(btnBackupExport, Color.FromArgb(41, 128, 185), Color.White)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnBackupExport, ThemeManager.SurfaceLight, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
             AddHandler btnBackupExport.Click, AddressOf OnBackupExportClicked
 
             btnRestoreBackup = New Button With {
                 .Width = 220,
                 .Height = 46,
                 .Text = "🔄 استعادة نسخة احتياطية سابقة",
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
                 .Margin = New Padding(4)
             }
-            UIStyleHelper.ApplyButtonFlat(btnRestoreBackup, Color.FromArgb(192, 57, 43), Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnRestoreBackup, ThemeManager.DangerColor, ThemeManager.TextColor)
             AddHandler btnRestoreBackup.Click, AddressOf OnRestoreBackupClicked
 
             btnOpenBackupFolder = New Button With {
                 .Width = 200,
                 .Height = 46,
                 .Text = "📁 فتح مجلد النسخ الاحتياطية",
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
                 .Margin = New Padding(4)
             }
-            UIStyleHelper.ApplyButtonFlat(btnOpenBackupFolder, UIStyleHelper.ZexNavy, Color.White)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnOpenBackupFolder, ThemeManager.SurfaceLight, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
             AddHandler btnOpenBackupFolder.Click, Sub() BackupService.OpenBackupsFolder()
 
             btnResetTrainingData = New Button With {
                 .Width = 250,
                 .Height = 46,
                 .Text = "🧹 تصفير بيانات التجربة للبدء الفعلي",
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
                 .Margin = New Padding(4)
             }
-            UIStyleHelper.ApplyButtonFlat(btnResetTrainingData, Color.FromArgb(230, 126, 34), Color.White)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnResetTrainingData, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.Accent, 1)
             AddHandler btnResetTrainingData.Click, AddressOf OnResetTrainingDataClicked
 
             flowBackupBtns.Controls.Add(btnBackupNow)
@@ -488,30 +497,32 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 85,
                 .Padding = New Padding(4, 10, 4, 4),
-                .RightToLeft = RightToLeft.Yes
+                .RightToLeft = RightToLeft.Yes,
+                .BackColor = ThemeManager.Surface
             }
 
             chkEnableSecondaryBackup = New CheckBox With {
                 .Dock = DockStyle.Top,
                 .Height = 28,
                 .Text = "تفعيل النسخ الاحتياطي التلقائي المزدوج على مسار إضافي (فلاشة USB / هارد خارجي)",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .ForeColor = ThemeManager.TextColor
             }
 
             Dim pnlPathRow As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 40,
-                .Padding = New Padding(0, 4, 0, 0)
+                .Padding = New Padding(0, 4, 0, 0),
+                .BackColor = ThemeManager.Surface
             }
 
             btnClearSecondaryBackup = New Button With {
                 .Dock = DockStyle.Left,
                 .Width = 90,
                 .Text = "❌ إزالة",
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(10.5F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnClearSecondaryBackup, Color.FromArgb(192, 57, 43), Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnClearSecondaryBackup, ThemeManager.DangerColor, ThemeManager.TextColor)
             AddHandler btnClearSecondaryBackup.Click, Sub()
                                                          txtSecondaryBackupPath.Text = ""
                                                          chkEnableSecondaryBackup.Checked = False
@@ -521,16 +532,18 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Left,
                 .Width = 170,
                 .Text = "📂 اختيار مسار الفلاشة",
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnBrowseSecondaryBackup, Color.FromArgb(41, 128, 185), Color.White)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnBrowseSecondaryBackup, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.BorderColor, 1)
             AddHandler btnBrowseSecondaryBackup.Click, AddressOf OnBrowseSecondaryBackupClicked
 
             txtSecondaryBackupPath = New TextBox With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.FontRegular,
+                .Font = KufamFontManager.GetRegular(11.0F),
                 .ReadOnly = True,
-                .BackColor = Color.FromArgb(245, 248, 252)
+                .BackColor = ThemeManager.SurfaceLight,
+                .ForeColor = ThemeManager.TextColor,
+                .BorderStyle = BorderStyle.FixedSingle
             }
 
             pnlPathRow.Controls.Add(txtSecondaryBackupPath)
@@ -545,23 +558,24 @@ Namespace SalonPOS.Forms
             cardBackup.Controls.Add(lblBackupNotice)
 
             ' Spacer
-            Dim pnlSpace4 As New Panel With {.Dock = DockStyle.Top, .Height = 16}
+            Dim pnlSpace4 As New Panel With {.Dock = DockStyle.Top, .Height = 16, .BackColor = ThemeManager.Background}
 
             ' -----------------------------------------------------------------
             ' CARD 5: Save Settings Button
             ' -----------------------------------------------------------------
             Dim cardAction As New Panel With {
                 .Dock = DockStyle.Top,
-                .Height = 65
+                .Height = 65,
+                .BackColor = ThemeManager.Background
             }
 
             btnSaveSettings = New Button With {
                 .Dock = DockStyle.Fill,
                 .Height = 54,
                 .Text = "💾 حفظ وتطبيق كافة إعدادات الصالون والضريبة والنشاط",
-                .Font = UIStyleHelper.GetFont(14.0F, FontStyle.Bold)
+                .Font = KufamFontManager.GetBold(13.5F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnSaveSettings, UIStyleHelper.ZexNavy, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnSaveSettings, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnSaveSettings.Click, AddressOf OnSaveSettingsClicked
 
             cardAction.Controls.Add(btnSaveSettings)

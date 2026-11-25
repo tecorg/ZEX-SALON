@@ -1,3 +1,4 @@
+Imports System
 Imports System.Drawing
 Imports System.Windows.Forms
 Imports SalonPOS.Helpers
@@ -5,6 +6,10 @@ Imports SalonPOS.Models
 
 Namespace SalonPOS.Controls
 
+    ''' <summary>
+    ''' Luxury Toggle Button for Service Extras in POS.
+    ''' Adheres to ZEX SALON dark palette (#1A1A1D surface, #E65100 selected accent with dark contrast text).
+    ''' </summary>
     Public Class ExtraToggleButton
         Inherits Button
 
@@ -16,10 +21,9 @@ Namespace SalonPOS.Controls
         Public Sub New()
             Me.FlatStyle = FlatStyle.Flat
             Me.FlatAppearance.BorderSize = 1
-            Me.FlatAppearance.BorderColor = UIStyleHelper.CardBorderColor
             Me.Height = 42
             Me.Margin = New Padding(4)
-            Me.Font = UIStyleHelper.FontBold
+            Me.Font = KufamFontManager.GetSemiBold(11.0F)
             Me.Cursor = Cursors.Hand
             UpdateToggleStyle()
         End Sub
@@ -31,7 +35,7 @@ Namespace SalonPOS.Controls
             Set(value As ServiceExtra)
                 _extra = value
                 If _extra IsNot Nothing Then
-                    Me.Text = $"[ {_extra.Name} +{_extra.Price:N0} ]"
+                    Me.Text = String.Format("+ {0} ({1:N0} ج.م)", _extra.Name, _extra.Price)
                 End If
             End Set
         End Property
@@ -57,13 +61,13 @@ Namespace SalonPOS.Controls
 
         Private Sub UpdateToggleStyle()
             If _isSelected Then
-                Me.BackColor = UIStyleHelper.ActionGreen
-                Me.ForeColor = Color.White
-                Me.FlatAppearance.BorderColor = UIStyleHelper.ActionGreen
+                Me.BackColor = ThemeManager.Accent
+                Me.ForeColor = ThemeManager.TextDarkOnAccent ' High contrast on orange
+                Me.FlatAppearance.BorderColor = ThemeManager.AmberGlow
             Else
-                Me.BackColor = Color.FromArgb(238, 242, 246)
-                Me.ForeColor = Color.FromArgb(44, 62, 80)
-                Me.FlatAppearance.BorderColor = UIStyleHelper.CardBorderColor
+                Me.BackColor = ThemeManager.Surface
+                Me.ForeColor = ThemeManager.TextColor
+                Me.FlatAppearance.BorderColor = ThemeManager.BorderColor
             End If
         End Sub
     End Class

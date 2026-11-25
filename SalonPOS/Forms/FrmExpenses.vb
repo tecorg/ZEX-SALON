@@ -28,14 +28,15 @@ Namespace SalonPOS.Forms
 
         Private Sub InitializeLayout()
             Me.Controls.Clear()
+            Me.BackColor = ThemeManager.Background
 
             ' 1. Form Title Header
             Dim lblTitle As New Label With {
                 .Dock = DockStyle.Top,
-                .Height = 42,
+                .Height = 44,
                 .Text = "تسجيل مصروف جديد",
-                .Font = UIStyleHelper.FontSubtitle,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(13.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight,
                 .Padding = New Padding(15, 0, 15, 0)
             }
@@ -44,7 +45,7 @@ Namespace SalonPOS.Forms
             Dim pnlEntryCard As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 85,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(12)
             }
 
@@ -53,41 +54,42 @@ Namespace SalonPOS.Forms
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
                 .WrapContents = False,
-                .AutoScroll = False
+                .AutoScroll = False,
+                .BackColor = ThemeManager.Surface
             }
 
             ' Group 1: Amount
-            Dim pnlA As New Panel With {.Width = 130, .Height = 60}
-            Dim lblA As New Label With {.Text = "المبلغ (ج.م):", .Dock = DockStyle.Top, .Height = 22, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
-            txtAmount = New TextBox With {.Dock = DockStyle.Top, .Height = 30, .Font = UIStyleHelper.FontRegular, .RightToLeft = RightToLeft.Yes}
+            Dim pnlA As New Panel With {.Width = 130, .Height = 60, .BackColor = ThemeManager.Surface}
+            Dim lblA As New Label With {.Text = "المبلغ (ج.م):", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetSemiBold(11.0F), .ForeColor = ThemeManager.TextMuted}
+            txtAmount = New TextBox With {.Dock = DockStyle.Top, .Height = 30, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceLight, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
             pnlA.Controls.Add(txtAmount)
             pnlA.Controls.Add(lblA)
 
             ' Group 2: Category
-            Dim pnlC As New Panel With {.Width = 200, .Height = 60, .Margin = New Padding(10, 0, 10, 0)}
-            Dim lblC As New Label With {.Text = "نوع المصروف:", .Dock = DockStyle.Top, .Height = 22, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
-            cboCategory = New ComboBox With {.Dock = DockStyle.Top, .Height = 30, .Font = UIStyleHelper.FontRegular, .DropDownStyle = ComboBoxStyle.DropDownList, .RightToLeft = RightToLeft.Yes}
+            Dim pnlC As New Panel With {.Width = 200, .Height = 60, .Margin = New Padding(10, 0, 10, 0), .BackColor = ThemeManager.Surface}
+            Dim lblC As New Label With {.Text = "نوع المصروف:", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetSemiBold(11.0F), .ForeColor = ThemeManager.TextMuted}
+            cboCategory = New ComboBox With {.Dock = DockStyle.Top, .Height = 30, .Font = KufamFontManager.GetRegular(11.0F), .DropDownStyle = ComboBoxStyle.DropDownList, .BackColor = ThemeManager.SurfaceLight, .ForeColor = ThemeManager.TextColor, .RightToLeft = RightToLeft.Yes}
             cboCategory.Items.AddRange(New String() {"أدوات ومستلزمات", "مياه وكهرباء", "شاي وقهوة وضيافة", "صيانة ونظافة", "مصروفات إدارية", "أخرى"})
             cboCategory.SelectedIndex = 0
             pnlC.Controls.Add(cboCategory)
             pnlC.Controls.Add(lblC)
 
             ' Group 3: Notes
-            Dim pnlN As New Panel With {.Width = 360, .Height = 60, .Margin = New Padding(10, 0, 10, 0)}
-            Dim lblN As New Label With {.Text = "ملاحظات وتفاصيل:", .Dock = DockStyle.Top, .Height = 22, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
-            txtNotes = New TextBox With {.Dock = DockStyle.Top, .Height = 30, .Font = UIStyleHelper.FontRegular, .RightToLeft = RightToLeft.Yes}
+            Dim pnlN As New Panel With {.Width = 360, .Height = 60, .Margin = New Padding(10, 0, 10, 0), .BackColor = ThemeManager.Surface}
+            Dim lblN As New Label With {.Text = "ملاحظات وتفاصيل:", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetSemiBold(11.0F), .ForeColor = ThemeManager.TextMuted}
+            txtNotes = New TextBox With {.Dock = DockStyle.Top, .Height = 30, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceLight, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
             pnlN.Controls.Add(txtNotes)
             pnlN.Controls.Add(lblN)
 
             ' Group 4: Add Button
-            Dim pnlB As New Panel With {.Width = 170, .Height = 60, .Margin = New Padding(10, 0, 10, 0)}
+            Dim pnlB As New Panel With {.Width = 170, .Height = 60, .Margin = New Padding(10, 0, 10, 0), .BackColor = ThemeManager.Surface}
             btnAddExpense = New Button With {
                 .Text = "+ إضافة مصروف",
                 .Dock = DockStyle.Bottom,
                 .Height = 38,
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(11.5F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnAddExpense, UIStyleHelper.ActionGreen, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnAddExpense, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnAddExpense.Click, AddressOf OnAddExpenseClicked
             pnlB.Controls.Add(btnAddExpense)
 
@@ -101,7 +103,7 @@ Namespace SalonPOS.Forms
             Dim pnlGridContainer As New Panel With {
                 .Dock = DockStyle.Fill,
                 .Padding = New Padding(12),
-                .BackColor = UIStyleHelper.LightBgColor
+                .BackColor = ThemeManager.Background
             }
 
             dgvExpenses = New DataGridView With {

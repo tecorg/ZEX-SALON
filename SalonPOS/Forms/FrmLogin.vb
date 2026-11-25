@@ -39,7 +39,7 @@ Namespace SalonPOS.Forms
             Me.Size = New Size(1280, 768)
             Me.MinimumSize = New Size(1024, 700)
             Me.WindowState = FormWindowState.Maximized
-            Me.BackColor = Color.FromArgb(247, 248, 250)
+            Me.BackColor = ThemeManager.Background
 
             InitializeLayout()
         End Sub
@@ -50,7 +50,7 @@ Namespace SalonPOS.Forms
             ' 1. Left Visual Hero Area (55% Width) - Custom Painted Luxury Salon Ambient
             pnlLeftHero = New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = UIStyleHelper.ZexNavy
+                .BackColor = ThemeManager.Background
             }
             AddHandler pnlLeftHero.Paint, AddressOf OnPaintLeftHero
 
@@ -58,7 +58,7 @@ Namespace SalonPOS.Forms
             pnlRightContainer = New Panel With {
                 .Dock = DockStyle.Right,
                 .Width = 540,
-                .BackColor = Color.FromArgb(247, 248, 250),
+                .BackColor = ThemeManager.Background,
                 .Padding = New Padding(20)
             }
             AddHandler pnlRightContainer.Resize, Sub() CenterLoginCard()
@@ -67,7 +67,7 @@ Namespace SalonPOS.Forms
             pnlCard = New Panel With {
                 .Width = 450,
                 .Height = 620,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(30, 25, 30, 25)
             }
             AddHandler pnlCard.Paint, AddressOf OnPaintLoginCard
@@ -98,8 +98,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 42,
                 .Text = "ZEX SALON",
-                .Font = UIStyleHelper.GetFont(24.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(22.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
@@ -107,8 +107,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 25,
                 .Text = "نظام إدارة وتشغيل الصالونات",
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexGold,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .ForeColor = ThemeManager.Accent,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
@@ -116,7 +116,7 @@ Namespace SalonPOS.Forms
             Dim pnlDivider As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 2,
-                .BackColor = UIStyleHelper.ZexGold,
+                .BackColor = ThemeManager.Accent,
                 .Margin = New Padding(0, 5, 0, 15)
             }
 
@@ -125,8 +125,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 35,
                 .Text = "تسجيل الدخول",
-                .Font = UIStyleHelper.GetFont(15.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexTextDark,
+                .Font = KufamFontManager.GetBold(15.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -134,8 +134,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 25,
                 .Text = "أدخل بيانات حسابك للمتابعة",
-                .Font = UIStyleHelper.FontRegular,
-                .ForeColor = UIStyleHelper.ZexTextMuted,
+                .Font = KufamFontManager.GetRegular(10.5F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -147,15 +147,15 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 25,
                 .Text = "اسم المستخدم",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexTextDark,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
             pnlUserContainer = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 46,
-                .BackColor = Color.FromArgb(250, 251, 253),
+                .BackColor = ThemeManager.SurfaceElevated,
                 .Padding = New Padding(5)
             }
             AddHandler pnlUserContainer.Paint, Sub(s, pe) DrawInputContainerBorder(pnlUserContainer, pe.Graphics, txtUsername.Focused)
@@ -166,9 +166,10 @@ Namespace SalonPOS.Forms
 
             txtUsername = New TextBox With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.GetFont(11.0F),
+                .Font = KufamFontManager.GetRegular(11.0F),
                 .BorderStyle = BorderStyle.None,
-                .BackColor = Color.FromArgb(250, 251, 253),
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
                 .Text = "admin"
             }
             AddHandler txtUsername.GotFocus, Sub() pnlUserContainer.Invalidate()
@@ -185,15 +186,15 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 25,
                 .Text = "كلمة المرور",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexTextDark,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
             pnlPassContainer = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 46,
-                .BackColor = Color.FromArgb(250, 251, 253),
+                .BackColor = ThemeManager.SurfaceElevated,
                 .Padding = New Padding(5)
             }
             AddHandler pnlPassContainer.Paint, Sub(s, pe) DrawInputContainerBorder(pnlPassContainer, pe.Graphics, txtPassword.Focused)
@@ -217,9 +218,10 @@ Namespace SalonPOS.Forms
 
             txtPassword = New TextBox With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.GetFont(11.0F),
+                .Font = KufamFontManager.GetRegular(11.0F),
                 .BorderStyle = BorderStyle.None,
-                .BackColor = Color.FromArgb(250, 251, 253),
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
                 .UseSystemPasswordChar = True,
                 .Text = "admin123"
             }
@@ -238,8 +240,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 25,
                 .Text = "تذكرني على هذا الجهاز",
-                .Font = UIStyleHelper.FontRegular,
-                .ForeColor = UIStyleHelper.ZexTextDark,
+                .Font = KufamFontManager.GetRegular(10.5F),
+                .ForeColor = ThemeManager.TextColor,
                 .Checked = True
             }
 
@@ -250,14 +252,14 @@ Namespace SalonPOS.Forms
             pnlErrorAlert = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 36,
-                .BackColor = Color.FromArgb(250, 219, 216),
+                .BackColor = Color.FromArgb(45, 15, 15),
                 .Visible = False,
                 .Padding = New Padding(5)
             }
             lblErrorAlert = New Label With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.FromArgb(201, 75, 75),
+                .Font = KufamFontManager.GetBold(10.5F),
+                .ForeColor = ThemeManager.DangerColor,
                 .TextAlign = ContentAlignment.MiddleCenter,
                 .Text = "⚠ اسم المستخدم أو كلمة المرور غير صحيحة"
             }
@@ -271,15 +273,13 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 52,
                 .Text = "تسجيل الدخول",
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
-                .ForeColor = Color.White,
-                .BackColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(12.5F),
+                .ForeColor = Color.FromArgb(11, 11, 11),
+                .BackColor = ThemeManager.Accent,
                 .FlatStyle = FlatStyle.Flat,
                 .Cursor = Cursors.Hand
             }
             btnLogin.FlatAppearance.BorderSize = 0
-            AddHandler btnLogin.MouseEnter, Sub() btnLogin.BackColor = Color.FromArgb(26, 82, 118)
-            AddHandler btnLogin.MouseLeave, Sub() btnLogin.BackColor = UIStyleHelper.ZexNavy
             AddHandler btnLogin.Click, AddressOf OnLoginClicked
 
             ' H. Bottom Support Footer Info Inside Card
@@ -293,8 +293,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 22,
                 .Text = "🔑 الحساب الافتراضي: admin | كلمة المرور: admin123",
-                .Font = UIStyleHelper.GetFont(9.0F, FontStyle.Bold),
-                .ForeColor = Color.FromArgb(41, 128, 185),
+                .Font = KufamFontManager.GetBold(9.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
@@ -302,8 +302,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 20,
                 .Text = "الدعم الفني: 01022422010 | 01096060003",
-                .Font = UIStyleHelper.GetFont(8.5F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(8.5F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
@@ -312,8 +312,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Bottom,
                 .Height = 20,
                 .Text = $"Powered by ZEX  •  Nowzex.com  •  © {currentYear}",
-                .Font = UIStyleHelper.GetFont(8.0F, FontStyle.Regular),
-                .ForeColor = UIStyleHelper.ZexTextMuted,
+                .Font = KufamFontManager.GetRegular(8.0F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
@@ -353,22 +353,22 @@ Namespace SalonPOS.Forms
             Dim rect As Rectangle = pnlLeftHero.ClientRectangle
             If rect.Width <= 0 OrElse rect.Height <= 0 Then Return
 
-            ' Deep Navy Gradient Background
-            Using br As New LinearGradientBrush(rect, UIStyleHelper.ZexNavy, Color.FromArgb(10, 35, 55), LinearGradientMode.ForwardDiagonal)
+            ' Deep Dark Gradient Background (#0B0B0B to #1A1A1D)
+            Using br As New LinearGradientBrush(rect, ThemeManager.Background, ThemeManager.Surface, LinearGradientMode.ForwardDiagonal)
                 g.FillRectangle(br, rect)
             End Using
 
-            ' Subtle Warm Gold Ambient Light Rings
-            Using penGold As New Pen(Color.FromArgb(35, UIStyleHelper.ZexGold), 2.5F)
-                g.DrawEllipse(penGold, rect.Width - 300, -100, 500, 500)
-                g.DrawEllipse(penGold, rect.Width - 250, -50, 400, 400)
-                g.DrawEllipse(penGold, -100, rect.Height - 350, 450, 450)
+            ' Subtle Warm Amber Ambient Light Rings
+            Using penGlow As New Pen(Color.FromArgb(28, ThemeManager.AmberGlow), 2.5F)
+                g.DrawEllipse(penGlow, rect.Width - 300, -100, 500, 500)
+                g.DrawEllipse(penGlow, rect.Width - 250, -50, 400, 400)
+                g.DrawEllipse(penGlow, -100, rect.Height - 350, 450, 450)
             End Using
 
             ' Watermark & Brand Showcase Text
-            Dim drawFontTitle As Font = UIStyleHelper.GetFont(36.0F, FontStyle.Bold)
-            Dim drawFontSub As Font = UIStyleHelper.GetFont(16.0F, FontStyle.Regular)
-            Dim drawFontDesc As Font = UIStyleHelper.GetFont(12.0F, FontStyle.Italic)
+            Dim drawFontTitle As Font = KufamFontManager.GetBold(36.0F)
+            Dim drawFontSub As Font = KufamFontManager.GetMedium(15.0F)
+            Dim drawFontDesc As Font = KufamFontManager.GetRegular(11.5F)
 
             Dim formatRtl As New StringFormat With {
                 .Alignment = StringAlignment.Center,
@@ -379,17 +379,17 @@ Namespace SalonPOS.Forms
             Dim centerX As Integer = rect.Width \ 2
 
             ' Draw Large Brand Title
-            Using brGold As New SolidBrush(UIStyleHelper.ZexGold)
+            Using brGold As New SolidBrush(ThemeManager.AmberGlow)
                 g.DrawString("ZEX SALON", drawFontTitle, brGold, New PointF(centerX, centerY - 40), formatRtl)
             End Using
 
             ' Draw Subtitle
-            Using brWhite As New SolidBrush(Color.White)
+            Using brWhite As New SolidBrush(ThemeManager.TextColor)
                 g.DrawString("النظام الذكي لإدارة الصالونات ومراكز التجميل", drawFontSub, brWhite, New PointF(centerX, centerY + 30), formatRtl)
             End Using
 
             ' Draw Commercial Tagline
-            Using brMuted As New SolidBrush(Color.FromArgb(180, 205, 225))
+            Using brMuted As New SolidBrush(ThemeManager.TextMuted)
                 g.DrawString("Smart, Fast & Premium Salon Operations", drawFontDesc, brMuted, New PointF(centerX, centerY + 75), formatRtl)
             End Using
         End Sub
@@ -403,13 +403,13 @@ Namespace SalonPOS.Forms
             rect.Height -= 1
 
             ' Subtle Card Border
-            Using pen As New Pen(UIStyleHelper.ZexBorder, 1.5F)
+            Using pen As New Pen(ThemeManager.BorderColor, 1.5F)
                 g.DrawRectangle(pen, rect)
             End Using
 
-            ' Top Gold Accent Border Line
-            Using penGold As New Pen(UIStyleHelper.ZexGold, 4.0F)
-                g.DrawLine(penGold, 0, 2, rect.Width, 2)
+            ' Top Accent Border Line
+            Using penAccent As New Pen(ThemeManager.Accent, 4.0F)
+                g.DrawLine(penAccent, 0, 2, rect.Width, 2)
             End Using
         End Sub
 
@@ -419,7 +419,7 @@ Namespace SalonPOS.Forms
             rect.Width -= 1
             rect.Height -= 1
 
-            Dim borderClr As Color = If(isFocused, UIStyleHelper.ZexNavy, UIStyleHelper.ZexBorder)
+            Dim borderClr As Color = If(isFocused, ThemeManager.Accent, ThemeManager.BorderColor)
             Dim borderWidth As Single = If(isFocused, 2.0F, 1.0F)
 
             Using pen As New Pen(borderClr, borderWidth)

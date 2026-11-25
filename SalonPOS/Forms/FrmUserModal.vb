@@ -51,26 +51,30 @@ Namespace SalonPOS.Forms
                 .Text = "بيانات الحساب والدخول",
                 .Location = New Point(20, 15),
                 .Size = New Size(520, 210),
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
+                .BackColor = ThemeManager.Surface,
                 .RightToLeft = RightToLeft.Yes
             }
 
-            grpInfo.Controls.Add(New Label With {.Text = "اسم المستخدم (Username):", .Location = New Point(330, 30), .Size = New Size(170, 25)})
-            txtUsername = New TextBox With {.Location = New Point(30, 30), .Size = New Size(290, 30), .Font = UIStyleHelper.FontRegular}
+            grpInfo.Controls.Add(New Label With {.Text = "اسم المستخدم (Username):", .Location = New Point(330, 30), .Size = New Size(170, 25), .ForeColor = ThemeManager.TextColor})
+            txtUsername = New TextBox With {.Location = New Point(30, 30), .Size = New Size(290, 30), .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle}
 
-            grpInfo.Controls.Add(New Label With {.Text = "الاسم الكامل / العرض:", .Location = New Point(330, 75), .Size = New Size(170, 25)})
-            txtDisplayName = New TextBox With {.Location = New Point(30, 75), .Size = New Size(290, 30), .Font = UIStyleHelper.FontRegular}
+            grpInfo.Controls.Add(New Label With {.Text = "الاسم الكامل / العرض:", .Location = New Point(330, 75), .Size = New Size(170, 25), .ForeColor = ThemeManager.TextColor})
+            txtDisplayName = New TextBox With {.Location = New Point(30, 75), .Size = New Size(290, 30), .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle}
 
-            grpInfo.Controls.Add(New Label With {.Text = "كلمة المرور:", .Location = New Point(330, 120), .Size = New Size(170, 25)})
-            txtPassword = New TextBox With {.Location = New Point(30, 120), .Size = New Size(290, 30), .Font = UIStyleHelper.FontRegular, .UseSystemPasswordChar = True}
+            grpInfo.Controls.Add(New Label With {.Text = "كلمة المرور:", .Location = New Point(330, 120), .Size = New Size(170, 25), .ForeColor = ThemeManager.TextColor})
+            txtPassword = New TextBox With {.Location = New Point(30, 120), .Size = New Size(290, 30), .Font = KufamFontManager.GetRegular(11.0F), .UseSystemPasswordChar = True, .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle}
 
-            grpInfo.Controls.Add(New Label With {.Text = "الدور / الرتبة:", .Location = New Point(330, 165), .Size = New Size(170, 25)})
+            grpInfo.Controls.Add(New Label With {.Text = "الدور / الرتبة:", .Location = New Point(330, 165), .Size = New Size(170, 25), .ForeColor = ThemeManager.TextColor})
             cboRole = New ComboBox With {
                 .Location = New Point(180, 165),
                 .Size = New Size(140, 30),
                 .DropDownStyle = ComboBoxStyle.DropDownList,
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetBold(10.5F),
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
+                .FlatStyle = FlatStyle.Flat
             }
             cboRole.Items.Add("مدير نظام (ADMIN)")
             cboRole.Items.Add("مشرف عام (MANAGER)")
@@ -82,7 +86,9 @@ Namespace SalonPOS.Forms
                 .Text = "حساب نشط",
                 .Location = New Point(30, 165),
                 .Size = New Size(130, 30),
-                .Checked = True
+                .Checked = True,
+                .Font = KufamFontManager.GetRegular(10.5F),
+                .ForeColor = ThemeManager.TextColor
             }
 
             grpInfo.Controls.Add(chkIsActive)
@@ -96,21 +102,22 @@ Namespace SalonPOS.Forms
                 .Text = "صلاحيات الوصول والعمليات التفصيلية بالبرنامج",
                 .Location = New Point(20, 235),
                 .Size = New Size(520, 200),
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
+                .BackColor = ThemeManager.Surface,
                 .RightToLeft = RightToLeft.Yes
             }
 
-            chkPermPOS = New CheckBox With {.Text = "دخول نقطة البيع POS (F1)", .Location = New Point(270, 30), .Size = New Size(230, 30), .Checked = True}
-            chkPermCustomers = New CheckBox With {.Text = "إدارة سجل العملاء (F2)", .Location = New Point(20, 30), .Size = New Size(230, 30), .Checked = True}
+            chkPermPOS = New CheckBox With {.Text = "دخول نقطة البيع POS (F1)", .Location = New Point(270, 30), .Size = New Size(230, 30), .Checked = True, .ForeColor = ThemeManager.TextColor}
+            chkPermCustomers = New CheckBox With {.Text = "إدارة سجل العملاء (F2)", .Location = New Point(20, 30), .Size = New Size(230, 30), .Checked = True, .ForeColor = ThemeManager.TextColor}
 
-            chkPermExpenses = New CheckBox With {.Text = "تسجيل وإدارة المصروفات (F3)", .Location = New Point(270, 70), .Size = New Size(230, 30), .Checked = True}
-            chkPermReports = New CheckBox With {.Text = "الاطلاع على التقارير والورديات (F4)", .Location = New Point(20, 70), .Size = New Size(230, 30), .Checked = False}
+            chkPermExpenses = New CheckBox With {.Text = "تسجيل وإدارة المصروفات (F3)", .Location = New Point(270, 70), .Size = New Size(230, 30), .Checked = True, .ForeColor = ThemeManager.TextColor}
+            chkPermReports = New CheckBox With {.Text = "الاطلاع على التقارير والورديات (F4)", .Location = New Point(20, 70), .Size = New Size(230, 30), .Checked = False, .ForeColor = ThemeManager.TextColor}
 
-            chkPermAdmin = New CheckBox With {.Text = "دخول الإدارة والخدمات والنسخ الاحتياطي", .Location = New Point(270, 110), .Size = New Size(230, 30), .Checked = False}
-            chkPermShifts = New CheckBox With {.Text = "فتح وإغلاق الورديات اليومية", .Location = New Point(20, 110), .Size = New Size(230, 30), .Checked = True}
+            chkPermAdmin = New CheckBox With {.Text = "دخول الإدارة والخدمات والنسخ الاحتياطي", .Location = New Point(270, 110), .Size = New Size(230, 30), .Checked = False, .ForeColor = ThemeManager.TextColor}
+            chkPermShifts = New CheckBox With {.Text = "فتح وإغلاق الورديات اليومية", .Location = New Point(20, 110), .Size = New Size(230, 30), .Checked = True, .ForeColor = ThemeManager.TextColor}
 
-            chkPermDiscounts = New CheckBox With {.Text = "إمكانية تطبيق الخصومات على الفواتير", .Location = New Point(270, 150), .Size = New Size(230, 30), .Checked = False}
+            chkPermDiscounts = New CheckBox With {.Text = "إمكانية تطبيق الخصومات على الفواتير", .Location = New Point(270, 150), .Size = New Size(230, 30), .Checked = False, .ForeColor = ThemeManager.TextColor}
 
             grpPerms.Controls.Add(chkPermDiscounts)
             grpPerms.Controls.Add(chkPermShifts)
@@ -125,18 +132,18 @@ Namespace SalonPOS.Forms
                 .Text = "💾 حفظ البيانات والصلاحيات",
                 .Location = New Point(280, 450),
                 .Size = New Size(260, 48),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetBold(12.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnSave, UIStyleHelper.ZexNavy, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnSave, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
             AddHandler btnSave.Click, AddressOf OnSaveClicked
 
             btnCancel = New Button With {
                 .Text = "إلغاء",
                 .Location = New Point(20, 450),
                 .Size = New Size(140, 48),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(11.5F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCancel, Color.Gray, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCancel, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnCancel.Click, Sub() Me.Close()
 
             Me.Controls.Add(btnCancel)

@@ -49,7 +49,7 @@ Namespace SalonPOS.Forms
             Me.FormBorderStyle = FormBorderStyle.FixedDialog
             Me.MaximizeBox = False
             Me.MinimizeBox = False
-            Me.BackColor = Color.FromArgb(248, 250, 252)
+            Me.BackColor = ThemeManager.Background
 
             InitializeComponents()
             LoadPendingAdvances()
@@ -63,7 +63,7 @@ Namespace SalonPOS.Forms
             Dim pnlHeader As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 85,
-                .BackColor = UIStyleHelper.ZexNavy,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(16, 12, 16, 12)
             }
 
@@ -71,8 +71,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 32,
                 .Text = $"👤 {_emp.Name}",
-                .Font = UIStyleHelper.GetFont(14.0F, FontStyle.Bold),
-                .ForeColor = Color.White,
+                .Font = KufamFontManager.GetBold(14.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -80,8 +80,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 24,
                 .Text = $"المسمى الوظيفي: {_emp.JobTitle}  |  نسبة العمولة: {_emp.CommissionRate:N1}%  |  شهر الصرف: {_yearMonth}",
-                .Font = UIStyleHelper.GetFont(10.5F, FontStyle.Regular),
-                .ForeColor = Color.FromArgb(226, 232, 240),
+                .Font = KufamFontManager.GetRegular(10.5F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -93,7 +93,8 @@ Namespace SalonPOS.Forms
             Dim pnlBody As New Panel With {
                 .Dock = DockStyle.Fill,
                 .Padding = New Padding(20, 15, 20, 15),
-                .AutoScroll = True
+                .AutoScroll = True,
+                .BackColor = ThemeManager.Background
             }
 
             ' Card 1: Entitlements (الاستحقاقات)
@@ -101,9 +102,9 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 90,
                 .Text = "  1. الاستحقاقات والأرباح المكتسبة (Entitlements)  ",
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(12)
             }
 
@@ -117,8 +118,8 @@ Namespace SalonPOS.Forms
                 .Width = 260,
                 .Height = 45,
                 .Text = $"الراتب الأساسي:{vbCrLf}{_summary.BaseSalary:N0} ج.م",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.FromArgb(44, 62, 80),
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -126,8 +127,8 @@ Namespace SalonPOS.Forms
                 .Width = 280,
                 .Height = 45,
                 .Text = $"عمولات الخدمات والمبيعات:{vbCrLf}{_summary.TotalCommissions:N0} ج.م (من مبيعات {_summary.TotalSalesAmount:N0} ج.م)",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.FromArgb(39, 174, 96),
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -140,18 +141,20 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 135,
                 .Text = "  2. السلف المعلقة المطلوب خصمها من الراتب  ",
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(12),
                 .Margin = New Padding(0, 10, 0, 0)
             }
 
             chkListAdvances = New CheckedListBox With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.FontRegular,
+                .Font = KufamFontManager.GetRegular(10.5F),
                 .CheckOnClick = True,
-                .RightToLeft = RightToLeft.Yes
+                .RightToLeft = RightToLeft.Yes,
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor
             }
             AddHandler chkListAdvances.ItemCheck, Sub() Me.BeginInvoke(New Action(AddressOf Recalculate))
 
@@ -159,8 +162,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Bottom,
                 .Height = 24,
                 .Text = "إجمالي السلف المحددة للخصم: 0 ج.م",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.FromArgb(192, 57, 43),
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.DangerColor,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -172,9 +175,9 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 100,
                 .Text = "  3. مكافآت واستقطاعات إضافية  ",
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(12),
                 .Margin = New Padding(0, 10, 0, 0)
             }
@@ -188,10 +191,10 @@ Namespace SalonPOS.Forms
             tblAdj.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
             tblAdj.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
 
-            Dim lblBon = New Label With {.Text = "مكافآت وإضافي (+):", .Font = UIStyleHelper.FontBold, .ForeColor = Color.DarkGreen, .Dock = DockStyle.Fill}
-            Dim lblDed = New Label With {.Text = "خصومات وجزاءات (-):", .Font = UIStyleHelper.FontBold, .ForeColor = Color.DarkRed, .Dock = DockStyle.Fill}
-            txtBonuses = New TextBox With {.Dock = DockStyle.Fill, .Font = UIStyleHelper.FontRegular, .Text = "0", .RightToLeft = RightToLeft.Yes}
-            txtDeductions = New TextBox With {.Dock = DockStyle.Fill, .Font = UIStyleHelper.FontRegular, .Text = "0", .RightToLeft = RightToLeft.Yes}
+            Dim lblBon = New Label With {.Text = "مكافآت وإضافي (+):", .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.AmberGlow, .Dock = DockStyle.Fill}
+            Dim lblDed = New Label With {.Text = "خصومات وجزاءات (-):", .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.DangerColor, .Dock = DockStyle.Fill}
+            txtBonuses = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .Text = "0", .RightToLeft = RightToLeft.Yes, .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle}
+            txtDeductions = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .Text = "0", .RightToLeft = RightToLeft.Yes, .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle}
 
             AddHandler txtBonuses.TextChanged, AddressOf Recalculate
             AddHandler txtDeductions.TextChanged, AddressOf Recalculate
@@ -207,9 +210,9 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 90,
                 .Text = "  4. طريقة الصرف والملاحظات  ",
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(12),
                 .Margin = New Padding(0, 10, 0, 0)
             }
@@ -223,13 +226,13 @@ Namespace SalonPOS.Forms
             tblPay.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 35.0F))
             tblPay.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 65.0F))
 
-            Dim lblMethod = New Label With {.Text = "طريقة الصرف:", .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy, .Dock = DockStyle.Fill}
-            Dim lblNotes = New Label With {.Text = "ملاحظات السند:", .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy, .Dock = DockStyle.Fill}
-            cboPaymentMethod = New ComboBox With {.Dock = DockStyle.Fill, .Font = UIStyleHelper.FontRegular, .DropDownStyle = ComboBoxStyle.DropDownList, .RightToLeft = RightToLeft.Yes}
+            Dim lblMethod = New Label With {.Text = "طريقة الصرف:", .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.TextColor, .Dock = DockStyle.Fill}
+            Dim lblNotes = New Label With {.Text = "ملاحظات السند:", .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.TextColor, .Dock = DockStyle.Fill}
+            cboPaymentMethod = New ComboBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .DropDownStyle = ComboBoxStyle.DropDownList, .RightToLeft = RightToLeft.Yes, .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .FlatStyle = FlatStyle.Flat}
             cboPaymentMethod.Items.AddRange(New String() {"نقدي (خزينة الصالون)", "تحويل بنكي / محفظة", "شبكة / فيزا"})
             cboPaymentMethod.SelectedIndex = 0
 
-            txtNotes = New TextBox With {.Dock = DockStyle.Fill, .Font = UIStyleHelper.FontRegular, .Text = $"صرف راتب ومستحقات شهر {_yearMonth}", .RightToLeft = RightToLeft.Yes}
+            txtNotes = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .Text = $"صرف راتب ومستحقات شهر {_yearMonth}", .RightToLeft = RightToLeft.Yes, .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle}
 
             tblPay.Controls.Add(lblMethod, 0, 0)
             tblPay.Controls.Add(cboPaymentMethod, 0, 1)
@@ -248,15 +251,15 @@ Namespace SalonPOS.Forms
             Dim pnlBottom As New Panel With {
                 .Dock = DockStyle.Bottom,
                 .Height = 90,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(16, 12, 16, 12)
             }
 
             lblNetSalary = New Label With {
                 .Dock = DockStyle.Right,
                 .Width = 320,
-                .Font = UIStyleHelper.GetFont(15.0F, FontStyle.Bold),
-                .ForeColor = Color.FromArgb(39, 174, 96),
+                .Font = KufamFontManager.GetBold(15.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight,
                 .Text = "صافي الراتب المستحق: 0 ج.م"
             }
@@ -266,9 +269,9 @@ Namespace SalonPOS.Forms
                 .Width = 190,
                 .Height = 50,
                 .Text = "💳 اعتماد وصرف الآن",
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold)
+                .Font = KufamFontManager.GetBold(12.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnConfirm, UIStyleHelper.ActionGreen, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnConfirm, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
             AddHandler btnConfirm.Click, AddressOf OnConfirmClicked
 
             btnCancel = New Button With {
@@ -276,10 +279,10 @@ Namespace SalonPOS.Forms
                 .Width = 110,
                 .Height = 50,
                 .Text = "إلغاء",
-                .Font = UIStyleHelper.FontRegular,
+                .Font = KufamFontManager.GetSemiBold(11.5F),
                 .Margin = New Padding(8, 0, 0, 0)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCancel, Color.FromArgb(149, 165, 166), Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCancel, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnCancel.Click, Sub() Me.DialogResult = DialogResult.Cancel
 
             pnlBottom.Controls.Add(btnCancel)

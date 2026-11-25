@@ -1,3 +1,4 @@
+Imports System
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
@@ -6,20 +7,27 @@ Imports SalonPOS.Models
 
 Namespace SalonPOS.Controls
 
+    ''' <summary>
+    ''' Luxury Service Card Control for ZEX SALON POS Catalog.
+    ''' Uses 9-slice service_card surface texture and card_bottom_mask glow.
+    ''' Displays service icon, authentic Kufam typography, price, and duration.
+    ''' </summary>
     Public Class ServiceCardControl
         Inherits UserControl
 
         Private _service As ServiceItem
-        Private lblName As Label
-        Private lblPrice As Label
-        Private lblDuration As Label
         Private _isHovered As Boolean = False
+        Private _iconName As String = "haircut_mask"
 
         Public Event ServiceClicked(sender As Object, service As ServiceItem)
 
         Public Sub New()
-            InitializeLayout()
-            SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.UserPaint Or ControlStyles.OptimizedDoubleBuffer, True)
+            SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.UserPaint Or ControlStyles.OptimizedDoubleBuffer Or ControlStyles.ResizeRedraw, True)
+            Me.DoubleBuffered = True
+            Me.Size = New Size(220, 140)
+            Me.Margin = New Padding(8)
+            Me.BackColor = Color.Transparent
+            Me.Cursor = Cursors.Hand
         End Sub
 
         Public Property ServiceData As ServiceItem
@@ -28,123 +36,150 @@ Namespace SalonPOS.Controls
             End Get
             Set(value As ServiceItem)
                 _service = value
-                UpdateUI()
+                ResolveServiceIcon()
+                Me.Invalidate()
             End Set
         End Property
 
-        Private Sub InitializeLayout()
-            Me.Size = New Size(225, 140)
-            Me.Margin = New Padding(8)
-            Me.BackColor = Color.White
-            Me.Cursor = Cursors.Hand
+        Private Sub ResolveServiceIcon()
+            If _service Is Nothing Then
+                _iconName = "haircut_mask"
+                Return
+            End If
 
-            lblName = New Label With {
-                .Dock = DockStyle.Top,
-                .Height = 52,
-                .Font = UIStyleHelper.GetFont(13.5F, FontStyle.Bold),
-                .ForeColor = Color.FromArgb(29, 43, 56),
-                .TextAlign = ContentAlignment.MiddleCenter,
-                .Padding = New Padding(4, 6, 4, 2),
-                .BackColor = Color.Transparent
-            }
+            Dim text As String = (_service.Name & " " & _service.CategoryName).ToLowerInvariant()
 
-            lblPrice = New Label With {
-                .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.GetFont(17.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .TextAlign = ContentAlignment.MiddleCenter,
-                .BackColor = Color.FromArgb(248, 250, 253)
-            }
+            If text.Contains("ذقن") OrElse text.Contains("لحية") OrElse text.Contains("تحديد") Then
+                If text.Contains("حلاقة") Then
+                    _iconName = "beard_shave_mask"
+                Else
+                    _iconName = "beard_trim_mask"
+                End If
+            ElseIf text.Contains("صبغ") OrElse text.Contains("صبغة") OrElse text.Contains("لون") Then
+                _iconName = "hair_dye_mask"
+            ElseIf text.Contains("استشوار") OrElse text.Contains("سشوار") OrElse text.Contains("مجفف") Then
+                _iconName = "hair_dryer_mask"
+            ElseIf text.Contains("حمام") OrElse text.Contains("كريم") OrElse text.Contains("ماسك") Then
+                _iconName = "cream_treatment_mask"
+            ElseIf text.Contains("بشرة") OrElse text.Contains("تنظيف") OrElse text.Contains("بخار") Then
+                _iconName = "skin_care_mask"
+            ElseIf text.Contains("تدريج") OrElse text.Contains("ماكينة") Then
+                _iconName = "hair_clipper_mask"
+            Else
+                _iconName = "haircut_mask"
+            End If
+        End Sub
 
-            lblDuration = New Label With {
-                .Dock = DockStyle.Bottom,
-                .Height = 30,
-                .Font = UIStyleHelper.GetFont(10.0F, FontStyle.Regular),
-                .ForeColor = Color.FromArgb(100, 116, 139),
-                .TextAlign = ContentAlignment.MiddleCenter,
-                .BackColor = Color.FromArgb(248, 250, 253)
-            }
+        Protected Overrides Sub OnMouseEnter(e As EventArgs)
+            MyBase.OnMouseEnter(e)
+            _isHovered = True
+            Me.Invalidate()
+        End Sub
 
-            Me.Controls.Add(lblPrice)
-            Me.Controls.Add(lblDuration)
-            Me.Controls.Add(lblName)
+        Protected Overrides Sub OnMouseLeave(e As EventArgs)
+            MyBase.OnMouseLeave(e)
+            _isHovered = False
+            Me.Invalidate()
+        End Sub
 
-            AddHandlerClickRecursive(Me)
-            AddHandlerHoverRecursive(Me)
+        Protected Overrides Sub OnClick(e As EventArgs)
+            MyBase.OnClick(e)
+            If _service IsNot Nothing Then
+                RaiseEvent ServiceClicked(Me, _service)
+            End If
         End Sub
 
         Protected Overrides Sub OnPaint(e As PaintEventArgs)
             MyBase.OnPaint(e)
             Dim g As Graphics = e.Graphics
             g.SmoothingMode = SmoothingMode.AntiAlias
+            g.TextRenderingHint = Drawing.Text.TextRenderingHint.ClearTypeGridFit
 
-            Dim rect As Rectangle = Me.ClientRectangle
-            rect.Width -= 1
-            rect.Height -= 1
+            Dim rect As New Rectangle(0, 0, Me.Width, Me.Height)
 
-            If _isHovered Then
-                ' Highlight Border when mouse is over
-                Using penHover As New Pen(UIStyleHelper.ZexGold, 2.0F)
-                    g.DrawRectangle(penHover, rect)
+            ' 1. Draw 9-slice service card surface (service_card.png insets: 28)
+            Dim cardSurface As Bitmap = ZexAssetManager.GetSurface("service_card")
+            If cardSurface IsNot Nothing Then
+                ZexAssetManager.Draw9Slice(g, cardSurface, rect, ZexAssetManager.InsetServiceCard)
+            Else
+                Using br As New SolidBrush(ThemeManager.Surface)
+                    g.FillRectangle(br, rect)
                 End Using
-                ' Top Accent Line
-                Using brAccent As New SolidBrush(UIStyleHelper.ZexGold)
-                    g.FillRectangle(brAccent, 0, 0, Me.Width, 4)
+            End If
+
+            ' 2. Draw card_bottom_mask glow when hovered
+            If _isHovered Then
+                Dim bottomMask As Bitmap = ZexAssetManager.GetEffectMask("card_bottom_mask")
+                If bottomMask IsNot Nothing AndAlso ThemeManager.GlowEnabled Then
+                    ZexAssetManager.DrawTintedEffect(g, bottomMask, rect, ThemeManager.Accent, 0.85F, ZexAssetManager.InsetServiceCard)
+                End If
+                ' Subtle warm border highlight
+                Using p As New Pen(ThemeManager.AmberGlow, 1.5F)
+                    g.DrawRectangle(p, 1, 1, Me.Width - 2, Me.Height - 2)
                 End Using
             Else
-                ' Normal Crisp Border
-                Using penNormal As New Pen(Color.FromArgb(226, 232, 240), 1.5F)
-                    g.DrawRectangle(penNormal, rect)
-                End Using
-                ' Top Subtle Navy Accent Line
-                Using brAccent As New SolidBrush(UIStyleHelper.ZexNavy)
-                    g.FillRectangle(brAccent, 0, 0, Me.Width, 3)
+                Using p As New Pen(ThemeManager.BorderColor, 1.0F)
+                    g.DrawRectangle(p, 1, 1, Me.Width - 2, Me.Height - 2)
                 End Using
             End If
-        End Sub
 
-        Private Sub AddHandlerClickRecursive(ctrl As Control)
-            AddHandler ctrl.Click, AddressOf OnControlClicked
-            For Each child As Control In ctrl.Controls
-                AddHandlerClickRecursive(child)
-            Next
-        End Sub
-
-        Private Sub AddHandlerHoverRecursive(ctrl As Control)
-            AddHandler ctrl.MouseEnter, AddressOf OnHoverEnter
-            AddHandler ctrl.MouseLeave, AddressOf OnHoverLeave
-            For Each child As Control In ctrl.Controls
-                AddHandlerHoverRecursive(child)
-            Next
-        End Sub
-
-        Private Sub OnHoverEnter(sender As Object, e As EventArgs)
-            _isHovered = True
-            Me.BackColor = Color.FromArgb(254, 254, 255)
-            Me.Invalidate()
-        End Sub
-
-        Private Sub OnHoverLeave(sender As Object, e As EventArgs)
-            Dim p As Point = Me.PointToClient(Cursor.Position)
-            If Not Me.ClientRectangle.Contains(p) Then
-                _isHovered = False
-                Me.BackColor = Color.White
-                Me.Invalidate()
+            ' 3. Render Service Icon
+            Dim iconSize As Integer = 28
+            Dim iconX As Integer = Me.Width - iconSize - 16
+            Dim iconY As Integer = 14
+            Dim iconColor As Color = If(_isHovered, ThemeManager.AmberGlow, ThemeManager.TextMuted)
+            Dim iconBmp As Bitmap = ZexAssetManager.GetTintedIcon(_iconName, iconColor, iconSize)
+            If iconBmp IsNot Nothing Then
+                g.DrawImage(iconBmp, iconX, iconY, iconSize, iconSize)
             End If
+
+            ' 4. Render Service Name (Kufam SemiBold)
+            Dim name As String = If(_service IsNot Nothing, _service.Name, "خدمة")
+            Dim nameRect As New RectangleF(14, 14, Me.Width - iconSize - 36, 42)
+            Using fName As Font = KufamFontManager.GetSemiBold(12.5F)
+                Using brName As New SolidBrush(ThemeManager.TextColor)
+                    Dim sf As New StringFormat With {
+                        .Alignment = StringAlignment.Far,
+                        .LineAlignment = StringAlignment.Near,
+                        .Trimming = StringTrimming.EllipsisWord
+                    }
+                    g.DrawString(name, fName, brName, nameRect, sf)
+                End Using
+            End Using
+
+            ' 5. Separator line
+            Using pSep As New Pen(ThemeManager.BorderColor, 1.0F)
+                g.DrawLine(pSep, 12, 62, Me.Width - 12, 62)
+            End Using
+
+            ' 6. Price & Duration Row
+            Dim priceStr As String = If(_service IsNot Nothing, String.Format("{0:N0} ج.م", _service.Price), "0 ج.م")
+            Dim durationVal As Integer = If(_service IsNot Nothing, _service.DurationMinutes, 15)
+            Dim durationStr As String = String.Format("⏳ {0} دقيقة", durationVal)
+
+            ' Price on Right / Center
+            Using fPrice As Font = KufamFontManager.GetBold(16.0F)
+                Using brPrice As New SolidBrush(ThemeManager.AmberGlow)
+                    Dim sfPrice As New StringFormat With {
+                        .Alignment = StringAlignment.Center,
+                        .LineAlignment = StringAlignment.Center
+                    }
+                    g.DrawString(priceStr, fPrice, brPrice, New RectangleF(12, 68, Me.Width - 24, 34), sfPrice)
+                End Using
+            End Using
+
+            ' Duration on Bottom
+            Using fDur As Font = KufamFontManager.GetRegular(10.0F)
+                Using brDur As New SolidBrush(ThemeManager.TextMuted)
+                    Dim sfDur As New StringFormat With {
+                        .Alignment = StringAlignment.Center,
+                        .LineAlignment = StringAlignment.Center
+                    }
+                    g.DrawString(durationStr, fDur, brDur, New RectangleF(12, 104, Me.Width - 24, 24), sfDur)
+                End Using
+            End Using
         End Sub
 
-        Private Sub OnControlClicked(sender As Object, e As EventArgs)
-            If _service IsNot Nothing Then
-                RaiseEvent ServiceClicked(Me, _service)
-            End If
-        End Sub
-
-        Private Sub UpdateUI()
-            If _service Is Nothing Then Return
-            lblName.Text = _service.Name
-            lblPrice.Text = $"{_service.Price:N0} ج.م"
-            lblDuration.Text = $"⏱ {_service.DurationMinutes} دقيقة"
-        End Sub
     End Class
 
 End Namespace

@@ -33,15 +33,15 @@ Namespace SalonPOS.Forms
             Dim pnlHeader As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 70,
-                .BackColor = UIStyleHelper.ZexNavy,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(15)
             }
 
             Dim lblTitle As New Label With {
                 .Dock = DockStyle.Fill,
                 .Text = "تفعيل ترخيص برنامج ZEX SALON",
-                .Font = UIStyleHelper.GetFont(16.0F, FontStyle.Bold),
-                .ForeColor = Color.White,
+                .Font = KufamFontManager.GetBold(16.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
             pnlHeader.Controls.Add(lblTitle)
@@ -50,7 +50,8 @@ Namespace SalonPOS.Forms
             Dim pnlBody As New Panel With {
                 .Dock = DockStyle.Fill,
                 .Padding = New Padding(24),
-                .RightToLeft = RightToLeft.Yes
+                .RightToLeft = RightToLeft.Yes,
+                .BackColor = ThemeManager.Background
             }
 
             ' Machine ID Section
@@ -58,18 +59,19 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 28,
                 .Text = "معرف الجهاز الخاص بك (Machine ID):",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
             Dim pnlMidRow As New Panel With {.Dock = DockStyle.Top, .Height = 44}
             txtMachineId = New TextBox With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.GetFont(13.0F, FontStyle.Bold),
+                .Font = KufamFontManager.GetBold(13.0F),
                 .ReadOnly = True,
                 .Text = MachineFingerprint.GetMachineId(),
-                .BackColor = Color.FromArgb(240, 244, 248),
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = HorizontalAlignment.Center,
                 .BorderStyle = BorderStyle.FixedSingle
             }
@@ -78,9 +80,9 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Left,
                 .Width = 150,
                 .Text = "📋 نسخ المعرف",
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(11.5F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCopyMachineId, UIStyleHelper.ZexNavy, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCopyMachineId, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnCopyMachineId.Click, Sub()
                                                    Clipboard.SetText(txtMachineId.Text)
                                                    MessageBox.Show("تم نسخ معرف الجهاز إلى الحافظة بنجاح!", "تم النسخ", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -93,7 +95,7 @@ Namespace SalonPOS.Forms
             lblStatus = New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 35,
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(12.0F),
                 .TextAlign = ContentAlignment.MiddleCenter,
                 .Margin = New Padding(0, 10, 0, 10)
             }
@@ -103,8 +105,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 28,
                 .Text = "أدخل كود التفعيل (License Key):",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -115,6 +117,8 @@ Namespace SalonPOS.Forms
                 .ScrollBars = ScrollBars.Vertical,
                 .Font = New Font("Consolas", 10.5F, FontStyle.Regular),
                 .RightToLeft = RightToLeft.No,
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
                 .BorderStyle = BorderStyle.FixedSingle
             }
 
@@ -126,9 +130,9 @@ Namespace SalonPOS.Forms
                 .Width = 220,
                 .Height = 50,
                 .Text = "🔑 تفعيل البرنامج الآن",
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetBold(12.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnActivate, UIStyleHelper.ActionGreen, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnActivate, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
             AddHandler btnActivate.Click, AddressOf OnActivateClicked
 
             btnClose = New Button With {
@@ -136,9 +140,9 @@ Namespace SalonPOS.Forms
                 .Width = 140,
                 .Height = 50,
                 .Text = "إلغاء وإغلاق",
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(11.5F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnClose, Color.Gray, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnClose, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnClose.Click, Sub() Me.Close()
 
             pnlActions.Controls.Add(btnActivate)
@@ -158,11 +162,11 @@ Namespace SalonPOS.Forms
         Private Sub CheckCurrentStatus()
             Dim res = LicenseValidator.ValidateCurrentLicense()
             If res.Status = LicenseStatus.ACTIVE Then
-                lblStatus.Text = $"🟢 الترخيص نشط ومفعل باسم: {res.License.CustomerName}"
-                lblStatus.ForeColor = Color.DarkGreen
+                lblStatus.Text = $"✦ الترخيص نشط ومفعل باسم: {res.License.CustomerName}"
+                lblStatus.ForeColor = ThemeManager.AmberGlow
             Else
-                lblStatus.Text = $"🔴 حالة الترخيص: {res.Message}"
-                lblStatus.ForeColor = Color.Red
+                lblStatus.Text = $"⚠ حالة الترخيص: {res.Message}"
+                lblStatus.ForeColor = ThemeManager.DangerColor
             End If
         End Sub
 

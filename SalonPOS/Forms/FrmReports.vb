@@ -89,12 +89,13 @@ Namespace SalonPOS.Forms
 
         Private Sub InitializeLayout()
             Me.Controls.Clear()
+            Me.BackColor = ThemeManager.Background
 
             ' 1. Executive Top Tab Bar
             pnlTabHeader = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 52,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .RightToLeft = RightToLeft.Yes,
                 .Padding = New Padding(12, 6, 12, 6)
             }
@@ -104,6 +105,7 @@ Namespace SalonPOS.Forms
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
                 .AutoScroll = False,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(0)
             }
 
@@ -125,7 +127,7 @@ Namespace SalonPOS.Forms
             ' 2. Main Content Container
             pnlTabContent = New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = UIStyleHelper.LightBgColor,
+                .BackColor = ThemeManager.Background,
                 .Padding = New Padding(12)
             }
 
@@ -666,9 +668,10 @@ Namespace SalonPOS.Forms
                 .Text = text,
                 .Width = 175,
                 .Height = 40,
-                .Margin = New Padding(3, 0, 3, 0)
+                .Margin = New Padding(3, 0, 3, 0),
+                .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlatWithBorder(btn, Color.FromArgb(245, 247, 250), UIStyleHelper.ZexTextDark, UIStyleHelper.ZexBorder, 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
             AddHandler btn.Click, handler
             Return btn
         End Function
@@ -676,9 +679,9 @@ Namespace SalonPOS.Forms
         Private Sub ShowTabContent(activeBtn As Button, activeControl As Control)
             Dim tabBtns = New Button() {btnTabSales, btnTabExpenses, btnTabEmployeesDate, btnTabServices, btnTabShifts, btnTabActivityLogs}
             For Each btn As Button In tabBtns
-                UIStyleHelper.ApplyButtonFlatWithBorder(btn, Color.FromArgb(245, 247, 250), UIStyleHelper.ZexTextDark, UIStyleHelper.ZexBorder, 1)
+                UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
             Next
-            UIStyleHelper.ApplyButtonFlatWithBorder(activeBtn, UIStyleHelper.ZexNavy, Color.White, UIStyleHelper.ZexNavy, 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(activeBtn, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.Accent, 2)
 
             pnlTabContent.Controls.Clear()
             activeControl.Dock = DockStyle.Fill
@@ -800,7 +803,7 @@ Namespace SalonPOS.Forms
                 Dim endStr As String = If(sh.EndedAt.HasValue, sh.EndedAt.Value.ToString("yyyy-MM-dd hh:mm tt"), "جارية الآن...")
                 Dim actStr As String = If(sh.ActualCash.HasValue, $"{sh.ActualCash.Value:N2} ج.م", "-")
                 Dim varStr As String = If(sh.Variance.HasValue, $"{sh.Variance.Value:N2} ج.م", "-")
-                Dim statusStr As String = If(sh.Status = ShiftStatus.OPEN, "مفتوحة 🟢", "مغلقة 🔒")
+                Dim statusStr As String = If(sh.Status = ShiftStatus.OPEN, "مفتوحة ⏳", "مغلقة 🔒")
 
                 Dim expectedCash As Double = sh.OpeningCash + sh.CashSales - sh.TotalExpenses
 

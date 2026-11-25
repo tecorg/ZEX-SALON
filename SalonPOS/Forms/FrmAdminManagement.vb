@@ -67,12 +67,13 @@ Namespace SalonPOS.Forms
 
         Private Sub InitializeLayout()
             Me.Controls.Clear()
+            Me.BackColor = ThemeManager.Background
 
             ' 1. Executive Top Tab Bar
             pnlTabHeader = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 52,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .RightToLeft = RightToLeft.Yes,
                 .Padding = New Padding(12, 6, 12, 6)
             }
@@ -82,6 +83,7 @@ Namespace SalonPOS.Forms
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
                 .AutoScroll = False,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(0)
             }
 
@@ -92,7 +94,6 @@ Namespace SalonPOS.Forms
             btnTabServices = CreateTabButton("الخدمات والإضافات", Sub(s, e) ShowTabContainer(btnTabServices, pnlServiceContainer))
             btnTabAbout = CreateTabButton("تفعيل الترخيص وحول البرنامج", Sub(s, e) ShowTabContainer(btnTabAbout, pnlAboutContainer))
 
-            ' First added item appears at the FAR RIGHT edge in RTL
             flowTabs.Controls.Add(btnTabSettings)
             flowTabs.Controls.Add(btnTabUsers)
             flowTabs.Controls.Add(btnTabEmp)
@@ -104,12 +105,12 @@ Namespace SalonPOS.Forms
             ' 2. Main Content Container
             pnlTabContent = New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = UIStyleHelper.LightBgColor,
+                .BackColor = ThemeManager.Background,
                 .Padding = New Padding(12)
             }
 
             ' Build Settings Container
-            pnlSettingsContainer = New Panel With {.Dock = DockStyle.Fill}
+            pnlSettingsContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
             Dim frmSet As New FrmSettings()
             frmSet.TopLevel = False
             frmSet.FormBorderStyle = FormBorderStyle.None
@@ -118,19 +119,19 @@ Namespace SalonPOS.Forms
             frmSet.Show()
 
             ' Build Users Container
-            pnlUsersContainer = New Panel With {.Dock = DockStyle.Fill}
-            Dim pnlUsersTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .RightToLeft = RightToLeft.Yes}
+            pnlUsersContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            Dim pnlUsersTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .RightToLeft = RightToLeft.Yes, .BackColor = ThemeManager.Surface}
 
-            btnAddUser = New Button With {.Text = "+ إضافة مستخدم جديد", .Dock = DockStyle.Right, .Width = 180, .Font = UIStyleHelper.FontBold}
-            UIStyleHelper.ApplyButtonFlat(btnAddUser, UIStyleHelper.ZexNavy, Color.White)
+            btnAddUser = New Button With {.Text = "+ إضافة مستخدم جديد", .Dock = DockStyle.Right, .Width = 180, .Font = KufamFontManager.GetSemiBold(11.0F)}
+            UIStyleHelper.ApplyButtonFlat(btnAddUser, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnAddUser.Click, AddressOf OnAddUserClicked
 
-            btnEditUser = New Button With {.Text = "✏️ تعديل بيانات وصلاحيات", .Dock = DockStyle.Right, .Width = 200, .Font = UIStyleHelper.FontBold, .Margin = New Padding(0, 0, 10, 0)}
-            UIStyleHelper.ApplyButtonFlat(btnEditUser, Color.FromArgb(41, 128, 185), Color.White)
+            btnEditUser = New Button With {.Text = "✏️ تعديل بيانات وصلاحيات", .Dock = DockStyle.Right, .Width = 200, .Font = KufamFontManager.GetSemiBold(11.0F), .Margin = New Padding(0, 0, 10, 0)}
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnEditUser, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.BorderColor, 1)
             AddHandler btnEditUser.Click, AddressOf OnEditUserClicked
 
-            btnDeleteUser = New Button With {.Text = "🗑 حذف المستخدم", .Dock = DockStyle.Left, .Width = 150, .Font = UIStyleHelper.FontBold}
-            UIStyleHelper.ApplyButtonFlat(btnDeleteUser, Color.FromArgb(231, 76, 60), Color.White)
+            btnDeleteUser = New Button With {.Text = "🗑 حذف المستخدم", .Dock = DockStyle.Left, .Width = 150, .Font = KufamFontManager.GetSemiBold(11.0F)}
+            UIStyleHelper.ApplyButtonFlat(btnDeleteUser, ThemeManager.DangerColor, ThemeManager.TextColor)
             AddHandler btnDeleteUser.Click, AddressOf OnDeleteUserClicked
 
             pnlUsersTop.Controls.Add(btnEditUser)
@@ -142,10 +143,10 @@ Namespace SalonPOS.Forms
             pnlUsersContainer.Controls.Add(pnlUsersTop)
 
             ' Build Employee Panel Container
-            pnlEmpContainer = New Panel With {.Dock = DockStyle.Fill}
-            Dim pnlEmpTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10)}
-            btnAddEmp = New Button With {.Text = "+ إضافة موظف جديد", .Dock = DockStyle.Right, .Width = 180}
-            UIStyleHelper.ApplyButtonFlat(btnAddEmp, UIStyleHelper.ZexNavy, Color.White)
+            pnlEmpContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            Dim pnlEmpTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .BackColor = ThemeManager.Surface}
+            btnAddEmp = New Button With {.Text = "+ إضافة موظف جديد", .Dock = DockStyle.Right, .Width = 180, .Font = KufamFontManager.GetSemiBold(11.0F)}
+            UIStyleHelper.ApplyButtonFlat(btnAddEmp, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnAddEmp.Click, AddressOf OnAddEmpClicked
             pnlEmpTop.Controls.Add(btnAddEmp)
             dgvEmployees = CreateGrid()
@@ -153,10 +154,10 @@ Namespace SalonPOS.Forms
             pnlEmpContainer.Controls.Add(pnlEmpTop)
 
             ' Build Chair Panel Container
-            pnlChairContainer = New Panel With {.Dock = DockStyle.Fill}
-            Dim pnlChairTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10)}
-            btnAddChair = New Button With {.Text = "+ إضافة كرسي جديد", .Dock = DockStyle.Right, .Width = 180}
-            UIStyleHelper.ApplyButtonFlat(btnAddChair, UIStyleHelper.ZexNavy, Color.White)
+            pnlChairContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            Dim pnlChairTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .BackColor = ThemeManager.Surface}
+            btnAddChair = New Button With {.Text = "+ إضافة كرسي جديد", .Dock = DockStyle.Right, .Width = 180, .Font = KufamFontManager.GetSemiBold(11.0F)}
+            UIStyleHelper.ApplyButtonFlat(btnAddChair, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnAddChair.Click, AddressOf OnAddChairClicked
             pnlChairTop.Controls.Add(btnAddChair)
             dgvChairs = CreateGrid()
@@ -164,10 +165,10 @@ Namespace SalonPOS.Forms
             pnlChairContainer.Controls.Add(pnlChairTop)
 
             ' Build Service Panel Container
-            pnlServiceContainer = New Panel With {.Dock = DockStyle.Fill}
-            Dim pnlSrvTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10)}
-            btnAddService = New Button With {.Text = "+ إضافة خدمة جديدة", .Dock = DockStyle.Right, .Width = 180}
-            UIStyleHelper.ApplyButtonFlat(btnAddService, UIStyleHelper.ZexNavy, Color.White)
+            pnlServiceContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            Dim pnlSrvTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .BackColor = ThemeManager.Surface}
+            btnAddService = New Button With {.Text = "+ إضافة خدمة جديدة", .Dock = DockStyle.Right, .Width = 180, .Font = KufamFontManager.GetSemiBold(11.0F)}
+            UIStyleHelper.ApplyButtonFlat(btnAddService, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnAddService.Click, AddressOf OnAddServiceClicked
             pnlSrvTop.Controls.Add(btnAddService)
             dgvServices = CreateGrid()
@@ -175,7 +176,7 @@ Namespace SalonPOS.Forms
             pnlServiceContainer.Controls.Add(pnlSrvTop)
 
             ' Build About Container
-            pnlAboutContainer = New Panel With {.Dock = DockStyle.Fill}
+            pnlAboutContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
             BuildAboutLicenseTab()
 
             Me.Controls.Add(pnlTabContent)
@@ -190,9 +191,10 @@ Namespace SalonPOS.Forms
                 .Text = text,
                 .Width = 175,
                 .Height = 40,
-                .Margin = New Padding(3, 0, 3, 0)
+                .Margin = New Padding(3, 0, 3, 0),
+                .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlatWithBorder(btn, Color.FromArgb(245, 247, 250), UIStyleHelper.ZexTextDark, UIStyleHelper.ZexBorder, 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
             AddHandler btn.Click, handler
             Return btn
         End Function
@@ -200,9 +202,9 @@ Namespace SalonPOS.Forms
         Private Sub ShowTabContainer(activeBtn As Button, activePanel As Panel)
             Dim tabBtns = New Button() {btnTabSettings, btnTabUsers, btnTabEmp, btnTabChairs, btnTabServices, btnTabAbout}
             For Each btn As Button In tabBtns
-                UIStyleHelper.ApplyButtonFlatWithBorder(btn, Color.FromArgb(245, 247, 250), UIStyleHelper.ZexTextDark, UIStyleHelper.ZexBorder, 1)
+                UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
             Next
-            UIStyleHelper.ApplyButtonFlatWithBorder(activeBtn, UIStyleHelper.ZexNavy, Color.White, UIStyleHelper.ZexNavy, 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(activeBtn, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.Accent, 2)
 
             pnlTabContent.Controls.Clear()
             activePanel.Dock = DockStyle.Fill
@@ -436,7 +438,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Fill,
                 .AutoScroll = True,
                 .Padding = New Padding(20),
-                .RightToLeft = RightToLeft.Yes
+                .RightToLeft = RightToLeft.Yes,
+                .BackColor = ThemeManager.Background
             }
 
             ' Card 1: System Info Header
@@ -444,52 +447,53 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 110,
                 .Text = "  معلومات النظام والترخيص الرسمية  ",
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Font = KufamFontManager.GetSemiBold(12.0F),
+                .ForeColor = ThemeManager.AmberGlow,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(16)
             }
 
             Dim lblSysInfo As New Label With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetRegular(11.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleCenter,
-                .Text = "نظام ZEX SALON — لإدارة وتشغيل الصالونات ومراكز التجميل (إصدار Professional v2.5)" & vbCrLf &
+                .Text = "نظام ZEX SALON — لإدارة وتشغيل الصالونات ومراكز التجميل (إصدار Professional v2.5 Luxury Dark)" & vbCrLf &
                         "الدعم الفني والخدمات: 01022422010 | 01096060003 | الموقع الإلكتروني: Nowzex.com"
             }
             cardSys.Controls.Add(lblSysInfo)
 
-            Dim pnlSpace1 As New Panel With {.Dock = DockStyle.Top, .Height = 16}
+            Dim pnlSpace1 As New Panel With {.Dock = DockStyle.Top, .Height = 16, .BackColor = ThemeManager.Background}
 
             ' Card 2: Interactive License Activation Form
             Dim cardLicense As New GroupBox With {
                 .Dock = DockStyle.Top,
                 .Height = 350,
                 .Text = "  تفعيل الترخيص ومعرف الجهاز (Machine Activation)  ",
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
-                .BackColor = Color.White,
+                .Font = KufamFontManager.GetSemiBold(12.0F),
+                .ForeColor = ThemeManager.AmberGlow,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(20)
             }
 
             ' Machine ID Row
-            Dim pnlMidRow As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Margin = New Padding(0, 10, 0, 10)}
+            Dim pnlMidRow As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Margin = New Padding(0, 10, 0, 10), .BackColor = ThemeManager.Surface}
             Dim lblM As New Label With {
                 .Dock = DockStyle.Right,
                 .Width = 180,
                 .Text = "معرف الجهاز (Machine ID):",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
             txtAdminMachineId = New TextBox With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.GetFont(13.0F, FontStyle.Bold),
+                .Font = KufamFontManager.GetBold(12.0F),
                 .ReadOnly = True,
                 .Text = MachineFingerprint.GetMachineId(),
-                .BackColor = Color.FromArgb(240, 244, 248),
+                .BackColor = ThemeManager.SurfaceLight,
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = HorizontalAlignment.Center,
                 .BorderStyle = BorderStyle.FixedSingle
             }
@@ -498,9 +502,9 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Left,
                 .Width = 160,
                 .Text = "📋 نسخ معرف الجهاز",
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnAdminCopyMachineId, UIStyleHelper.ZexNavy, Color.White)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnAdminCopyMachineId, ThemeManager.SurfaceLight, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
             AddHandler btnAdminCopyMachineId.Click, Sub()
                                                         Clipboard.SetText(txtAdminMachineId.Text)
                                                         MessageBox.Show("تم نسخ معرف الجهاز إلى الحافظة بنجاح!", "تم النسخ", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -514,18 +518,18 @@ Namespace SalonPOS.Forms
             lblAdminLicenseStatus = New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 40,
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
+                .Font = KufamFontManager.GetBold(11.5F),
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
             ' License Key Input Row
-            Dim pnlKeyRow As New Panel With {.Dock = DockStyle.Top, .Height = 110, .Margin = New Padding(0, 10, 0, 10)}
+            Dim pnlKeyRow As New Panel With {.Dock = DockStyle.Top, .Height = 110, .Margin = New Padding(0, 10, 0, 10), .BackColor = ThemeManager.Surface}
             Dim lblK As New Label With {
                 .Dock = DockStyle.Right,
                 .Width = 180,
                 .Text = "أدخل كود التفعيل:",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -537,7 +541,8 @@ Namespace SalonPOS.Forms
                 .Font = New Font("Consolas", 10.5F, FontStyle.Regular),
                 .RightToLeft = RightToLeft.No,
                 .BorderStyle = BorderStyle.FixedSingle,
-                .BackColor = Color.White
+                .BackColor = ThemeManager.SurfaceLight,
+                .ForeColor = ThemeManager.TextColor
             }
             pnlKeyRow.Controls.Add(txtAdminLicenseKey)
             pnlKeyRow.Controls.Add(lblK)
@@ -547,9 +552,9 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 50,
                 .Text = "🔑 تفعيل الترخيص الآن",
-                .Font = UIStyleHelper.GetFont(13.0F, FontStyle.Bold)
+                .Font = KufamFontManager.GetBold(12.5F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnAdminActivate, UIStyleHelper.ActionGreen, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnAdminActivate, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnAdminActivate.Click, AddressOf OnAdminActivateClicked
 
             cardLicense.Controls.Add(btnAdminActivate)
@@ -557,6 +562,70 @@ Namespace SalonPOS.Forms
             cardLicense.Controls.Add(lblAdminLicenseStatus)
             cardLicense.Controls.Add(pnlMidRow)
 
+            Dim pnlSpace2 As New Panel With {.Dock = DockStyle.Top, .Height = 16, .BackColor = ThemeManager.Background}
+
+            ' Card 3: Live Theme Accent Switcher
+            Dim cardAccent As New GroupBox With {
+                .Dock = DockStyle.Top,
+                .Height = 135,
+                .Text = "  🎨 تخصيص لون التمييز الحي (Live Theme Accent Switcher)  ",
+                .Font = KufamFontManager.GetSemiBold(12.0F),
+                .ForeColor = ThemeManager.AmberGlow,
+                .BackColor = ThemeManager.Surface,
+                .Padding = New Padding(16)
+            }
+
+            Dim lblAccentDesc As New Label With {
+                .Dock = DockStyle.Top,
+                .Height = 28,
+                .Text = "يمكنك تبديل لون التمييز والتوهج فوراً دون الحاجة لإعادة تشغيل البرنامج وبلا أي تسريب ذاكرة:",
+                .Font = KufamFontManager.GetRegular(10.5F),
+                .ForeColor = ThemeManager.TextMuted,
+                .TextAlign = ContentAlignment.MiddleRight
+            }
+
+            Dim flowAccentBtns As New FlowLayoutPanel With {
+                .Dock = DockStyle.Fill,
+                .RightToLeft = RightToLeft.Yes,
+                .FlowDirection = FlowDirection.LeftToRight,
+                .BackColor = ThemeManager.Surface,
+                .Padding = New Padding(4)
+            }
+
+            Dim btnOrangeAccent As New Button With {
+                .Text = "🟧 البرتقالي الملكي (Orange #E65100)",
+                .Width = 260,
+                .Height = 44,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .Margin = New Padding(6)
+            }
+            UIStyleHelper.ApplyButtonFlat(btnOrangeAccent, Color.FromArgb(230, 81, 0), Color.FromArgb(11, 11, 11))
+            AddHandler btnOrangeAccent.Click, Sub()
+                                                  ThemeManager.SetAccentColor(Color.FromArgb(230, 81, 0))
+                                                  MessageBox.Show("تم تطبيق لون التمييز (البرتقالي الملكي) فوراً على كامل النظام!", "نجاح التبديل", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                              End Sub
+
+            Dim btnAmberAccent As New Button With {
+                .Text = "🟨 العنبر المتوهج (Amber #FFB84D)",
+                .Width = 260,
+                .Height = 44,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .Margin = New Padding(6)
+            }
+            UIStyleHelper.ApplyButtonFlat(btnAmberAccent, Color.FromArgb(255, 184, 77), Color.FromArgb(11, 11, 11))
+            AddHandler btnAmberAccent.Click, Sub()
+                                                ThemeManager.SetAccentColor(Color.FromArgb(255, 184, 77))
+                                                MessageBox.Show("تم تطبيق لون التمييز (العنبر المتوهج) فوراً على كامل النظام!", "نجاح التبديل", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                            End Sub
+
+            flowAccentBtns.Controls.Add(btnOrangeAccent)
+            flowAccentBtns.Controls.Add(btnAmberAccent)
+
+            cardAccent.Controls.Add(flowAccentBtns)
+            cardAccent.Controls.Add(lblAccentDesc)
+
+            pnlScroll.Controls.Add(cardAccent)
+            pnlScroll.Controls.Add(pnlSpace2)
             pnlScroll.Controls.Add(cardLicense)
             pnlScroll.Controls.Add(pnlSpace1)
             pnlScroll.Controls.Add(cardSys)
@@ -579,11 +648,11 @@ Namespace SalonPOS.Forms
             If res.Status = LicenseStatus.ACTIVE Then
                 Dim custName As String = If(res.License IsNot Nothing AndAlso Not String.IsNullOrEmpty(res.License.CustomerName), res.License.CustomerName, "صالون الأناقة والجمال")
                 Dim expStr As String = If(res.License IsNot Nothing AndAlso res.License.IsLifetime, "مفتوح - مدى الحياة", If(res.License IsNot Nothing, res.License.ExpiryDate.ToString("yyyy/MM/dd"), "سارٍ"))
-                lblAdminLicenseStatus.Text = $"🟢 حالة الترخيص: نشط ومفعل رسمياً  |  المرخص له: ({custName})  |  الصلاحية: ({expStr})"
-                lblAdminLicenseStatus.ForeColor = Color.DarkGreen
+                lblAdminLicenseStatus.Text = $"✦ حالة الترخيص: نشط ومفعل رسمياً  |  المرخص له: ({custName})  |  الصلاحية: ({expStr})"
+                lblAdminLicenseStatus.ForeColor = ThemeManager.AmberGlow
             Else
-                lblAdminLicenseStatus.Text = $"🔴 حالة الترخيص: غير مفعل أو مفقود ({res.Message})"
-                lblAdminLicenseStatus.ForeColor = Color.Red
+                lblAdminLicenseStatus.Text = $"⚠ حالة الترخيص: غير مفعل أو مفقود ({res.Message})"
+                lblAdminLicenseStatus.ForeColor = ThemeManager.DangerColor
             End If
         End Sub
 

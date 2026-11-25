@@ -55,11 +55,11 @@ Namespace SalonPOS.Forms
         Private Sub InitializeLayout()
             Me.Controls.Clear()
 
-            ' 1. Executive Top Header Panel (Deep Navy #103B59)
+            ' 1. Executive Top Header Panel (#1A1A1D Surface)
             pnlHeader = New Panel With {
                 .Dock = DockStyle.Top,
-                .Height = 55,
-                .BackColor = UIStyleHelper.ZexNavy,
+                .Height = 56,
+                .BackColor = ThemeManager.Surface,
                 .RightToLeft = RightToLeft.Yes,
                 .Padding = New Padding(15, 0, 15, 0)
             }
@@ -68,8 +68,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Right,
                 .AutoSize = False,
                 .Width = 220,
-                .Font = UIStyleHelper.GetFont(16.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexGold,
+                .Font = KufamFontManager.GetBold(15.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .Text = "ZEX SALON",
                 .TextAlign = ContentAlignment.MiddleRight
             }
@@ -78,16 +78,16 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Left,
                 .AutoSize = False,
                 .Width = 240,
-                .Font = UIStyleHelper.GetFont(10.0F, FontStyle.Regular),
-                .ForeColor = Color.FromArgb(212, 230, 241),
+                .Font = KufamFontManager.GetRegular(10.5F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleLeft
             }
 
             lblLicenseBadge = New Label With {
                 .Dock = DockStyle.Left,
                 .AutoSize = False,
-                .Width = 310,
-                .Font = UIStyleHelper.GetFont(10.5F, FontStyle.Bold),
+                .Width = 320,
+                .Font = KufamFontManager.GetSemiBold(10.5F),
                 .TextAlign = ContentAlignment.MiddleCenter,
                 .Cursor = Cursors.Hand
             }
@@ -95,8 +95,8 @@ Namespace SalonPOS.Forms
 
             lblUserInfo = New Label With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold),
-                .ForeColor = Color.White,
+                .Font = KufamFontManager.GetSemiBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
@@ -109,18 +109,18 @@ Namespace SalonPOS.Forms
             pnlHeader.Controls.Add(lblDateTime)
             pnlHeader.Controls.Add(lblSalonTitle)
 
-            ' Top Header Gold Border Accent
+            ' Top Header Orange Border Accent (#E65100)
             pnlGoldBorder = New Panel With {
                 .Dock = DockStyle.Top,
-                .Height = 3,
-                .BackColor = UIStyleHelper.ZexGold
+                .Height = 2,
+                .BackColor = ThemeManager.Accent
             }
 
-            ' 2. Clean Executive Navigation Bar
+            ' 2. Clean Executive Navigation Bar (#1A1A1D)
             pnlNav = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 52,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .RightToLeft = RightToLeft.Yes,
                 .Padding = New Padding(10, 5, 10, 5)
             }
@@ -130,7 +130,7 @@ Namespace SalonPOS.Forms
                 .Width = 160,
                 .Height = 42,
                 .Margin = New Padding(5, 0, 5, 0),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(11.5F)
             }
             AddHandler btnShiftToggle.Click, AddressOf OnShiftToggleClicked
 
@@ -159,10 +159,10 @@ Namespace SalonPOS.Forms
             pnlNav.Controls.Add(flowNav)
             pnlNav.Controls.Add(btnShiftToggle)
 
-            ' 3. Main Content Panel
+            ' 3. Main Content Panel (#0B0B0B Background)
             pnlContent = New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = UIStyleHelper.LightBgColor
+                .BackColor = ThemeManager.Background
             }
 
             Me.Controls.Add(pnlContent)
@@ -179,11 +179,11 @@ Namespace SalonPOS.Forms
             Dim valRes = LicenseValidator.ValidateCurrentLicense()
             If valRes.Status = LicenseStatus.ACTIVE Then
                 Dim custName As String = If(valRes.License IsNot Nothing AndAlso Not String.IsNullOrEmpty(valRes.License.CustomerName), valRes.License.CustomerName, "مرخص رسمياً")
-                lblLicenseBadge.Text = $"🟢 ترخيص نشط: {custName}"
-                lblLicenseBadge.ForeColor = Color.FromArgb(46, 204, 113)
+                lblLicenseBadge.Text = $"✦ ترخيص نشط: {custName}"
+                lblLicenseBadge.ForeColor = ThemeManager.AmberGlow
             Else
-                lblLicenseBadge.Text = $"🔴 غير مفعل (انقر هنا للتفعيل)"
-                lblLicenseBadge.ForeColor = Color.FromArgb(231, 76, 60)
+                lblLicenseBadge.Text = $"⚠ غير مفعل (انقر هنا للتفعيل)"
+                lblLicenseBadge.ForeColor = ThemeManager.DangerColor
             End If
         End Sub
 
@@ -201,10 +201,10 @@ Namespace SalonPOS.Forms
         Public Sub UpdateShiftButtonState()
             If AuthService.CurrentShift IsNot Nothing AndAlso AuthService.CurrentShift.Status = ShiftStatus.OPEN Then
                 btnShiftToggle.Text = "🔒 إغلاق الوردية"
-                UIStyleHelper.ApplyButtonFlatWithBorder(btnShiftToggle, Color.FromArgb(254, 242, 242), Color.FromArgb(185, 28, 28), Color.FromArgb(254, 202, 202), 1)
+                UIStyleHelper.ApplyButtonFlatWithBorder(btnShiftToggle, ThemeManager.DangerColor, ThemeManager.TextColor, ThemeManager.DangerColor, 1)
             Else
                 btnShiftToggle.Text = "🔑 بدء وردية جديدة"
-                UIStyleHelper.ApplyButtonFlatWithBorder(btnShiftToggle, Color.FromArgb(240, 253, 244), Color.FromArgb(22, 101, 52), Color.FromArgb(187, 247, 208), 1)
+                UIStyleHelper.ApplyButtonFlatWithBorder(btnShiftToggle, ThemeManager.Accent, ThemeManager.TextDarkOnAccent, ThemeManager.AmberGlow, 1)
             End If
         End Sub
 
@@ -214,9 +214,9 @@ Namespace SalonPOS.Forms
                 .Width = 160,
                 .Height = 42,
                 .Margin = New Padding(4, 0, 4, 0),
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold)
+                .Font = KufamFontManager.GetSemiBold(11.5F)
             }
-            UIStyleHelper.ApplyButtonFlatWithBorder(btn, Color.FromArgb(248, 250, 252), Color.FromArgb(30, 41, 59), Color.FromArgb(226, 232, 240), 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
             AddHandler btn.Click, Sub(s, e)
                                       handler.Invoke(s, e)
                                   End Sub
@@ -227,11 +227,11 @@ Namespace SalonPOS.Forms
             Dim navBtns = New Button() {btnPOS, btnCustomers, btnExpenses, btnReports, btnEmployees, btnAdmin}
             For Each btn As Button In navBtns
                 If btn IsNot Nothing Then
-                    UIStyleHelper.ApplyButtonFlatWithBorder(btn, Color.FromArgb(248, 250, 252), Color.FromArgb(30, 41, 59), Color.FromArgb(226, 232, 240), 1)
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
                 End If
             Next
             If selectedBtn IsNot Nothing Then
-                UIStyleHelper.ApplyButtonFlatWithBorder(selectedBtn, UIStyleHelper.ZexNavy, Color.White, UIStyleHelper.ZexGold, 1)
+                UIStyleHelper.ApplyButtonFlatWithBorder(selectedBtn, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.Accent, 2)
             End If
         End Sub
 

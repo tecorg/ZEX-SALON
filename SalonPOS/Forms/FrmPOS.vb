@@ -111,16 +111,17 @@ Namespace SalonPOS.Forms
 
         Private Sub InitializeLayout()
             Me.Controls.Clear()
+            Me.BackColor = ThemeManager.Background
 
             ' 1. TOP SECTION (Chairs, Employees, Customer Search)
             pnlTopSection = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 178,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(10, 4, 10, 4)
             }
 
-            ' 1A. Chairs Bar (FlowDirection.LeftToRight + RightToLeft = Yes starts at Visual Right)
+            ' 1A. Chairs Bar
             flowChairs = New FlowLayoutPanel With {
                 .Dock = DockStyle.Top,
                 .Height = 68,
@@ -128,7 +129,7 @@ Namespace SalonPOS.Forms
                 .FlowDirection = FlowDirection.LeftToRight,
                 .WrapContents = False,
                 .AutoScroll = True,
-                .BackColor = Color.FromArgb(248, 250, 252),
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(4)
             }
 
@@ -140,17 +141,16 @@ Namespace SalonPOS.Forms
                 .FlowDirection = FlowDirection.LeftToRight,
                 .WrapContents = False,
                 .AutoScroll = True,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(4, 6, 4, 4)
             }
 
             ' 1C. Customer Bar
-            ' Search box container matched to exact 38px height of adjacent buttons
             pnlCustomerBar = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 52,
                 .RightToLeft = RightToLeft.Yes,
-                .BackColor = Color.FromArgb(241, 245, 249),
+                .BackColor = ThemeManager.SurfaceLight,
                 .Padding = New Padding(8, 7, 8, 7)
             }
 
@@ -158,8 +158,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Right,
                 .AutoSize = False,
                 .Width = 340,
-                .Font = UIStyleHelper.GetFont(11.5F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetSemiBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight,
                 .Text = "اختر كرسياً للبدء"
             }
@@ -170,9 +170,9 @@ Namespace SalonPOS.Forms
                 .Width = 120,
                 .Height = 38,
                 .Margin = New Padding(4, 0, 4, 0),
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold)
+                .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnWalkInCustomer, UIStyleHelper.ZexNavy, Color.White)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnWalkInCustomer, ThemeManager.Surface, ThemeManager.AmberGlow, ThemeManager.Accent, 1)
             AddHandler btnWalkInCustomer.Click, Sub()
                                                     _selectedCustomer = New Customer With {.Id = 0, .Name = "عميل نقدي", .Phone = ""}
                                                     btnWalkInCustomer.Text = "عميل نقدي ✓"
@@ -184,7 +184,7 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Right,
                 .Width = 280,
                 .Height = 38,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .BorderStyle = BorderStyle.FixedSingle,
                 .Padding = New Padding(6, 6, 6, 4),
                 .Margin = New Padding(4, 0, 4, 0)
@@ -193,7 +193,9 @@ Namespace SalonPOS.Forms
             txtCustomerSearch = New TextBox With {
                 .Dock = DockStyle.Fill,
                 .BorderStyle = BorderStyle.None,
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Regular),
+                .BackColor = ThemeManager.Surface,
+                .ForeColor = ThemeManager.TextColor,
+                .Font = KufamFontManager.GetRegular(11.0F),
                 .RightToLeft = RightToLeft.Yes,
                 .TextAlign = HorizontalAlignment.Right,
                 .Text = "ابحث بالاسم أو رقم الهاتف..."
@@ -223,15 +225,15 @@ Namespace SalonPOS.Forms
                 .Width = 115,
                 .Height = 38,
                 .Margin = New Padding(4, 0, 4, 0),
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold)
+                .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnAddNewCustomerInline, Color.FromArgb(5, 150, 105), Color.White)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnAddNewCustomerInline, ThemeManager.Surface, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
             AddHandler btnAddNewCustomerInline.Click, AddressOf ToggleInlineNewCustomerPanel
 
             lblInlineWarn = New Label With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.FromArgb(192, 57, 43),
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.DangerColor,
                 .TextAlign = ContentAlignment.MiddleCenter,
                 .Visible = False
             }
@@ -241,12 +243,13 @@ Namespace SalonPOS.Forms
                 .Width = 260,
                 .Height = 150,
                 .Visible = False,
-                .Font = UIStyleHelper.FontRegular,
+                .BackColor = ThemeManager.Surface,
+                .ForeColor = ThemeManager.TextColor,
+                .Font = KufamFontManager.GetRegular(11.0F),
                 .RightToLeft = RightToLeft.Yes
             }
             AddHandler lstCustomerSearchResults.Click, AddressOf OnCustomerSearchResultSelected
 
-            ' Order of docking: Rightmost items added first
             pnlCustomerBar.Controls.Add(lblInlineWarn)
             pnlCustomerBar.Controls.Add(btnAddNewCustomerInline)
             pnlCustomerBar.Controls.Add(pnlCustomerSearchWrapper)
@@ -260,19 +263,19 @@ Namespace SalonPOS.Forms
             ' Inline Add New Customer Panel
             pnlInlineNewCust = New Panel With {
                 .Size = New Size(320, 115),
-                .BackColor = Color.FromArgb(236, 240, 241),
+                .BackColor = ThemeManager.SurfaceLight,
                 .BorderStyle = BorderStyle.FixedSingle,
                 .Visible = False
             }
-            Dim lblN As New Label With {.Text = "الاسم:", .Location = New Point(250, 12), .Size = New Size(50, 25), .Font = UIStyleHelper.FontBold}
-            txtInlineCustName = New TextBox With {.Location = New Point(60, 10), .Size = New Size(185, 25)}
-            Dim lblP As New Label With {.Text = "الهاتف:", .Location = New Point(250, 45), .Size = New Size(50, 25), .Font = UIStyleHelper.FontBold}
-            txtInlineCustPhone = New TextBox With {.Location = New Point(60, 43), .Size = New Size(185, 25)}
+            Dim lblN As New Label With {.Text = "الاسم:", .Location = New Point(250, 12), .Size = New Size(50, 25), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.TextColor}
+            txtInlineCustName = New TextBox With {.Location = New Point(60, 10), .Size = New Size(185, 25), .BackColor = ThemeManager.Surface, .ForeColor = ThemeManager.TextColor}
+            Dim lblP As New Label With {.Text = "الهاتف:", .Location = New Point(250, 45), .Size = New Size(50, 25), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.TextColor}
+            txtInlineCustPhone = New TextBox With {.Location = New Point(60, 43), .Size = New Size(185, 25), .BackColor = ThemeManager.Surface, .ForeColor = ThemeManager.TextColor}
             Dim btnSaveInlineCust As New Button With {.Text = "حفظ واختيار", .Location = New Point(10, 78), .Size = New Size(100, 28)}
-            UIStyleHelper.ApplyButtonFlat(btnSaveInlineCust, UIStyleHelper.ActionGreen, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnSaveInlineCust, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnSaveInlineCust.Click, AddressOf OnSaveInlineCustomerClicked
             Dim btnCancelInlineCust As New Button With {.Text = "إلغاء", .Location = New Point(120, 78), .Size = New Size(70, 28)}
-            UIStyleHelper.ApplyButtonFlat(btnCancelInlineCust, Color.Gray, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCancelInlineCust, ThemeManager.Surface, ThemeManager.TextMuted)
             AddHandler btnCancelInlineCust.Click, Sub() pnlInlineNewCust.Visible = False
 
             pnlInlineNewCust.Controls.Add(lblN)
@@ -282,17 +285,17 @@ Namespace SalonPOS.Forms
             pnlInlineNewCust.Controls.Add(btnSaveInlineCust)
             pnlInlineNewCust.Controls.Add(btnCancelInlineCust)
 
-            ' 2. MAIN SPLIT CONTAINER (Left = Services Catalog, Right = Cart Panel 450px)
+            ' 2. MAIN SPLIT CONTAINER (Left = Services Catalog, Right = Cart Panel)
             pnlRight = New Panel With {
                 .Dock = DockStyle.Right,
-                .Width = 450,
-                .BackColor = Color.White,
+                .Width = 440,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(12)
             }
 
             pnlLeft = New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = Color.FromArgb(246, 248, 251),
+                .BackColor = ThemeManager.Background,
                 .Padding = New Padding(10)
             }
 
@@ -300,13 +303,13 @@ Namespace SalonPOS.Forms
             Dim pnlSearchServiceBox As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 52,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Background,
                 .Padding = New Padding(10, 6, 10, 6)
             }
 
             Dim pnlSearchBorder As New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = Color.FromArgb(248, 250, 252),
+                .BackColor = ThemeManager.Surface,
                 .BorderStyle = BorderStyle.FixedSingle,
                 .Padding = New Padding(8, 4, 8, 4)
             }
@@ -315,7 +318,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Right,
                 .Width = 36,
                 .Text = "🔍",
-                .Font = UIStyleHelper.GetFont(12.0F),
+                .Font = KufamFontManager.GetRegular(12.0F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleCenter,
                 .BackColor = Color.Transparent
             }
@@ -323,8 +327,9 @@ Namespace SalonPOS.Forms
             txtSearchService = New TextBox With {
                 .Dock = DockStyle.Fill,
                 .BorderStyle = BorderStyle.None,
-                .BackColor = Color.FromArgb(248, 250, 252),
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Regular),
+                .BackColor = ThemeManager.Surface,
+                .ForeColor = ThemeManager.TextColor,
+                .Font = KufamFontManager.GetRegular(11.5F),
                 .RightToLeft = RightToLeft.Yes,
                 .TextAlign = HorizontalAlignment.Right,
                 .Text = "ابحث عن خدمة..."
@@ -342,7 +347,7 @@ Namespace SalonPOS.Forms
                 .Height = 54,
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Background,
                 .Padding = New Padding(8, 6, 8, 6)
             }
 
@@ -351,6 +356,7 @@ Namespace SalonPOS.Forms
                 .AutoScroll = True,
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
+                .BackColor = ThemeManager.Background,
                 .Padding = New Padding(12)
             }
 
@@ -359,14 +365,14 @@ Namespace SalonPOS.Forms
             pnlLeft.Controls.Add(pnlSearchServiceBox)
 
             ' =========================================================================
-            ' BUILD RIGHT SIDE: INVOICE & CART PANEL (Zero-Gap Connected Architecture)
+            ' BUILD RIGHT SIDE: INVOICE & CART PANEL
             ' =========================================================================
 
             ' A. Cart Header
             Dim pnlCartHeader As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 64,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(0, 0, 0, 8)
             }
 
@@ -374,30 +380,29 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 32,
                 .Text = "🧾 الفاتورة الحالية",
-                .Font = UIStyleHelper.GetFont(14.5F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(14.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
             lblCartSubtitle = New Label With {
                 .Dock = DockStyle.Fill,
                 .Text = "اختر كرسياً للبدء",
-                .Font = UIStyleHelper.GetFont(10.5F, FontStyle.Regular),
-                .ForeColor = Color.FromArgb(100, 116, 139),
+                .Font = KufamFontManager.GetRegular(10.5F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
             pnlCartHeader.Controls.Add(lblCartSubtitle)
             pnlCartHeader.Controls.Add(lblCartTitle)
 
-            ' B. Cart Bottom Controls (Connected Stack)
+            ' B. Cart Bottom Controls
             Dim pnlCartBottom As New Panel With {
                 .Dock = DockStyle.Bottom,
                 .Height = 265,
-                .BackColor = Color.White
+                .BackColor = ThemeManager.Surface
             }
 
-            ' Flow Qty Bar (Item Actions - Directly Under Table)
             flowQtyBar = New FlowLayoutPanel With {
                 .Dock = DockStyle.Top,
                 .Height = 44,
@@ -407,15 +412,15 @@ Namespace SalonPOS.Forms
                 .WrapContents = False
             }
 
-            btnQtyPlus = New Button With {.Text = "+ زيادة", .Width = 80, .Height = 36, .Margin = New Padding(2), .Font = UIStyleHelper.GetFont(10.5F, FontStyle.Bold)}
-            btnQtyMinus = New Button With {.Text = "- إنقاص", .Width = 80, .Height = 36, .Margin = New Padding(2), .Font = UIStyleHelper.GetFont(10.5F, FontStyle.Bold)}
-            btnDeleteItem = New Button With {.Text = "🗑 حذف", .Width = 95, .Height = 36, .Margin = New Padding(2), .Font = UIStyleHelper.GetFont(10.5F, FontStyle.Bold)}
-            btnChangeItemEmp = New Button With {.Text = "👤 المشغل", .Width = 140, .Height = 36, .Margin = New Padding(2), .Font = UIStyleHelper.GetFont(10.5F, FontStyle.Bold)}
+            btnQtyPlus = New Button With {.Text = "+ زيادة", .Width = 80, .Height = 36, .Margin = New Padding(2), .Font = KufamFontManager.GetSemiBold(10.5F)}
+            btnQtyMinus = New Button With {.Text = "- إنقاص", .Width = 80, .Height = 36, .Margin = New Padding(2), .Font = KufamFontManager.GetSemiBold(10.5F)}
+            btnDeleteItem = New Button With {.Text = "🗑 حذف", .Width = 95, .Height = 36, .Margin = New Padding(2), .Font = KufamFontManager.GetSemiBold(10.5F)}
+            btnChangeItemEmp = New Button With {.Text = "👤 المشغل", .Width = 140, .Height = 36, .Margin = New Padding(2), .Font = KufamFontManager.GetSemiBold(10.5F)}
 
-            UIStyleHelper.ApplyButtonFlatWithBorder(btnQtyPlus, Color.FromArgb(240, 253, 244), Color.FromArgb(22, 101, 52), Color.FromArgb(187, 247, 208), 1)
-            UIStyleHelper.ApplyButtonFlatWithBorder(btnQtyMinus, Color.FromArgb(254, 242, 242), Color.FromArgb(185, 28, 28), Color.FromArgb(254, 202, 202), 1)
-            UIStyleHelper.ApplyButtonFlatWithBorder(btnDeleteItem, Color.FromArgb(220, 38, 38), Color.White, Color.FromArgb(220, 38, 38), 1)
-            UIStyleHelper.ApplyButtonFlatWithBorder(btnChangeItemEmp, UIStyleHelper.ZexNavy, Color.White, UIStyleHelper.ZexNavy, 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnQtyPlus, ThemeManager.SurfaceLight, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnQtyMinus, ThemeManager.SurfaceLight, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnDeleteItem, ThemeManager.DangerColor, ThemeManager.TextColor, ThemeManager.DangerColor, 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnChangeItemEmp, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.BorderColor, 1)
 
             AddHandler btnQtyPlus.Click, Sub() ModifyCartItemQty(1)
             AddHandler btnQtyMinus.Click, Sub() ModifyCartItemQty(-1)
@@ -427,13 +432,14 @@ Namespace SalonPOS.Forms
             flowQtyBar.Controls.Add(btnDeleteItem)
             flowQtyBar.Controls.Add(btnChangeItemEmp)
 
-            ' Extras Box (Under Qty Bar)
+            ' Extras Box
             pnlExtrasBox = New GroupBox With {
                 .Dock = DockStyle.Top,
                 .Height = 95,
                 .Text = "الإضافات المتاحة للخدمة المحددة",
-                .Font = UIStyleHelper.GetFont(10.5F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetSemiBold(10.5F),
+                .ForeColor = ThemeManager.AmberGlow,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(4)
             }
 
@@ -441,11 +447,12 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Fill,
                 .AutoScroll = True,
                 .RightToLeft = RightToLeft.Yes,
-                .FlowDirection = FlowDirection.LeftToRight
+                .FlowDirection = FlowDirection.LeftToRight,
+                .BackColor = ThemeManager.Surface
             }
             pnlExtrasBox.Controls.Add(flowExtras)
 
-            ' Action Buttons (Checkout & Hold - Anchored at the Absolute Bottom)
+            ' Action Buttons (Checkout & Hold)
             pnlActionButtons = New Panel With {
                 .Dock = DockStyle.Bottom,
                 .Height = 60,
@@ -458,25 +465,25 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Left,
                 .Width = 125,
                 .Height = 54,
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold),
+                .Font = KufamFontManager.GetSemiBold(11.0F),
                 .Margin = New Padding(0, 0, 4, 0)
             }
-            UIStyleHelper.ApplyButtonFlat(btnHoldSession, Color.FromArgb(100, 116, 139), Color.White)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnHoldSession, ThemeManager.SurfaceLight, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
             AddHandler btnHoldSession.Click, AddressOf OnHoldSessionClicked
 
             btnCheckoutPay = New Button With {
                 .Text = "💳 دفع 0 ج.م (F9)",
                 .Dock = DockStyle.Fill,
                 .Height = 54,
-                .Font = UIStyleHelper.GetFont(15.0F, FontStyle.Bold)
+                .Font = KufamFontManager.GetBold(14.5F)
             }
-            UIStyleHelper.ApplyButtonFlatWithBorder(btnCheckoutPay, UIStyleHelper.ZexNavy, Color.White, UIStyleHelper.ZexGold, 2)
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnCheckoutPay, ThemeManager.Accent, ThemeManager.TextDarkOnAccent, ThemeManager.AmberGlow, 1)
             AddHandler btnCheckoutPay.Click, AddressOf OnCheckoutPayClicked
 
             pnlActionButtons.Controls.Add(btnCheckoutPay)
             pnlActionButtons.Controls.Add(btnHoldSession)
 
-            ' Total Amount Banner (Above Action Buttons)
+            ' Total Amount Banner
             Dim pnlTotalWrapper As New Panel With {
                 .Dock = DockStyle.Bottom,
                 .Height = 56,
@@ -485,11 +492,11 @@ Namespace SalonPOS.Forms
 
             lblTotalAmount = New Label With {
                 .Dock = DockStyle.Fill,
-                .Font = UIStyleHelper.GetFont(18.0F, FontStyle.Bold),
-                .ForeColor = Color.FromArgb(22, 101, 52),
+                .Font = KufamFontManager.GetBold(18.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter,
-                .BackColor = Color.FromArgb(240, 253, 244),
-                .BorderStyle = BorderStyle.FixedSingle,
+                .BackColor = ThemeManager.SurfaceLight,
+                .BorderStyle = BorderStyle.None,
                 .Text = "الإجمالي: 0 ج.م"
             }
             pnlTotalWrapper.Controls.Add(lblTotalAmount)
@@ -502,15 +509,15 @@ Namespace SalonPOS.Forms
             flowQtyBar.BringToFront()
             pnlExtrasBox.BringToFront()
 
-            ' C. Cart Middle Container (Fills Available Space Cleanly)
+            ' C. Cart Middle Container
             Dim pnlCartMiddle As New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = Color.White
+                .BackColor = ThemeManager.Surface
             }
 
             pnlEmptyCartPlaceHolder = New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = Color.FromArgb(250, 251, 254),
+                .BackColor = ThemeManager.Surface,
                 .Visible = True,
                 .Padding = New Padding(16)
             }
@@ -518,8 +525,8 @@ Namespace SalonPOS.Forms
             Dim lblEmptyMsg As New Label With {
                 .Dock = DockStyle.Fill,
                 .Text = "🛒 السلة فارغة حالياً" & vbCrLf & vbCrLf & "اختر خدمة من القائمة لإضافتها مباشرة للفاتورة",
-                .Font = UIStyleHelper.GetFont(12.0F, FontStyle.Bold),
-                .ForeColor = Color.FromArgb(148, 163, 184),
+                .Font = KufamFontManager.GetSemiBold(12.0F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
             pnlEmptyCartPlaceHolder.Controls.Add(lblEmptyMsg)
@@ -533,47 +540,42 @@ Namespace SalonPOS.Forms
                 .RowHeadersVisible = False,
                 .SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 .MultiSelect = False,
-                .BackgroundColor = Color.White,
-                .BorderStyle = BorderStyle.FixedSingle,
+                .BackgroundColor = ThemeManager.Surface,
+                .BorderStyle = BorderStyle.None,
                 .CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
-                .GridColor = Color.FromArgb(230, 235, 240),
+                .GridColor = ThemeManager.BorderColor,
                 .RightToLeft = RightToLeft.Yes,
-                .Font = UIStyleHelper.FontRegular,
+                .Font = KufamFontManager.GetRegular(11.0F),
                 .Visible = False
             }
-            dgvCart.EnableHeadersVisualStyles = False
-            dgvCart.ColumnHeadersDefaultCellStyle.BackColor = UIStyleHelper.ZexNavy
-            dgvCart.ColumnHeadersDefaultCellStyle.ForeColor = Color.White
-            dgvCart.ColumnHeadersDefaultCellStyle.Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold)
-            dgvCart.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-            dgvCart.ColumnHeadersHeight = 36
+            UIStyleHelper.ApplyDataGridStyle(dgvCart)
 
             Dim colName As New DataGridViewTextBoxColumn With {
                 .Name = "ServiceName",
                 .HeaderText = "الخدمة / الإضافة",
                 .AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleLeft, .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold), .ForeColor = UIStyleHelper.ZexTextDark}
+                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleLeft, .Font = KufamFontManager.GetSemiBold(11.0F), .ForeColor = ThemeManager.TextColor}
             }
 
             Dim colPrice As New DataGridViewTextBoxColumn With {
                 .Name = "Price",
                 .HeaderText = "السعر",
                 .Width = 70,
-                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = UIStyleHelper.FontRegular}
+                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = KufamFontManager.GetRegular(11.0F), .ForeColor = ThemeManager.TextMuted}
             }
 
             Dim colQty As New DataGridViewTextBoxColumn With {
                 .Name = "Quantity",
                 .HeaderText = "الكمية",
                 .Width = 55,
-                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = UIStyleHelper.FontRegular}
+                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = KufamFontManager.GetRegular(11.0F), .ForeColor = ThemeManager.TextColor}
             }
 
             Dim colTotal As New DataGridViewTextBoxColumn With {
                 .Name = "Total",
                 .HeaderText = "الإجمالي",
                 .Width = 80,
-                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold), .ForeColor = UIStyleHelper.ZexNavy}
+                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.AmberGlow}
             }
 
             dgvCart.Columns.Add(colName)
@@ -586,7 +588,6 @@ Namespace SalonPOS.Forms
             pnlCartMiddle.Controls.Add(pnlEmptyCartPlaceHolder)
             pnlCartMiddle.Controls.Add(dgvCart)
 
-            ' Assemble pnlRight (Top, Bottom, then Fill in middle)
             pnlRight.Controls.Add(pnlCartMiddle)
             pnlRight.Controls.Add(pnlCartBottom)
             pnlRight.Controls.Add(pnlCartHeader)
@@ -600,6 +601,15 @@ Namespace SalonPOS.Forms
             Me.Controls.Add(pnlInlineNewCust)
             lstCustomerSearchResults.BringToFront()
             pnlInlineNewCust.BringToFront()
+
+            ' Responsive auto-resizing
+            AddHandler Me.Resize, Sub()
+                                      If Me.Width < 1366 Then
+                                          pnlRight.Width = 380
+                                      Else
+                                          pnlRight.Width = 440
+                                      End If
+                                  End Sub
         End Sub
 
         ' =========================================================================
@@ -616,24 +626,24 @@ Namespace SalonPOS.Forms
                     .Height = 56,
                     .Margin = New Padding(4),
                     .Tag = ch.Id,
-                    .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold)
+                    .Font = KufamFontManager.GetSemiBold(10.5F)
                 }
 
                 If ch.CurrentStatus = ChairStatus.AVAILABLE Then
-                    btnChair.Text = $"{ch.Name}{vbCrLf}متاح"
-                    UIStyleHelper.ApplyButtonFlatWithBorder(btnChair, Color.FromArgb(240, 253, 244), Color.FromArgb(22, 101, 52), Color.FromArgb(187, 247, 208), 1)
+                    btnChair.Text = $"{ch.Name}{vbCrLf}○ متاح"
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btnChair, ThemeManager.SurfaceLight, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
                 ElseIf ch.CurrentStatus = ChairStatus.IN_SERVICE Then
                     Dim empName As String = If(Not String.IsNullOrEmpty(ch.CurrentEmployeeName), ch.CurrentEmployeeName, "مشغول")
-                    btnChair.Text = $"{ch.Name}{vbCrLf}{empName} - {ch.ActiveTotalAmount:N0}ج"
-                    UIStyleHelper.ApplyButtonFlatWithBorder(btnChair, Color.FromArgb(254, 252, 232), Color.FromArgb(180, 83, 9), Color.FromArgb(254, 240, 138), 1)
+                    btnChair.Text = $"{ch.Name}{vbCrLf}⏳ {empName} - {ch.ActiveTotalAmount:N0}ج"
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btnChair, Color.FromArgb(38, 30, 20), ThemeManager.AmberGlow, Color.FromArgb(90, 60, 20), 1)
                 Else
-                    btnChair.Text = $"{ch.Name}{vbCrLf}بانتظار الدفع"
-                    UIStyleHelper.ApplyButtonFlatWithBorder(btnChair, Color.FromArgb(254, 242, 242), Color.FromArgb(185, 28, 28), Color.FromArgb(254, 202, 202), 1)
+                    btnChair.Text = $"{ch.Name}{vbCrLf}● بانتظار الدفع"
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btnChair, Color.FromArgb(45, 20, 16), ThemeManager.Accent, ThemeManager.Accent, 1)
                 End If
 
                 If _selectedChairId.HasValue AndAlso _selectedChairId.Value = ch.Id Then
-                    btnChair.Text = $"✓ {btnChair.Text}"
-                    UIStyleHelper.ApplyButtonFlatWithBorder(btnChair, UIStyleHelper.ZexNavy, Color.White, UIStyleHelper.ZexGold, 2)
+                    btnChair.Text = $"★ {btnChair.Text}"
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btnChair, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.Accent, 2)
                 End If
 
                 AddHandler btnChair.Click, Sub(sender As Object, e As EventArgs)
@@ -695,8 +705,8 @@ Namespace SalonPOS.Forms
                 .Text = "المشغل:",
                 .Width = 70,
                 .Height = 40,
-                .Font = UIStyleHelper.GetFont(11.5F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetSemiBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
             flowEmployees.Controls.Add(lblTitle)
@@ -708,14 +718,14 @@ Namespace SalonPOS.Forms
                     .Height = 40,
                     .Margin = New Padding(4),
                     .Tag = emp.Id,
-                    .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold)
+                    .Font = KufamFontManager.GetSemiBold(11.0F)
                 }
 
                 If _selectedEmployeeId.HasValue AndAlso _selectedEmployeeId.Value = emp.Id Then
-                    btnEmp.Text = $"✓ {emp.Name}"
-                    UIStyleHelper.ApplyButtonFlatWithBorder(btnEmp, UIStyleHelper.ZexNavy, Color.White, UIStyleHelper.ZexGold, 1)
+                    btnEmp.Text = $"★ {emp.Name}"
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btnEmp, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.Accent, 2)
                 Else
-                    UIStyleHelper.ApplyButtonFlatWithBorder(btnEmp, Color.FromArgb(248, 250, 252), Color.FromArgb(30, 41, 59), Color.FromArgb(226, 232, 240), 1)
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btnEmp, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
                 End If
 
                 AddHandler btnEmp.Click, Sub(sender As Object, e As EventArgs)
@@ -908,10 +918,14 @@ Namespace SalonPOS.Forms
                 .Width = 105,
                 .Height = 40,
                 .Margin = New Padding(4),
-                .Font = UIStyleHelper.GetFont(11.5F, FontStyle.Bold),
+                .Font = KufamFontManager.GetSemiBold(11.5F),
                 .Tag = Nothing
             }
-            UIStyleHelper.ApplyButtonFlatWithBorder(btnAll, UIStyleHelper.ZexNavy, Color.White, UIStyleHelper.ZexNavy, 1)
+            If selectedCategoryFilterId Is Nothing Then
+                UIStyleHelper.ApplyButtonFlatWithBorder(btnAll, ThemeManager.Accent, ThemeManager.TextDarkOnAccent, ThemeManager.AmberGlow, 1)
+            Else
+                UIStyleHelper.ApplyButtonFlatWithBorder(btnAll, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
+            End If
             AddHandler btnAll.Click, AddressOf OnCategoryTabClicked
             flowCategories.Controls.Add(btnAll)
 
@@ -922,10 +936,14 @@ Namespace SalonPOS.Forms
                     .Width = 125,
                     .Height = 40,
                     .Margin = New Padding(4),
-                    .Font = UIStyleHelper.GetFont(11.5F, FontStyle.Bold),
+                    .Font = KufamFontManager.GetSemiBold(11.5F),
                     .Tag = cat.Id
                 }
-                UIStyleHelper.ApplyButtonFlatWithBorder(btn, Color.FromArgb(248, 250, 252), Color.FromArgb(30, 41, 59), Color.FromArgb(226, 232, 240), 1)
+                If selectedCategoryFilterId.HasValue AndAlso selectedCategoryFilterId.Value = cat.Id Then
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Accent, ThemeManager.TextDarkOnAccent, ThemeManager.AmberGlow, 1)
+                Else
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
+                End If
                 AddHandler btn.Click, AddressOf OnCategoryTabClicked
                 flowCategories.Controls.Add(btn)
             Next
@@ -933,12 +951,12 @@ Namespace SalonPOS.Forms
 
         Private Sub OnCategoryTabClicked(sender As Object, e As EventArgs)
             For Each btn As Button In flowCategories.Controls
-                UIStyleHelper.ApplyButtonFlatWithBorder(btn, Color.FromArgb(248, 250, 252), Color.FromArgb(30, 41, 59), Color.FromArgb(226, 232, 240), 1)
+                UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
             Next
 
             Dim clickedBtn As Button = CType(sender, Button)
             selectedCategoryFilterId = CType(clickedBtn.Tag, Integer?)
-            UIStyleHelper.ApplyButtonFlatWithBorder(clickedBtn, UIStyleHelper.ZexNavy, Color.White, UIStyleHelper.ZexNavy, 1)
+            UIStyleHelper.ApplyButtonFlatWithBorder(clickedBtn, ThemeManager.Accent, ThemeManager.TextDarkOnAccent, ThemeManager.AmberGlow, 1)
 
             LoadServicesCatalog()
         End Sub
@@ -1032,8 +1050,8 @@ Namespace SalonPOS.Forms
                     For Each ex As ChairSessionItemExtra In item.Extras
                         Dim exRowIdx = dgvCart.Rows.Add($"   └ {ex.ExtraName}", $"+{ex.Price:N0}", "-", $"+{ex.Price * item.Quantity:N0}")
                         Dim exRow = dgvCart.Rows(exRowIdx)
-                        exRow.DefaultCellStyle.ForeColor = Color.DimGray
-                        exRow.DefaultCellStyle.Font = UIStyleHelper.GetFont(9.5F, FontStyle.Italic)
+                        exRow.DefaultCellStyle.ForeColor = ThemeManager.TextMuted
+                        exRow.DefaultCellStyle.Font = KufamFontManager.GetRegular(9.5F)
                         exRow.Cells("ServiceName").Style.Alignment = DataGridViewContentAlignment.MiddleLeft
                         exRow.Tag = Nothing
                     Next

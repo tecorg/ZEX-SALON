@@ -44,10 +44,10 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 45,
                 .Text = $"اختر الموظف لبدء العمل على {Me._targetChair.Name}",
-                .Font = UIStyleHelper.FontSubtitle,
-                .ForeColor = Color.FromArgb(44, 62, 80),
+                .Font = KufamFontManager.GetBold(13.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter,
-                .BackColor = Color.FromArgb(235, 240, 245)
+                .BackColor = ThemeManager.Surface
             }
 
             ' Employee Cards Flow
@@ -55,6 +55,7 @@ Namespace SalonPOS.Forms
                 .Location = New Point(20, 60),
                 .Size = New Size(480, 180),
                 .AutoScroll = True,
+                .BackColor = ThemeManager.Background,
                 .FlowDirection = FlowDirection.RightToLeft
             }
 
@@ -63,7 +64,9 @@ Namespace SalonPOS.Forms
                 .Text = "اختيار العميل (اختياري)",
                 .Location = New Point(20, 250),
                 .Size = New Size(480, 120),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
+                .BackColor = ThemeManager.Surface
             }
 
             rdoWalkIn = New RadioButton With {
@@ -71,7 +74,8 @@ Namespace SalonPOS.Forms
                 .Location = New Point(280, 30),
                 .Size = New Size(180, 30),
                 .Checked = True,
-                .Font = UIStyleHelper.FontRegular
+                .Font = KufamFontManager.GetRegular(10.5F),
+                .ForeColor = ThemeManager.TextColor
             }
             AddHandler rdoWalkIn.CheckedChanged, Sub()
                                                      If rdoWalkIn.Checked Then
@@ -85,7 +89,8 @@ Namespace SalonPOS.Forms
                 .Text = "اختيار عميل مسجل",
                 .Location = New Point(130, 30),
                 .Size = New Size(140, 30),
-                .Font = UIStyleHelper.FontRegular
+                .Font = KufamFontManager.GetRegular(10.5F),
+                .ForeColor = ThemeManager.TextColor
             }
             AddHandler rdoSelectCustomer.CheckedChanged, AddressOf OnSelectCustomerChecked
 
@@ -94,14 +99,14 @@ Namespace SalonPOS.Forms
                 .Location = New Point(15, 27),
                 .Size = New Size(100, 35)
             }
-            UIStyleHelper.ApplyButtonFlat(btnQuickAddCustomer, UIStyleHelper.PrimaryColor, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnQuickAddCustomer, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnQuickAddCustomer.Click, AddressOf OnQuickAddCustomerClicked
 
             lblSelectedCustomerInfo = New Label With {
                 .Location = New Point(15, 75),
                 .Size = New Size(450, 30),
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.FromArgb(41, 128, 185),
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .Text = "العميل: عميل نقدي",
                 .TextAlign = ContentAlignment.MiddleRight
             }
@@ -117,7 +122,7 @@ Namespace SalonPOS.Forms
                 .Location = New Point(150, 390),
                 .Size = New Size(220, 45)
             }
-            UIStyleHelper.ApplyButtonFlat(btnStart, UIStyleHelper.ActionGreen, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnStart, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
             AddHandler btnStart.Click, AddressOf OnStartClicked
 
             btnCancel = New Button With {
@@ -125,7 +130,7 @@ Namespace SalonPOS.Forms
                 .Location = New Point(20, 390),
                 .Size = New Size(110, 45)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCancel, Color.Gray, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCancel, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnCancel.Click, Sub() Me.Close()
 
             Me.Controls.Add(btnCancel)
@@ -144,10 +149,10 @@ Namespace SalonPOS.Forms
                     .Tag = emp.Id,
                     .Size = New Size(105, 70),
                     .Margin = New Padding(6),
-                    .Font = UIStyleHelper.FontBold,
+                    .Font = KufamFontManager.GetSemiBold(11.0F),
                     .Cursor = Cursors.Hand
                 }
-                UIStyleHelper.ApplyButtonFlat(btn, Color.FromArgb(235, 240, 245), Color.FromArgb(44, 62, 80))
+                UIStyleHelper.ApplyButtonFlat(btn, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
                 AddHandler btn.Click, AddressOf OnEmployeeButtonClicked
                 flowEmployees.Controls.Add(btn)
             Next
@@ -160,12 +165,12 @@ Namespace SalonPOS.Forms
 
         Private Sub OnEmployeeButtonClicked(sender As Object, e As EventArgs)
             For Each btn As Button In flowEmployees.Controls
-                UIStyleHelper.ApplyButtonFlat(btn, Color.FromArgb(235, 240, 245), Color.FromArgb(44, 62, 80))
+                UIStyleHelper.ApplyButtonFlat(btn, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             Next
 
             Dim selectedBtn As Button = CType(sender, Button)
             selectedEmployeeId = CInt(selectedBtn.Tag)
-            UIStyleHelper.ApplyButtonFlat(selectedBtn, UIStyleHelper.PrimaryColor, Color.White)
+            UIStyleHelper.ApplyButtonFlat(selectedBtn, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
         End Sub
 
         Private Sub OnSelectCustomerChecked(sender As Object, e As EventArgs)

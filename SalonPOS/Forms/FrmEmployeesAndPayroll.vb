@@ -168,9 +168,9 @@ Namespace SalonPOS.Forms
         Private Sub SelectTab(activeBtn As Button, activePnl As Panel)
             For Each btn In navButtons
                 If btn Is activeBtn Then
-                    UIStyleHelper.ApplyButtonFlat(btn, UIStyleHelper.ZexNavy, Color.White)
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.Accent, 2)
                 Else
-                    UIStyleHelper.ApplyButtonFlatWithBorder(btn, Color.FromArgb(241, 245, 249), Color.FromArgb(71, 85, 105), Color.FromArgb(203, 213, 225), 1)
+                    UIStyleHelper.ApplyButtonFlatWithBorder(btn, ThemeManager.Surface, ThemeManager.TextMuted, ThemeManager.BorderColor, 1)
                 End If
             Next
 
@@ -577,26 +577,29 @@ Namespace SalonPOS.Forms
                 e.PaintBackground(e.CellBounds, True)
 
                 Dim btnRect = New Rectangle(e.CellBounds.X + 4, e.CellBounds.Y + 4, e.CellBounds.Width - 8, e.CellBounds.Height - 8)
-                Dim bgCol = Color.FromArgb(22, 101, 52) ' Green
+                Dim bgCol = ThemeManager.AmberGlow
+                Dim fgCol = ThemeManager.TextDarkOnAccent
                 Dim btnText = "حضور الآن"
 
                 If colName = "ColCheckOut" Then
-                    bgCol = UIStyleHelper.ZexNavy
+                    bgCol = ThemeManager.SurfaceLight
+                    fgCol = ThemeManager.TextColor
                     btnText = "انصراف الآن"
                 ElseIf colName = "ColAbsent" Then
-                    bgCol = Color.FromArgb(192, 57, 43)
+                    bgCol = ThemeManager.DangerColor
+                    fgCol = ThemeManager.TextColor
                     btnText = "تسجيل غياب"
                 End If
 
                 Using brBg As New SolidBrush(bgCol),
-                      brText As New SolidBrush(Color.White),
+                      brText As New SolidBrush(fgCol),
                       sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
 
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
                     Using path = GetRoundedRectPath(btnRect, 4)
                         e.Graphics.FillPath(brBg, path)
                     End Using
-                    e.Graphics.DrawString(btnText, UIStyleHelper.GetFont(9.5F, FontStyle.Bold), brText, btnRect, sf)
+                    e.Graphics.DrawString(btnText, KufamFontManager.GetSemiBold(9.5F), brText, btnRect, sf)
                 End Using
 
                 e.Handled = True
@@ -1018,12 +1021,12 @@ Namespace SalonPOS.Forms
             splitPayroll.Panel1.Controls.Add(pnlP1)
 
             ' Panel 2: Paid Payrolls History
-            Dim pnlP2 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 8, 0, 0)}
+            Dim pnlP2 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 8, 0, 0), .BackColor = ThemeManager.Background}
             Dim lblHistTitle As New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 28,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.FromArgb(39, 174, 96),
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight,
                 .Text = "📋 سجل الرواتب والمستحقات المعتمدة والمصروفة لهذا الشهر:"
             }
@@ -1035,7 +1038,7 @@ Namespace SalonPOS.Forms
                 .ReadOnly = True,
                 .SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 .AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                .BackgroundColor = Color.White,
+                .BackgroundColor = ThemeManager.Background,
                 .RightToLeft = RightToLeft.Yes
             }
             UIStyleHelper.ApplyDataGridStyle(dgvPaidHistory)
@@ -1070,14 +1073,14 @@ Namespace SalonPOS.Forms
             If dgvPayrollSummary.Columns(e.ColumnIndex).Name = "ColProcessPay" Then
                 e.PaintBackground(e.CellBounds, True)
                 Dim btnRect = New Rectangle(e.CellBounds.X + 4, e.CellBounds.Y + 4, e.CellBounds.Width - 8, e.CellBounds.Height - 8)
-                Using brBg As New SolidBrush(UIStyleHelper.ActionGreen),
-                      brText As New SolidBrush(Color.White),
+                Using brBg As New SolidBrush(ThemeManager.Accent),
+                      brText As New SolidBrush(ThemeManager.TextDarkOnAccent),
                       sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
                     Using path = GetRoundedRectPath(btnRect, 4)
                         e.Graphics.FillPath(brBg, path)
                     End Using
-                    e.Graphics.DrawString("اعتماد وصرف", UIStyleHelper.GetFont(9.5F, FontStyle.Bold), brText, btnRect, sf)
+                    e.Graphics.DrawString("اعتماد وصرف", KufamFontManager.GetSemiBold(9.5F), brText, btnRect, sf)
                 End Using
                 e.Handled = True
             End If
@@ -1089,22 +1092,24 @@ Namespace SalonPOS.Forms
             If colName = "ColPrintSlip" OrElse colName = "ColDeletePay" Then
                 e.PaintBackground(e.CellBounds, True)
                 Dim btnRect = New Rectangle(e.CellBounds.X + 3, e.CellBounds.Y + 4, e.CellBounds.Width - 6, e.CellBounds.Height - 8)
-                Dim bgCol = UIStyleHelper.ZexNavy
+                Dim bgCol = ThemeManager.SurfaceLight
+                Dim fgCol = ThemeManager.AmberGlow
                 Dim btnText = "طباعة سند"
 
                 If colName = "ColDeletePay" Then
-                    bgCol = Color.FromArgb(220, 38, 38)
+                    bgCol = ThemeManager.DangerColor
+                    fgCol = ThemeManager.TextColor
                     btnText = "تراجع"
                 End If
 
                 Using brBg As New SolidBrush(bgCol),
-                      brText As New SolidBrush(Color.White),
+                      brText As New SolidBrush(fgCol),
                       sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
                     Using path = GetRoundedRectPath(btnRect, 4)
                         e.Graphics.FillPath(brBg, path)
                     End Using
-                    e.Graphics.DrawString(btnText, UIStyleHelper.GetFont(9.0F, FontStyle.Bold), brText, btnRect, sf)
+                    e.Graphics.DrawString(btnText, KufamFontManager.GetSemiBold(9.0F), brText, btnRect, sf)
                 End Using
                 e.Handled = True
             End If

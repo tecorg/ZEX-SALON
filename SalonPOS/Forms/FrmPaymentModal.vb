@@ -62,7 +62,7 @@ Namespace SalonPOS.Forms
             Dim pnlTotal As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 85,
-                .BackColor = Color.FromArgb(240, 248, 240)
+                .BackColor = ThemeManager.Surface
             }
 
             Dim curr As String = If(Not String.IsNullOrEmpty(currentSettings.Currency), currentSettings.Currency, "ج.م")
@@ -71,16 +71,16 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 25,
                 .Text = "المبلغ الإجمالي المطلوب سداده:",
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = Color.DimGray,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
             lblTotalAmount = New Label With {
                 .Dock = DockStyle.Fill,
                 .Text = $"{baseSubTotal:N2} {curr}",
-                .Font = UIStyleHelper.GetFont(20.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ActionGreen,
+                .Font = KufamFontManager.GetBold(22.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
 
@@ -92,16 +92,21 @@ Namespace SalonPOS.Forms
                 .Text = "الخصومات المطبقة على الفاتورة",
                 .Location = New Point(20, 95),
                 .Size = New Size(480, 85),
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.TextColor,
+                .BackColor = ThemeManager.Surface,
                 .RightToLeft = RightToLeft.Yes
             }
 
-            grpDiscount.Controls.Add(New Label With {.Text = "قيمة الخصم:", .Location = New Point(370, 30), .Size = New Size(90, 25)})
+            grpDiscount.Controls.Add(New Label With {.Text = "قيمة الخصم:", .Location = New Point(370, 30), .Size = New Size(90, 25), .ForeColor = ThemeManager.TextColor})
 
             txtDiscount = New TextBox With {
                 .Location = New Point(230, 30),
                 .Size = New Size(130, 30),
-                .Font = UIStyleHelper.FontPrice,
+                .Font = KufamFontManager.GetBold(14.0F),
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
+                .BorderStyle = BorderStyle.FixedSingle,
                 .Text = "0"
             }
 
@@ -109,7 +114,10 @@ Namespace SalonPOS.Forms
                 .Location = New Point(70, 30),
                 .Size = New Size(150, 30),
                 .DropDownStyle = ComboBoxStyle.DropDownList,
-                .Font = UIStyleHelper.FontBold
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .FlatStyle = FlatStyle.Flat
             }
             cboDiscountType.Items.Add($"مبلغ ثابت ({curr})")
             cboDiscountType.Items.Add("نسبة مئوية (%)")
@@ -118,8 +126,8 @@ Namespace SalonPOS.Forms
             lblDiscountNotice = New Label With {
                 .Location = New Point(10, 60),
                 .Size = New Size(450, 20),
-                .Font = UIStyleHelper.GetFont(8.5F, FontStyle.Regular),
-                .ForeColor = Color.Red,
+                .Font = KufamFontManager.GetRegular(9.5F),
+                .ForeColor = ThemeManager.DangerColor,
                 .TextAlign = ContentAlignment.MiddleLeft
             }
 
@@ -129,8 +137,8 @@ Namespace SalonPOS.Forms
                 cboDiscountType.Enabled = False
                 lblDiscountNotice.Text = "🔒 الخصم غير مفعل: يتطلب صلاحية تطبيق الخصومات (Discounts)."
             Else
-                lblDiscountNotice.Text = "✓ يمكنك إدخال قيمة أو نسبة الخصم المباشر على الفاتورة."
-                lblDiscountNotice.ForeColor = Color.DarkGreen
+                lblDiscountNotice.Text = "✦ يمكنك إدخال قيمة أو نسبة الخصم المباشر على الفاتورة."
+                lblDiscountNotice.ForeColor = ThemeManager.AmberGlow
             End If
 
             AddHandler txtDiscount.TextChanged, Sub() RecalculateTotals()
@@ -145,14 +153,16 @@ Namespace SalonPOS.Forms
                 .Text = "طريقة الدفع والتحصيل",
                 .Location = New Point(20, 190),
                 .Size = New Size(480, 80),
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.TextColor,
+                .BackColor = ThemeManager.Surface,
                 .RightToLeft = RightToLeft.Yes
             }
 
-            rdoCash = New RadioButton With {.Text = "نقدي", .Location = New Point(370, 30), .Size = New Size(90, 30), .Checked = True}
-            rdoCard = New RadioButton With {.Text = "بطاقة", .Location = New Point(260, 30), .Size = New Size(90, 30)}
-            rdoTransfer = New RadioButton With {.Text = "تحويل", .Location = New Point(150, 30), .Size = New Size(90, 30)}
-            rdoSplit = New RadioButton With {.Text = "مختلط", .Location = New Point(30, 30), .Size = New Size(90, 30)}
+            rdoCash = New RadioButton With {.Text = "نقدي", .Location = New Point(370, 30), .Size = New Size(90, 30), .Checked = True, .ForeColor = ThemeManager.TextColor}
+            rdoCard = New RadioButton With {.Text = "بطاقة", .Location = New Point(260, 30), .Size = New Size(90, 30), .ForeColor = ThemeManager.TextColor}
+            rdoTransfer = New RadioButton With {.Text = "تحويل", .Location = New Point(150, 30), .Size = New Size(90, 30), .ForeColor = ThemeManager.TextColor}
+            rdoSplit = New RadioButton With {.Text = "مختلط", .Location = New Point(30, 30), .Size = New Size(90, 30), .ForeColor = ThemeManager.TextColor}
 
             AddHandler rdoCash.CheckedChanged, AddressOf OnPaymentMethodChanged
             AddHandler rdoCard.CheckedChanged, AddressOf OnPaymentMethodChanged
@@ -169,14 +179,18 @@ Namespace SalonPOS.Forms
                 .Location = New Point(300, 285),
                 .Size = New Size(200, 25),
                 .Text = "المبلغ المستلم من العميل:",
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.TextColor,
                 .RightToLeft = RightToLeft.Yes
             }
 
             txtCashReceived = New TextBox With {
                 .Location = New Point(300, 315),
                 .Size = New Size(200, 35),
-                .Font = UIStyleHelper.FontPrice,
+                .Font = KufamFontManager.GetBold(15.0F),
+                .BackColor = ThemeManager.SurfaceElevated,
+                .ForeColor = ThemeManager.TextColor,
+                .BorderStyle = BorderStyle.FixedSingle,
                 .Text = $"{baseSubTotal:N0}"
             }
             AddHandler txtCashReceived.TextChanged, Sub() CalculateChange()
@@ -184,10 +198,10 @@ Namespace SalonPOS.Forms
             lblChangeAmount = New Label With {
                 .Location = New Point(20, 285),
                 .Size = New Size(260, 65),
-                .Font = UIStyleHelper.GetFont(15.0F, FontStyle.Bold),
-                .ForeColor = Color.FromArgb(41, 128, 185),
+                .Font = KufamFontManager.GetBold(14.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleCenter,
-                .BackColor = Color.FromArgb(240, 244, 248),
+                .BackColor = ThemeManager.SurfaceElevated,
                 .Text = $"الباقي: 0.00 {curr}"
             }
 
@@ -197,7 +211,8 @@ Namespace SalonPOS.Forms
                 .Location = New Point(20, 365),
                 .Size = New Size(480, 30),
                 .Checked = True,
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(11.0F),
+                .ForeColor = ThemeManager.TextColor,
                 .RightToLeft = RightToLeft.Yes
             }
 
@@ -206,18 +221,18 @@ Namespace SalonPOS.Forms
                 .Text = "تأكيد الدفع وإغلاق (F9)",
                 .Location = New Point(210, 500),
                 .Size = New Size(290, 52),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetBold(13.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnConfirmPay, UIStyleHelper.ActionGreen, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnConfirmPay, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
             AddHandler btnConfirmPay.Click, AddressOf OnConfirmPayClicked
 
             btnCancel = New Button With {
                 .Text = "إلغاء",
                 .Location = New Point(20, 500),
                 .Size = New Size(170, 52),
-                .Font = UIStyleHelper.FontBold
+                .Font = KufamFontManager.GetSemiBold(12.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCancel, Color.Gray, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCancel, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnCancel.Click, Sub() Me.Close()
 
             Me.Controls.Add(btnCancel)
@@ -287,11 +302,11 @@ Namespace SalonPOS.Forms
             Dim curr As String = If(Not String.IsNullOrEmpty(currentSettings.Currency), currentSettings.Currency, "ج.م")
 
             If change >= 0 Then
-                lblChangeAmount.ForeColor = Color.FromArgb(41, 128, 185)
-                lblChangeAmount.Text = $"الباقي للعميل:#{vbCrLf}{change:N2} {curr}"
+                lblChangeAmount.ForeColor = ThemeManager.AmberGlow
+                lblChangeAmount.Text = $"الباقي للعميل:{vbCrLf}{change:N2} {curr}"
             Else
-                lblChangeAmount.ForeColor = Color.Red
-                lblChangeAmount.Text = $"المتبقي على العميل:#{vbCrLf}{Math.Abs(change):N2} {curr}"
+                lblChangeAmount.ForeColor = ThemeManager.DangerColor
+                lblChangeAmount.Text = $"المتبقي على العميل:{vbCrLf}{Math.Abs(change):N2} {curr}"
             End If
         End Sub
 
