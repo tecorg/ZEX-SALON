@@ -73,7 +73,7 @@ Namespace SalonPOS.Forms
         Public Sub New()
             UIStyleHelper.ApplyFormDefaults(Me)
             Me.Text = "إدارة شؤون الموظفين، الحضور والانصراف، والرواتب"
-            Me.BackColor = UIStyleHelper.LightBgColor
+            Me.BackColor = ThemeManager.Background
 
             InitializeNavigationAndLayout()
             SelectTab(btnTabEmployees, pnlEmployeesContent)
@@ -96,7 +96,7 @@ Namespace SalonPOS.Forms
             Dim pnlTop As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 100,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(16, 10, 16, 8)
             }
 
@@ -104,8 +104,8 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Top,
                 .Height = 36,
                 .Text = "💼 نظام إدارة شؤون الموظفين والكوادر (HR & Payroll Management)",
-                .Font = UIStyleHelper.GetFont(14.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(14.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
@@ -136,14 +136,15 @@ Namespace SalonPOS.Forms
             ' 2. Main Container Panel
             Dim pnlMainContainer As New Panel With {
                 .Dock = DockStyle.Fill,
+                .BackColor = ThemeManager.Background,
                 .Padding = New Padding(16, 12, 16, 12)
             }
 
-            ' Explicit docking hierarchy
+            ' Explicit docking hierarchy: Top sent to back, Fill brought to front
             Me.Controls.Add(pnlMainContainer)
             Me.Controls.Add(pnlTop)
-            pnlTop.BringToFront()
-            pnlMainContainer.SendToBack()
+            pnlTop.SendToBack()
+            pnlMainContainer.BringToFront()
 
             ' 3. Initialize the 4 Sub-Panels
             BuildEmployeesTab(pnlMainContainer)
@@ -157,7 +158,7 @@ Namespace SalonPOS.Forms
                 .Width = 215,
                 .Height = 42,
                 .Text = text,
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold),
+                .Font = KufamFontManager.GetBold(11.0F),
                 .Cursor = Cursors.Hand,
                 .Margin = New Padding(4, 0, 4, 0)
             }
@@ -190,33 +191,32 @@ Namespace SalonPOS.Forms
         ' =========================================================================
 
         Private Sub BuildEmployeesTab(container As Panel)
-            pnlEmployeesContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False}
+            pnlEmployeesContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = ThemeManager.Background}
 
             ' Entry Form Card (Top)
             Dim pnlEmpForm As New Panel With {
                 .Dock = DockStyle.Top,
-                .Height = 175,
-                .BackColor = Color.White,
-                .Padding = New Padding(14, 10, 14, 10),
+                .Height = 170,
+                .BackColor = ThemeManager.Surface,
+                .Padding = New Padding(16, 10, 16, 10),
                 .Margin = New Padding(0, 0, 0, 10)
             }
 
             Dim lblCardTitle As New Label With {
                 .Dock = DockStyle.Top,
-                .Height = 26,
+                .Height = 28,
                 .Text = "👤 إضافة وتعديل بيانات موظف / مصفف:",
-                .Font = UIStyleHelper.GetFont(11.5F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(12.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight
             }
-            pnlEmpForm.Controls.Add(lblCardTitle)
 
-            ' Row 1: Inputs with dedicated labels above them (25% each)
+            ' Row 1: 4 columns TableLayoutPanel (Name, Phone, Job Title, Hire Date)
             Dim tblRow1 As New TableLayoutPanel With {
                 .Dock = DockStyle.Top,
-                .Height = 60,
+                .Height = 62,
                 .ColumnCount = 4,
-                .RowCount = 1,
+                .RowCount = 2,
                 .RightToLeft = RightToLeft.Yes,
                 .Padding = New Padding(0)
             }
@@ -224,65 +224,57 @@ Namespace SalonPOS.Forms
             tblRow1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 22.0F))
             tblRow1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 26.0F))
             tblRow1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 24.0F))
+            tblRow1.RowStyles.Add(New RowStyle(SizeType.Absolute, 24.0F))
+            tblRow1.RowStyles.Add(New RowStyle(SizeType.Absolute, 36.0F))
 
             ' Col 0: Name
-            Dim pnlCol0 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(4, 0, 4, 0)}
-            Dim lblN As New Label With {.Text = "اسم الموظف / المصفف:", .Dock = DockStyle.Top, .Height = 22, .Font = UIStyleHelper.FontBold, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpName = New TextBox With {.Dock = DockStyle.Top, .Height = 32, .Font = UIStyleHelper.FontRegular, .RightToLeft = RightToLeft.Yes}
-            pnlCol0.Controls.Add(txtEmpName)
-            pnlCol0.Controls.Add(lblN)
-            tblRow1.Controls.Add(pnlCol0, 0, 0)
+            Dim lblN As New Label With {.Text = "اسم الموظف / المصفف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
+            txtEmpName = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
+            tblRow1.Controls.Add(lblN, 0, 0)
+            tblRow1.Controls.Add(txtEmpName, 0, 1)
 
             ' Col 1: Phone
-            Dim pnlCol1 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(4, 0, 4, 0)}
-            Dim lblP As New Label With {.Text = "رقم الهاتف:", .Dock = DockStyle.Top, .Height = 22, .Font = UIStyleHelper.FontBold, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpPhone = New TextBox With {.Dock = DockStyle.Top, .Height = 32, .Font = UIStyleHelper.FontRegular, .RightToLeft = RightToLeft.Yes}
-            pnlCol1.Controls.Add(txtEmpPhone)
-            pnlCol1.Controls.Add(lblP)
-            tblRow1.Controls.Add(pnlCol1, 1, 0)
+            Dim lblP As New Label With {.Text = "رقم الهاتف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
+            txtEmpPhone = New TextBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .RightToLeft = RightToLeft.Yes}
+            tblRow1.Controls.Add(lblP, 1, 0)
+            tblRow1.Controls.Add(txtEmpPhone, 1, 1)
 
             ' Col 2: Job Title
-            Dim pnlCol2 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(4, 0, 4, 0)}
-            Dim lblJ As New Label With {.Text = "المسمى الوظيفي:", .Dock = DockStyle.Top, .Height = 22, .Font = UIStyleHelper.FontBold, .TextAlign = ContentAlignment.MiddleRight}
-            cboEmpJobTitle = New ComboBox With {.Dock = DockStyle.Top, .Height = 32, .Font = UIStyleHelper.FontRegular, .DropDownStyle = ComboBoxStyle.DropDownList, .RightToLeft = RightToLeft.Yes}
+            Dim lblJ As New Label With {.Text = "المسمى الوظيفي:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
+            cboEmpJobTitle = New ComboBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
             cboEmpJobTitle.Items.AddRange(New String() {"كوافير رئيسي", "مصفف شعر", "حلاق رجالي", "خبير عناية وبشرة", "مساعد تصفيف", "محاسب / كاشير", "عامل نظافة وضيافة"})
             cboEmpJobTitle.SelectedIndex = 0
-            pnlCol2.Controls.Add(cboEmpJobTitle)
-            pnlCol2.Controls.Add(lblJ)
-            tblRow1.Controls.Add(pnlCol2, 2, 0)
+            tblRow1.Controls.Add(lblJ, 2, 0)
+            tblRow1.Controls.Add(cboEmpJobTitle, 2, 1)
 
             ' Col 3: Hire Date
-            Dim pnlCol3 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(4, 0, 4, 0)}
-            Dim lblH As New Label With {.Text = "تاريخ التعيين:", .Dock = DockStyle.Top, .Height = 22, .Font = UIStyleHelper.FontBold, .TextAlign = ContentAlignment.MiddleRight}
-            dtpHireDate = New DateTimePicker With {.Dock = DockStyle.Top, .Height = 32, .Font = UIStyleHelper.FontRegular, .Format = DateTimePickerFormat.Short}
-            pnlCol3.Controls.Add(dtpHireDate)
-            pnlCol3.Controls.Add(lblH)
-            tblRow1.Controls.Add(pnlCol3, 3, 0)
-
-            pnlEmpForm.Controls.Add(tblRow1)
+            Dim lblH As New Label With {.Text = "تاريخ التعيين:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
+            dtpHireDate = New DateTimePicker With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(10.5F), .Format = DateTimePickerFormat.Short}
+            tblRow1.Controls.Add(lblH, 3, 0)
+            tblRow1.Controls.Add(dtpHireDate, 3, 1)
 
             ' Row 2: Salaries, Commission, Active Checkbox, and Action Buttons
             Dim flowRow2 As New FlowLayoutPanel With {
-                .Dock = DockStyle.Bottom,
-                .Height = 50,
+                .Dock = DockStyle.Top,
+                .Height = 52,
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
-                .Padding = New Padding(0, 6, 0, 0),
+                .Padding = New Padding(0, 8, 0, 0),
                 .WrapContents = False
             }
 
-            Dim lblSal = New Label With {.Text = "الراتب الأساسي (ج.م):", .Font = UIStyleHelper.FontBold, .Width = 135, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpBaseSalary = New TextBox With {.Width = 100, .Font = UIStyleHelper.FontRegular, .Text = "3500", .RightToLeft = RightToLeft.Yes}
-            Dim lblComm = New Label With {.Text = "نسبة العمولة %:", .Font = UIStyleHelper.FontBold, .Width = 105, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpCommission = New TextBox With {.Width = 70, .Font = UIStyleHelper.FontRegular, .Text = "10.0", .RightToLeft = RightToLeft.Yes}
-            chkEmpActive = New CheckBox With {.Text = "نشط / على رأس العمل", .Font = UIStyleHelper.FontBold, .Checked = True, .Width = 160}
+            Dim lblSal = New Label With {.Text = "الراتب الأساسي (ج.م):", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 145, .TextAlign = ContentAlignment.MiddleRight}
+            txtEmpBaseSalary = New TextBox With {.Width = 110, .Font = KufamFontManager.GetBold(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .Text = "3500", .RightToLeft = RightToLeft.Yes}
+            Dim lblComm = New Label With {.Text = "نسبة العمولة %:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 115, .TextAlign = ContentAlignment.MiddleRight}
+            txtEmpCommission = New TextBox With {.Width = 80, .Font = KufamFontManager.GetBold(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .Text = "10.0", .RightToLeft = RightToLeft.Yes}
+            chkEmpActive = New CheckBox With {.Text = "نشط / على رأس العمل", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Checked = True, .Width = 170}
 
-            btnSaveEmp = New Button With {.Width = 140, .Height = 38, .Text = "💾 حفظ الموظف", .Font = UIStyleHelper.FontBold, .Margin = New Padding(8, 0, 4, 0)}
-            UIStyleHelper.ApplyButtonFlat(btnSaveEmp, UIStyleHelper.ActionGreen, Color.White)
+            btnSaveEmp = New Button With {.Width = 150, .Height = 38, .Text = "💾 حفظ الموظف", .Font = KufamFontManager.GetBold(11.5F), .Margin = New Padding(12, 0, 6, 0)}
+            UIStyleHelper.ApplyButtonFlat(btnSaveEmp, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
             AddHandler btnSaveEmp.Click, AddressOf OnSaveEmployeeClicked
 
-            btnClearEmp = New Button With {.Width = 90, .Height = 38, .Text = "🔄 تفريغ", .Font = UIStyleHelper.FontRegular, .Margin = New Padding(4, 0, 4, 0)}
-            UIStyleHelper.ApplyButtonFlat(btnClearEmp, Color.FromArgb(149, 165, 166), Color.White)
+            btnClearEmp = New Button With {.Width = 100, .Height = 38, .Text = "🔄 تفريغ", .Font = KufamFontManager.GetSemiBold(11.0F), .Margin = New Padding(4, 0, 4, 0)}
+            UIStyleHelper.ApplyButtonFlat(btnClearEmp, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnClearEmp.Click, AddressOf ClearEmployeeForm
 
             flowRow2.Controls.Add(lblSal)
@@ -293,16 +285,22 @@ Namespace SalonPOS.Forms
             flowRow2.Controls.Add(btnSaveEmp)
             flowRow2.Controls.Add(btnClearEmp)
 
+            ' Add controls and ensure strict top-down docking order (top element sent to back last)
             pnlEmpForm.Controls.Add(flowRow2)
+            pnlEmpForm.Controls.Add(tblRow1)
+            pnlEmpForm.Controls.Add(lblCardTitle)
+            flowRow2.SendToBack()
+            tblRow1.SendToBack()
+            lblCardTitle.SendToBack()
 
             ' Grid Container (Bottom)
-            Dim pnlGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0)}
+            Dim pnlGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = ThemeManager.Background}
 
             lblEmployeesSummary = New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 32,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight,
                 .Text = "إجمالي الموظفين: 0 | النشطين: 0 | إجمالي الرواتب الأساسية: 0 ج.م"
             }
@@ -315,7 +313,7 @@ Namespace SalonPOS.Forms
                 .SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 .MultiSelect = False,
                 .AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                .BackgroundColor = Color.White,
+                .BackgroundColor = ThemeManager.Background,
                 .RightToLeft = RightToLeft.Yes
             }
             UIStyleHelper.ApplyDataGridStyle(dgvEmployees)
@@ -323,12 +321,14 @@ Namespace SalonPOS.Forms
 
             pnlGrid.Controls.Add(dgvEmployees)
             pnlGrid.Controls.Add(lblEmployeesSummary)
+            lblEmployeesSummary.SendToBack()
+            dgvEmployees.BringToFront()
 
-            ' Safe Docking Hierarchy
+            ' Safe Docking Hierarchy in pnlEmployeesContent: Form (Top) sent to back, Grid (Fill) brought to front
             pnlEmployeesContent.Controls.Add(pnlGrid)
             pnlEmployeesContent.Controls.Add(pnlEmpForm)
-            pnlEmpForm.BringToFront()
-            pnlGrid.SendToBack()
+            pnlEmpForm.SendToBack()
+            pnlGrid.BringToFront()
 
             container.Controls.Add(pnlEmployeesContent)
         End Sub
@@ -430,13 +430,13 @@ Namespace SalonPOS.Forms
         ' =========================================================================
 
         Private Sub BuildAttendanceTab(container As Panel)
-            pnlAttendanceContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False}
+            pnlAttendanceContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = ThemeManager.Background}
 
             ' Top Action Bar
             Dim pnlTopBar As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 65,
-                .BackColor = Color.White,
+                .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(12)
             }
 
@@ -447,27 +447,27 @@ Namespace SalonPOS.Forms
                 .WrapContents = False
             }
 
-            Dim lblD = New Label With {.Text = "تاريخ الحضور:", .Font = UIStyleHelper.FontBold, .Width = 90, .TextAlign = ContentAlignment.MiddleRight}
-            dtpAttendanceDate = New DateTimePicker With {.Width = 140, .Font = UIStyleHelper.FontRegular, .Format = DateTimePickerFormat.Short, .Value = DateTime.Today}
+            Dim lblD = New Label With {.Text = "تاريخ الحضور:", .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.TextColor, .Width = 100, .TextAlign = ContentAlignment.MiddleRight}
+            dtpAttendanceDate = New DateTimePicker With {.Width = 140, .Font = KufamFontManager.GetRegular(11.0F), .Format = DateTimePickerFormat.Short, .Value = DateTime.Today}
             AddHandler dtpAttendanceDate.ValueChanged, Sub() LoadAttendanceGrid()
 
             btnMarkAllPresent = New Button With {
-                .Width = 205,
+                .Width = 220,
                 .Height = 38,
                 .Text = "⚡ تسجيل حضور الكل (حاضر)",
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(11.5F),
                 .Margin = New Padding(10, 0, 10, 0)
             }
-            UIStyleHelper.ApplyButtonFlat(btnMarkAllPresent, Color.FromArgb(41, 128, 185), Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnMarkAllPresent, ThemeManager.Accent, Color.FromArgb(11, 11, 11))
             AddHandler btnMarkAllPresent.Click, AddressOf OnMarkAllPresentClicked
 
             btnRefreshAttendance = New Button With {
                 .Width = 110,
                 .Height = 38,
                 .Text = "🔄 تحديث",
-                .Font = UIStyleHelper.FontRegular
+                .Font = KufamFontManager.GetSemiBold(11.0F)
             }
-            UIStyleHelper.ApplyButtonFlat(btnRefreshAttendance, UIStyleHelper.ZexNavy, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnRefreshAttendance, ThemeManager.SurfaceElevated, ThemeManager.TextColor)
             AddHandler btnRefreshAttendance.Click, Sub() LoadAttendanceGrid()
 
             flowAtt.Controls.Add(lblD)
@@ -477,13 +477,13 @@ Namespace SalonPOS.Forms
             pnlTopBar.Controls.Add(flowAtt)
 
             ' Grid Container
-            Dim pnlAttGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0)}
+            Dim pnlAttGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = ThemeManager.Background}
 
             lblAttendanceStats = New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 32,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight,
                 .Text = "حاضر: 0 | غائب: 0 | متأخر: 0 | لم يسجل: 0"
             }
@@ -494,7 +494,7 @@ Namespace SalonPOS.Forms
                 .AllowUserToDeleteRows = False,
                 .SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 .AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                .BackgroundColor = Color.White,
+                .BackgroundColor = ThemeManager.Background,
                 .RightToLeft = RightToLeft.Yes
             }
             UIStyleHelper.ApplyDataGridStyle(dgvAttendance)
@@ -503,12 +503,14 @@ Namespace SalonPOS.Forms
 
             pnlAttGrid.Controls.Add(dgvAttendance)
             pnlAttGrid.Controls.Add(lblAttendanceStats)
+            lblAttendanceStats.SendToBack()
+            dgvAttendance.BringToFront()
 
             ' Explicit Safe Docking Hierarchy
             pnlAttendanceContent.Controls.Add(pnlAttGrid)
             pnlAttendanceContent.Controls.Add(pnlTopBar)
-            pnlTopBar.BringToFront()
-            pnlAttGrid.SendToBack()
+            pnlTopBar.SendToBack()
+            pnlAttGrid.BringToFront()
 
             container.Controls.Add(pnlAttendanceContent)
         End Sub
@@ -658,23 +660,23 @@ Namespace SalonPOS.Forms
         ' =========================================================================
 
         Private Sub BuildAdvancesTab(container As Panel)
-            pnlAdvancesContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False}
+            pnlAdvancesContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = ThemeManager.Background}
 
             ' Entry Form Card (Top)
             Dim grpAdvForm As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 115,
-                .BackColor = Color.White,
-                .Padding = New Padding(12),
+                .BackColor = ThemeManager.Surface,
+                .Padding = New Padding(14, 10, 14, 10),
                 .Margin = New Padding(0, 0, 0, 10)
             }
 
             Dim lblAdvTitle As New Label With {
                 .Dock = DockStyle.Top,
-                .Height = 24,
+                .Height = 26,
                 .Text = "💵 صرف وتسجيل سلفة جديدة لموظف:",
-                .Font = UIStyleHelper.GetFont(11.0F, FontStyle.Bold),
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(12.0F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight
             }
             grpAdvForm.Controls.Add(lblAdvTitle)
@@ -689,33 +691,33 @@ Namespace SalonPOS.Forms
 
             ' Employee
             Dim pnlE As New Panel With {.Width = 180, .Height = 55}
-            pnlE.Controls.Add(New Label With {.Text = "الموظف:", .Dock = DockStyle.Top, .Height = 20, .Font = UIStyleHelper.FontBold})
-            cboAdvEmployee = New ComboBox With {.Dock = DockStyle.Top, .Font = UIStyleHelper.FontRegular, .DropDownStyle = ComboBoxStyle.DropDownList, .RightToLeft = RightToLeft.Yes}
+            pnlE.Controls.Add(New Label With {.Text = "الموظف:", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight})
+            cboAdvEmployee = New ComboBox With {.Dock = DockStyle.Top, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
             pnlE.Controls.Add(cboAdvEmployee)
 
             ' Date
             Dim pnlD As New Panel With {.Width = 140, .Height = 55, .Margin = New Padding(8, 0, 8, 0)}
-            pnlD.Controls.Add(New Label With {.Text = "تاريخ السلفة:", .Dock = DockStyle.Top, .Height = 20, .Font = UIStyleHelper.FontBold})
-            dtpAdvDate = New DateTimePicker With {.Dock = DockStyle.Top, .Font = UIStyleHelper.FontRegular, .Format = DateTimePickerFormat.Short, .Value = DateTime.Today}
+            pnlD.Controls.Add(New Label With {.Text = "تاريخ السلفة:", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight})
+            dtpAdvDate = New DateTimePicker With {.Dock = DockStyle.Top, .Font = KufamFontManager.GetRegular(10.5F), .Format = DateTimePickerFormat.Short, .Value = DateTime.Today}
             pnlD.Controls.Add(dtpAdvDate)
 
             ' Amount
             Dim pnlA As New Panel With {.Width = 120, .Height = 55, .Margin = New Padding(8, 0, 8, 0)}
-            pnlA.Controls.Add(New Label With {.Text = "المبلغ (ج.م):", .Dock = DockStyle.Top, .Height = 20, .Font = UIStyleHelper.FontBold})
-            txtAdvAmount = New TextBox With {.Dock = DockStyle.Top, .Font = UIStyleHelper.FontRegular, .Text = "200", .RightToLeft = RightToLeft.Yes}
+            pnlA.Controls.Add(New Label With {.Text = "المبلغ (ج.م):", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight})
+            txtAdvAmount = New TextBox With {.Dock = DockStyle.Top, .Font = KufamFontManager.GetBold(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .Text = "200", .RightToLeft = RightToLeft.Yes}
             pnlA.Controls.Add(txtAdvAmount)
 
             ' Notes
             Dim pnlN As New Panel With {.Width = 230, .Height = 55, .Margin = New Padding(8, 0, 8, 0)}
-            pnlN.Controls.Add(New Label With {.Text = "البيان / ملاحظات:", .Dock = DockStyle.Top, .Height = 20, .Font = UIStyleHelper.FontBold})
-            txtAdvNotes = New TextBox With {.Dock = DockStyle.Top, .Font = UIStyleHelper.FontRegular, .Text = "سلفة على حساب الراتب", .RightToLeft = RightToLeft.Yes}
+            pnlN.Controls.Add(New Label With {.Text = "البيان / ملاحظات:", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight})
+            txtAdvNotes = New TextBox With {.Dock = DockStyle.Top, .Font = KufamFontManager.GetRegular(10.5F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .Text = "سلفة على حساب الراتب", .RightToLeft = RightToLeft.Yes}
             pnlN.Controls.Add(txtAdvNotes)
 
             ' Checkbox & Save Button
             Dim pnlBtn As New FlowLayoutPanel With {.Width = 330, .Height = 55, .FlowDirection = FlowDirection.LeftToRight, .RightToLeft = RightToLeft.Yes, .Margin = New Padding(8, 0, 0, 0)}
-            chkAdvAsExpense = New CheckBox With {.Text = "تسجيل كمصروف من درج الكاشير", .Font = UIStyleHelper.FontBold, .Checked = True, .Width = 240, .Height = 22}
-            btnSaveAdv = New Button With {.Width = 150, .Height = 36, .Text = "💵 صرف السلفة", .Font = UIStyleHelper.FontBold}
-            UIStyleHelper.ApplyButtonFlat(btnSaveAdv, Color.FromArgb(230, 126, 34), Color.White)
+            chkAdvAsExpense = New CheckBox With {.Text = "تسجيل كمصروف من درج الكاشير", .Font = KufamFontManager.GetSemiBold(10.5F), .ForeColor = ThemeManager.TextColor, .Checked = True, .Width = 240, .Height = 22}
+            btnSaveAdv = New Button With {.Width = 150, .Height = 36, .Text = "💵 صرف السلفة", .Font = KufamFontManager.GetBold(11.0F)}
+            UIStyleHelper.ApplyButtonFlat(btnSaveAdv, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnSaveAdv.Click, AddressOf OnSaveAdvanceClicked
 
             pnlBtn.Controls.Add(chkAdvAsExpense)
@@ -729,18 +731,18 @@ Namespace SalonPOS.Forms
             grpAdvForm.Controls.Add(flowAdv)
 
             ' Filter & Grid Container
-            Dim pnlAdvGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0)}
+            Dim pnlAdvGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = ThemeManager.Background}
 
-            Dim pnlFilter As New Panel With {.Dock = DockStyle.Top, .Height = 45, .BackColor = Color.White, .Padding = New Padding(8)}
+            Dim pnlFilter As New Panel With {.Dock = DockStyle.Top, .Height = 48, .BackColor = ThemeManager.Surface, .Padding = New Padding(10, 8, 10, 8)}
             Dim flowFilter As New FlowLayoutPanel With {.Dock = DockStyle.Fill, .RightToLeft = RightToLeft.Yes, .FlowDirection = FlowDirection.LeftToRight}
 
-            flowFilter.Controls.Add(New Label With {.Text = "فلترة حسب الموظف:", .Font = UIStyleHelper.FontBold, .Width = 130, .TextAlign = ContentAlignment.MiddleRight})
-            cboFilterAdvEmployee = New ComboBox With {.Width = 170, .Font = UIStyleHelper.FontRegular, .DropDownStyle = ComboBoxStyle.DropDownList, .RightToLeft = RightToLeft.Yes}
+            flowFilter.Controls.Add(New Label With {.Text = "فلترة حسب الموظف:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 130, .TextAlign = ContentAlignment.MiddleRight})
+            cboFilterAdvEmployee = New ComboBox With {.Width = 170, .Font = KufamFontManager.GetRegular(10.5F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
             AddHandler cboFilterAdvEmployee.SelectedIndexChanged, Sub() LoadAdvancesData()
 
             flowFilter.Controls.Add(cboFilterAdvEmployee)
-            flowFilter.Controls.Add(New Label With {.Text = "الحالة:", .Font = UIStyleHelper.FontBold, .Width = 60, .TextAlign = ContentAlignment.MiddleRight})
-            cboFilterAdvStatus = New ComboBox With {.Width = 150, .Font = UIStyleHelper.FontRegular, .DropDownStyle = ComboBoxStyle.DropDownList, .RightToLeft = RightToLeft.Yes}
+            flowFilter.Controls.Add(New Label With {.Text = "الحالة:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 60, .TextAlign = ContentAlignment.MiddleRight})
+            cboFilterAdvStatus = New ComboBox With {.Width = 150, .Font = KufamFontManager.GetRegular(10.5F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
             cboFilterAdvStatus.Items.AddRange(New String() {"الكل", "سلف معلقة (لم تخصم)", "سلف تم خصمها"})
             cboFilterAdvStatus.SelectedIndex = 1 ' Default pending
             AddHandler cboFilterAdvStatus.SelectedIndexChanged, Sub() LoadAdvancesData()
@@ -750,9 +752,9 @@ Namespace SalonPOS.Forms
 
             lblAdvancesSummary = New Label With {
                 .Dock = DockStyle.Top,
-                .Height = 28,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Height = 30,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight,
                 .Text = "إجمالي السلف المعلقة: 0 ج.م"
             }
@@ -764,7 +766,7 @@ Namespace SalonPOS.Forms
                 .ReadOnly = True,
                 .SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 .AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                .BackgroundColor = Color.White,
+                .BackgroundColor = ThemeManager.Background,
                 .RightToLeft = RightToLeft.Yes
             }
             UIStyleHelper.ApplyDataGridStyle(dgvAdvances)
@@ -774,12 +776,15 @@ Namespace SalonPOS.Forms
             pnlAdvGrid.Controls.Add(dgvAdvances)
             pnlAdvGrid.Controls.Add(lblAdvancesSummary)
             pnlAdvGrid.Controls.Add(pnlFilter)
+            lblAdvancesSummary.SendToBack()
+            pnlFilter.SendToBack()
+            dgvAdvances.BringToFront()
 
             ' Explicit Safe Docking Hierarchy
             pnlAdvancesContent.Controls.Add(pnlAdvGrid)
             pnlAdvancesContent.Controls.Add(grpAdvForm)
-            grpAdvForm.BringToFront()
-            pnlAdvGrid.SendToBack()
+            grpAdvForm.SendToBack()
+            pnlAdvGrid.BringToFront()
 
             container.Controls.Add(pnlAdvancesContent)
         End Sub
@@ -789,14 +794,14 @@ Namespace SalonPOS.Forms
             If dgvAdvances.Columns(e.ColumnIndex).Name = "ColDeleteAdv" Then
                 e.PaintBackground(e.CellBounds, True)
                 Dim btnRect = New Rectangle(e.CellBounds.X + 4, e.CellBounds.Y + 4, e.CellBounds.Width - 8, e.CellBounds.Height - 8)
-                Using brBg As New SolidBrush(Color.FromArgb(220, 38, 38)),
-                      brText As New SolidBrush(Color.White),
+                Using brBg As New SolidBrush(ThemeManager.DangerColor),
+                      brText As New SolidBrush(ThemeManager.TextColor),
                       sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
                     Using path = GetRoundedRectPath(btnRect, 4)
                         e.Graphics.FillPath(brBg, path)
                     End Using
-                    e.Graphics.DrawString("إلغاء السلفة", UIStyleHelper.GetFont(9.5F, FontStyle.Bold), brText, btnRect, sf)
+                    e.Graphics.DrawString("إلغاء السلفة", KufamFontManager.GetSemiBold(9.5F), brText, btnRect, sf)
                 End Using
                 e.Handled = True
             End If
@@ -941,14 +946,14 @@ Namespace SalonPOS.Forms
         ' =========================================================================
 
         Private Sub BuildPayrollTab(container As Panel)
-            pnlPayrollContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False}
+            pnlPayrollContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = ThemeManager.Background}
 
             ' Top Month Selector Bar
             Dim pnlMonthBar As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 65,
-                .BackColor = Color.White,
-                .Padding = New Padding(12)
+                .BackColor = ThemeManager.Surface,
+                .Padding = New Padding(14, 12, 14, 12)
             }
 
             Dim flowMonth As New FlowLayoutPanel With {
@@ -958,10 +963,10 @@ Namespace SalonPOS.Forms
                 .WrapContents = False
             }
 
-            flowMonth.Controls.Add(New Label With {.Text = "شهر مسير الرواتب:", .Font = UIStyleHelper.FontBold, .Width = 140, .TextAlign = ContentAlignment.MiddleRight})
+            flowMonth.Controls.Add(New Label With {.Text = "شهر مسير الرواتب:", .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.TextColor, .Width = 140, .TextAlign = ContentAlignment.MiddleRight})
             dtpPayrollMonth = New DateTimePicker With {
                 .Width = 160,
-                .Font = UIStyleHelper.FontRegular,
+                .Font = KufamFontManager.GetRegular(11.0F),
                 .CustomFormat = "yyyy-MM",
                 .Format = DateTimePickerFormat.Custom,
                 .Value = DateTime.Today
@@ -972,10 +977,10 @@ Namespace SalonPOS.Forms
                 .Width = 220,
                 .Height = 38,
                 .Text = "📊 احتساب مسير رواتب الشهر",
-                .Font = UIStyleHelper.FontBold,
+                .Font = KufamFontManager.GetBold(11.5F),
                 .Margin = New Padding(12, 0, 12, 0)
             }
-            UIStyleHelper.ApplyButtonFlat(btnCalcPayroll, UIStyleHelper.ActionGreen, Color.White)
+            UIStyleHelper.ApplyButtonFlat(btnCalcPayroll, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnCalcPayroll.Click, Sub() LoadPayrollSummary()
 
             flowMonth.Controls.Add(dtpPayrollMonth)
@@ -992,12 +997,12 @@ Namespace SalonPOS.Forms
             }
 
             ' Panel 1: Monthly Calculation Grid
-            Dim pnlP1 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0)}
+            Dim pnlP1 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = ThemeManager.Background}
             lblPayrollTotalSummary = New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 30,
-                .Font = UIStyleHelper.FontBold,
-                .ForeColor = UIStyleHelper.ZexNavy,
+                .Font = KufamFontManager.GetBold(11.5F),
+                .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight,
                 .Text = "إجمالي الرواتب الأساسية: 0 ج.م | إجمالي العمولات: 0 ج.م | السلف المطلوب خصمها: 0 ج.م | صافي الرواتب: 0 ج.م"
             }
@@ -1009,7 +1014,7 @@ Namespace SalonPOS.Forms
                 .ReadOnly = True,
                 .SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 .AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                .BackgroundColor = Color.White,
+                .BackgroundColor = ThemeManager.Background,
                 .RightToLeft = RightToLeft.Yes
             }
             UIStyleHelper.ApplyDataGridStyle(dgvPayrollSummary)
@@ -1018,6 +1023,8 @@ Namespace SalonPOS.Forms
 
             pnlP1.Controls.Add(dgvPayrollSummary)
             pnlP1.Controls.Add(lblPayrollTotalSummary)
+            lblPayrollTotalSummary.SendToBack()
+            dgvPayrollSummary.BringToFront()
             splitPayroll.Panel1.Controls.Add(pnlP1)
 
             ' Panel 2: Paid Payrolls History
@@ -1047,13 +1054,15 @@ Namespace SalonPOS.Forms
 
             pnlP2.Controls.Add(dgvPaidHistory)
             pnlP2.Controls.Add(lblHistTitle)
+            lblHistTitle.SendToBack()
+            dgvPaidHistory.BringToFront()
             splitPayroll.Panel2.Controls.Add(pnlP2)
 
             ' Explicit Safe Docking Hierarchy
             pnlPayrollContent.Controls.Add(splitPayroll)
             pnlPayrollContent.Controls.Add(pnlMonthBar)
-            pnlMonthBar.BringToFront()
-            splitPayroll.SendToBack()
+            pnlMonthBar.SendToBack()
+            splitPayroll.BringToFront()
 
             ' Responsive Split Ratio Handler
             AddHandler pnlPayrollContent.Resize, Sub()
@@ -1132,7 +1141,7 @@ Namespace SalonPOS.Forms
             dgvPayrollSummary.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "TotalSalesAmount", .DataPropertyName = "TotalSalesAmount", .HeaderText = "مبيعات الموظف", .FillWeight = 85, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0"}})
             dgvPayrollSummary.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "TotalCommissions", .DataPropertyName = "TotalCommissions", .HeaderText = "العمولة المستحقة", .FillWeight = 85, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0"}})
             dgvPayrollSummary.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "TotalPendingAdvances", .DataPropertyName = "TotalPendingAdvances", .HeaderText = "سلف للخصم", .FillWeight = 80, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0"}})
-            dgvPayrollSummary.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "SuggestedNetSalary", .DataPropertyName = "SuggestedNetSalary", .HeaderText = "صافي المستحق", .FillWeight = 95, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0", .Font = UIStyleHelper.FontBold}})
+            dgvPayrollSummary.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "SuggestedNetSalary", .DataPropertyName = "SuggestedNetSalary", .HeaderText = "صافي المستحق", .FillWeight = 95, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0", .Font = KufamFontManager.GetBold(11.0F)}})
             dgvPayrollSummary.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "DaysPresent", .DataPropertyName = "DaysPresent", .HeaderText = "حضور", .FillWeight = 50})
 
             Dim btnPayCol As New DataGridViewButtonColumn With {
@@ -1173,7 +1182,7 @@ Namespace SalonPOS.Forms
             dgvPaidHistory.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "TotalBonuses", .DataPropertyName = "TotalBonuses", .HeaderText = "مكافآت", .FillWeight = 65, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0"}})
             dgvPaidHistory.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "TotalAdvances", .DataPropertyName = "TotalAdvances", .HeaderText = "سلف مخصومة", .FillWeight = 75, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0"}})
             dgvPaidHistory.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "TotalDeductions", .DataPropertyName = "TotalDeductions", .HeaderText = "استقطاعات", .FillWeight = 65, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0"}})
-            dgvPaidHistory.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "PaidAmount", .DataPropertyName = "PaidAmount", .HeaderText = "الصافي المصروف", .FillWeight = 90, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0", .Font = UIStyleHelper.FontBold}})
+            dgvPaidHistory.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "PaidAmount", .DataPropertyName = "PaidAmount", .HeaderText = "الصافي المصروف", .FillWeight = 90, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0", .Font = KufamFontManager.GetBold(11.0F)}})
             dgvPaidHistory.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "PaymentMethod", .DataPropertyName = "PaymentMethod", .HeaderText = "طريقة الصرف", .FillWeight = 80})
 
             Dim btnPrintCol As New DataGridViewButtonColumn With {
