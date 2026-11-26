@@ -19,6 +19,7 @@ Namespace SalonPOS.Helpers
         Private Shared ReadOnly _surfaceCache As New Dictionary(Of String, Bitmap)(StringComparer.OrdinalIgnoreCase)
         Private Shared ReadOnly _maskCache As New Dictionary(Of String, Bitmap)(StringComparer.OrdinalIgnoreCase)
         Private Shared ReadOnly _tintedBitmapCache As New Dictionary(Of String, Bitmap)(StringComparer.OrdinalIgnoreCase)
+        Private Shared ReadOnly _compositeBgCache As New Dictionary(Of String, Bitmap)(StringComparer.OrdinalIgnoreCase)
         Private Shared ReadOnly _syncLock As New Object()
 
         ' 9-Slice insets as defined in manifest.json
@@ -71,6 +72,13 @@ Namespace SalonPOS.Helpers
                     End If
                 Next
                 _tintedBitmapCache.Clear()
+
+                For Each kvp In _compositeBgCache
+                    If kvp.Value IsNot Nothing Then
+                        kvp.Value.Dispose()
+                    End If
+                Next
+                _compositeBgCache.Clear()
             End SyncLock
         End Sub
 
@@ -213,6 +221,62 @@ Namespace SalonPOS.Helpers
                 End If
             End SyncLock
             Return Nothing
+        End Function
+
+        ''' <summary>
+        ''' Generates and caches the high-resolution composite dark luxury background:
+        ''' backgrounds/app_base.png + ambient_orbits_mask.png (18%) + planet_horizon_mask.png (22%) + light_streak_mask.png (14%).
+        ''' Strictly adheres to luxury identity: #0B0B0B background with subtle amber/accent cosmic radiance in empty spaces.
+        ''' </summary>
+        Public Shared Function GetCompositeAppBackground() As Bitmap
+            Dim cacheKey As String = $"composite_bg_{ThemeManager.Accent.ToArgb()}_{ThemeManager.AmberGlow.ToArgb()}"
+            SyncLock _syncLock
+                If _compositeBgCache.ContainsKey(cacheKey) Then
+                    Return _compositeBgCache(cacheKey)
+                End If
+            End SyncLock
+
+            Dim baseImg As Bitmap = GetAppBaseBackground()
+            If baseImg Is Nothing Then Return Nothing
+
+            Dim compBmp As New Bitmap(1920, 1080, PixelFormat.Format32bppPArgb)
+            Using g As Graphics = Graphics.FromImage(compBmp)
+                g.InterpolationMode = Drawing2D.InterpolationMode.HighQualityBicubic
+                g.DrawImage(baseImg, 0, 0, 1920, 1080)
+
+                ' 1. Ambient celestial orbits at 18% opacity
+                Dim orbitsMask As Bitmap = GetEffectMask("ambient_orbits_mask")
+                If orbitsMask IsNot Nothing Then
+                    Dim tintedOrbits As Bitmap = CreateTintedMask(orbitsMask, ThemeManager.AmberGlow, 0.18F)
+                    If tintedOrbits IsNot Nothing Then
+                        g.DrawImage(tintedOrbits, 0, 0, 1920, 1080)
+                    End If
+                End If
+
+                ' 2. Planet horizon glow along bottom edge at 22% opacity
+                Dim horizonMask As Bitmap = GetEffectMask("planet_horizon_mask")
+                If horizonMask IsNot Nothing Then
+                    Dim tintedHorizon As Bitmap = CreateTintedMask(horizonMask, ThemeManager.Accent, 0.22F)
+                    If tintedHorizon IsNot Nothing Then
+                        g.DrawImage(tintedHorizon, 0, 1080 - 260, 540, 260)
+                    End If
+                End If
+
+                ' 3. Light streak mask across top right at 14% opacity
+                Dim streakMask As Bitmap = GetEffectMask("light_streak_mask")
+                If streakMask IsNot Nothing Then
+                    Dim tintedStreak As Bitmap = CreateTintedMask(streakMask, ThemeManager.AmberGlow, 0.14F)
+                    If tintedStreak IsNot Nothing Then
+                        g.DrawImage(tintedStreak, 1920 - 640, 0, 640, 96)
+                    End If
+                End If
+            End Using
+
+            SyncLock _syncLock
+                _compositeBgCache(cacheKey) = compBmp
+            End SyncLock
+
+            Return compBmp
         End Function
 
         ''' <summary>

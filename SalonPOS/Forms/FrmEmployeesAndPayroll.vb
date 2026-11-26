@@ -137,7 +137,7 @@ Namespace SalonPOS.Forms
             ' 2. Main Container Panel
             Dim pnlMainContainer As New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = ThemeManager.Background,
+                .BackColor = Color.Transparent,
                 .Padding = New Padding(16, 12, 16, 12)
             }
 
@@ -192,7 +192,7 @@ Namespace SalonPOS.Forms
         ' =========================================================================
 
         Private Sub BuildEmployeesTab(container As Panel)
-            pnlEmployeesContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = ThemeManager.Background}
+            pnlEmployeesContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = Color.Transparent}
 
             ' Entry Form Card (Top)
             Dim pnlEmpForm As New Panel With {
@@ -295,7 +295,7 @@ Namespace SalonPOS.Forms
             lblCardTitle.SendToBack()
 
             ' Grid Container (Bottom)
-            Dim pnlGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = ThemeManager.Background}
+            Dim pnlGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = Color.Transparent}
 
             lblEmployeesSummary = New Label With {
                 .Dock = DockStyle.Top,
@@ -431,7 +431,7 @@ Namespace SalonPOS.Forms
         ' =========================================================================
 
         Private Sub BuildAttendanceTab(container As Panel)
-            pnlAttendanceContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = ThemeManager.Background}
+            pnlAttendanceContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = Color.Transparent}
 
             ' Top Action Bar
             Dim pnlTopBar As New Panel With {
@@ -478,7 +478,7 @@ Namespace SalonPOS.Forms
             pnlTopBar.Controls.Add(flowAtt)
 
             ' Grid Container
-            Dim pnlAttGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = ThemeManager.Background}
+            Dim pnlAttGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = Color.Transparent}
 
             lblAttendanceStats = New Label With {
                 .Dock = DockStyle.Top,
@@ -661,7 +661,7 @@ Namespace SalonPOS.Forms
         ' =========================================================================
 
         Private Sub BuildAdvancesTab(container As Panel)
-            pnlAdvancesContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = ThemeManager.Background}
+            pnlAdvancesContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = Color.Transparent}
 
             ' Entry Form Card (Top)
             Dim grpAdvForm As New Panel With {
@@ -732,7 +732,7 @@ Namespace SalonPOS.Forms
             grpAdvForm.Controls.Add(flowAdv)
 
             ' Filter & Grid Container
-            Dim pnlAdvGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = ThemeManager.Background}
+            Dim pnlAdvGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = Color.Transparent}
 
             Dim pnlFilter As New Panel With {.Dock = DockStyle.Top, .Height = 48, .BackColor = ThemeManager.Surface, .Padding = New Padding(10, 8, 10, 8)}
             Dim flowFilter As New FlowLayoutPanel With {.Dock = DockStyle.Fill, .RightToLeft = RightToLeft.Yes, .FlowDirection = FlowDirection.LeftToRight}
@@ -947,7 +947,7 @@ Namespace SalonPOS.Forms
         ' =========================================================================
 
         Private Sub BuildPayrollTab(container As Panel)
-            pnlPayrollContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = ThemeManager.Background}
+            pnlPayrollContent = New Panel With {.Dock = DockStyle.Fill, .Visible = False, .BackColor = Color.Transparent}
 
             ' Top Month Selector Bar
             Dim pnlMonthBar As New Panel With {
@@ -998,7 +998,7 @@ Namespace SalonPOS.Forms
             }
 
             ' Panel 1: Monthly Calculation Grid
-            Dim pnlP1 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = ThemeManager.Background}
+            Dim pnlP1 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = Color.Transparent}
             lblPayrollTotalSummary = New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 30,
@@ -1029,7 +1029,7 @@ Namespace SalonPOS.Forms
             splitPayroll.Panel1.Controls.Add(pnlP1)
 
             ' Panel 2: Paid Payrolls History
-            Dim pnlP2 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 8, 0, 0), .BackColor = ThemeManager.Background}
+            Dim pnlP2 As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 8, 0, 0), .BackColor = Color.Transparent}
             Dim lblHistTitle As New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 28,

@@ -104,7 +104,7 @@ Namespace SalonPOS.Forms
             Dim pnlGridContainer As New Panel With {
                 .Dock = DockStyle.Fill,
                 .Padding = New Padding(12),
-                .BackColor = ThemeManager.Background
+                .BackColor = Color.Transparent
             }
 
             dgvExpenses = New DataGridView With {

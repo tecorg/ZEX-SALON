@@ -110,7 +110,7 @@ Namespace SalonPOS.Forms
             }
 
             ' Build Settings Container
-            pnlSettingsContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            pnlSettingsContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = Color.Transparent}
             Dim frmSet As New FrmSettings()
             frmSet.TopLevel = False
             frmSet.FormBorderStyle = FormBorderStyle.None
@@ -119,7 +119,7 @@ Namespace SalonPOS.Forms
             frmSet.Show()
 
             ' Build Users Container
-            pnlUsersContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            pnlUsersContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = Color.Transparent}
             Dim pnlUsersTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .RightToLeft = RightToLeft.Yes, .BackColor = ThemeManager.Surface}
 
             btnAddUser = New Button With {.Text = "+ إضافة مستخدم جديد", .Dock = DockStyle.Right, .Width = 180, .Font = KufamFontManager.GetSemiBold(11.0F)}
@@ -143,7 +143,7 @@ Namespace SalonPOS.Forms
             pnlUsersContainer.Controls.Add(pnlUsersTop)
 
             ' Build Employee Panel Container
-            pnlEmpContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            pnlEmpContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = Color.Transparent}
             Dim pnlEmpTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .BackColor = ThemeManager.Surface}
             btnAddEmp = New Button With {.Text = "+ إضافة موظف جديد", .Dock = DockStyle.Right, .Width = 180, .Font = KufamFontManager.GetSemiBold(11.0F)}
             UIStyleHelper.ApplyButtonFlat(btnAddEmp, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
@@ -154,7 +154,7 @@ Namespace SalonPOS.Forms
             pnlEmpContainer.Controls.Add(pnlEmpTop)
 
             ' Build Chair Panel Container
-            pnlChairContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            pnlChairContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = Color.Transparent}
             Dim pnlChairTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .BackColor = ThemeManager.Surface}
             btnAddChair = New Button With {.Text = "+ إضافة كرسي جديد", .Dock = DockStyle.Right, .Width = 180, .Font = KufamFontManager.GetSemiBold(11.0F)}
             UIStyleHelper.ApplyButtonFlat(btnAddChair, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
@@ -165,7 +165,7 @@ Namespace SalonPOS.Forms
             pnlChairContainer.Controls.Add(pnlChairTop)
 
             ' Build Service Panel Container
-            pnlServiceContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            pnlServiceContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = Color.Transparent}
             Dim pnlSrvTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .BackColor = ThemeManager.Surface}
             btnAddService = New Button With {.Text = "+ إضافة خدمة جديدة", .Dock = DockStyle.Right, .Width = 180, .Font = KufamFontManager.GetSemiBold(11.0F)}
             UIStyleHelper.ApplyButtonFlat(btnAddService, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
@@ -176,7 +176,7 @@ Namespace SalonPOS.Forms
             pnlServiceContainer.Controls.Add(pnlSrvTop)
 
             ' Build About Container
-            pnlAboutContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            pnlAboutContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = Color.Transparent}
             BuildAboutLicenseTab()
 
             Me.Controls.Add(pnlTabContent)

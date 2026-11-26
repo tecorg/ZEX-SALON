@@ -152,6 +152,17 @@ Namespace SalonPOS.Helpers
             form.ForeColor = ThemeManager.TextColor
             form.StartPosition = FormStartPosition.CenterScreen
             form.AutoScaleMode = AutoScaleMode.Dpi
+
+            ' Apply composite celestial luxury background
+            Try
+                Dim compBg = ZexAssetManager.GetCompositeAppBackground()
+                If compBg IsNot Nothing Then
+                    form.BackgroundImage = compBg
+                    form.BackgroundImageLayout = ImageLayout.Stretch
+                End If
+            Catch
+            End Try
+
             Try
                 Dim prop = GetType(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance Or System.Reflection.BindingFlags.NonPublic)
                 If prop IsNot Nothing Then prop.SetValue(form, True, Nothing)
@@ -401,7 +412,7 @@ Namespace SalonPOS.Helpers
             dgv.EnableHeadersVisualStyles = False
             dgv.RightToLeft = RightToLeft.Yes
             dgv.Font = KufamFontManager.GetRegular(11.0F)
-            dgv.BackgroundColor = ThemeManager.Background
+            dgv.BackgroundColor = Color.FromArgb(22, 22, 26)
             dgv.BorderStyle = BorderStyle.None
             dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal
             dgv.GridColor = ThemeManager.BorderColor
@@ -431,6 +442,18 @@ Namespace SalonPOS.Helpers
             dgv.AlternatingRowsDefaultCellStyle.ForeColor = ThemeManager.TextColor
             dgv.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.FromArgb(55, 35, 20)
             dgv.AlternatingRowsDefaultCellStyle.SelectionForeColor = ThemeManager.AmberGlow
+
+            ' Watermark hint on empty tables to eliminate pitch black voids
+            AddHandler dgv.Paint, Sub(s As Object, pe As PaintEventArgs)
+                                      If dgv.Rows.Count = 0 Then
+                                          Dim hint As String = "لا توجد سجلات لعرضها حالياً"
+                                          Dim sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
+                                          Dim textRect As New Rectangle(0, dgv.ColumnHeadersHeight, dgv.Width, Math.Max(60, dgv.Height - dgv.ColumnHeadersHeight))
+                                          Using br As New SolidBrush(Color.FromArgb(140, ThemeManager.TextMuted.R, ThemeManager.TextMuted.G, ThemeManager.TextMuted.B))
+                                              pe.Graphics.DrawString(hint, KufamFontManager.GetRegular(11.0F), br, textRect, sf)
+                                          End Using
+                                      End If
+                                  End Sub
         End Sub
 
     End Class

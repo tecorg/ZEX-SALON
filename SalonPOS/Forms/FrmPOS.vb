@@ -238,16 +238,20 @@ Namespace SalonPOS.Forms
                 .Visible = False
             }
 
-            ' Floating Customer Search Dropdown
+            ' Floating Customer Search Dropdown (Luxury Dark Styling)
             lstCustomerSearchResults = New ListBox With {
-                .Width = 260,
-                .Height = 150,
+                .Width = 300,
+                .Height = 100,
                 .Visible = False,
-                .BackColor = ThemeManager.Surface,
+                .BackColor = Color.FromArgb(24, 24, 28),
                 .ForeColor = ThemeManager.TextColor,
                 .Font = KufamFontManager.GetRegular(11.0F),
+                .BorderStyle = BorderStyle.FixedSingle,
+                .DrawMode = DrawMode.OwnerDrawFixed,
+                .ItemHeight = 36,
                 .RightToLeft = RightToLeft.Yes
             }
+            AddHandler lstCustomerSearchResults.DrawItem, AddressOf OnCustomerSearchDrawItem
             AddHandler lstCustomerSearchResults.Click, AddressOf OnCustomerSearchResultSelected
 
             pnlCustomerBar.Controls.Add(lblInlineWarn)
@@ -295,7 +299,7 @@ Namespace SalonPOS.Forms
 
             pnlLeft = New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = ThemeManager.Background,
+                .BackColor = Color.Transparent,
                 .Padding = New Padding(10)
             }
 
@@ -303,7 +307,7 @@ Namespace SalonPOS.Forms
             Dim pnlSearchServiceBox As New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 52,
-                .BackColor = ThemeManager.Background,
+                .BackColor = Color.Transparent,
                 .Padding = New Padding(10, 6, 10, 6)
             }
 
@@ -347,7 +351,7 @@ Namespace SalonPOS.Forms
                 .Height = 54,
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
-                .BackColor = ThemeManager.Background,
+                .BackColor = Color.Transparent,
                 .Padding = New Padding(8, 6, 8, 6)
             }
 
@@ -356,7 +360,7 @@ Namespace SalonPOS.Forms
                 .AutoScroll = True,
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
-                .BackColor = ThemeManager.Background,
+                .BackColor = Color.Transparent,
                 .Padding = New Padding(12)
             }
 
@@ -804,12 +808,44 @@ Namespace SalonPOS.Forms
                 Next
 
                 lstCustomerSearchResults.DisplayMember = "Name"
+                lstCustomerSearchResults.Height = Math.Min(220, Math.Max(42, (lstCustomerSearchResults.Items.Count * 36) + 4))
                 lstCustomerSearchResults.Location = New Point(pnlCustomerSearchWrapper.Left + pnlCustomerBar.Left, pnlCustomerBar.Bottom + pnlTopSection.Top)
                 lstCustomerSearchResults.Visible = True
                 lstCustomerSearchResults.BringToFront()
             Else
                 lstCustomerSearchResults.Visible = False
             End If
+        End Sub
+
+        Private Sub OnCustomerSearchDrawItem(sender As Object, e As DrawItemEventArgs)
+            If e.Index < 0 OrElse e.Index >= lstCustomerSearchResults.Items.Count Then Return
+
+            Dim isSelected As Boolean = (e.State And DrawItemState.Selected) = DrawItemState.Selected
+            Dim bgCol As Color = If(isSelected, Color.FromArgb(70, ThemeManager.Accent.R, ThemeManager.Accent.G, ThemeManager.Accent.B), Color.FromArgb(24, 24, 28))
+            Dim fgCol As Color = If(isSelected, ThemeManager.AmberGlow, ThemeManager.TextColor)
+
+            Using brBg As New SolidBrush(bgCol)
+                e.Graphics.FillRectangle(brBg, e.Bounds)
+            End Using
+
+            Dim itemText As String = ""
+            Dim itemObj = lstCustomerSearchResults.Items(e.Index)
+            If TypeOf itemObj Is Customer Then
+                Dim c = DirectCast(itemObj, Customer)
+                itemText = If(c.Id = -1, c.Name, If(String.IsNullOrEmpty(c.Phone), c.Name, $"{c.Name} ({c.Phone})"))
+            Else
+                itemText = itemObj.ToString()
+            End If
+
+            Dim textRect As New Rectangle(e.Bounds.X + 8, e.Bounds.Y + 4, e.Bounds.Width - 16, e.Bounds.Height - 8)
+            Dim sf As New StringFormat With {.Alignment = StringAlignment.Near, .LineAlignment = StringAlignment.Center}
+            Using brFg As New SolidBrush(fgCol)
+                e.Graphics.DrawString(itemText, KufamFontManager.GetRegular(11.0F), brFg, textRect, sf)
+            End Using
+
+            Using p As New Pen(Color.FromArgb(42, 42, 46), 1)
+                e.Graphics.DrawLine(p, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1)
+            End Using
         End Sub
 
         Private Sub OnCustomerSearchKeyDown(sender As Object, e As KeyEventArgs)

@@ -168,10 +168,12 @@ Namespace SalonPOS.Forms
             pnlNav.Controls.Add(flowNav)
             pnlNav.Controls.Add(btnShiftToggle)
 
-            ' 3. Main Content Panel (#0B0B0B Background)
+            ' 3. Main Content Panel (#0B0B0B Background with Luxury Celestial Orbits)
             pnlContent = New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = ThemeManager.Background
+                .BackColor = ThemeManager.Background,
+                .BackgroundImage = ZexAssetManager.GetCompositeAppBackground(),
+                .BackgroundImageLayout = ImageLayout.Stretch
             }
 
             Me.Controls.Add(pnlContent)
