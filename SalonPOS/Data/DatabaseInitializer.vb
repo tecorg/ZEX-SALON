@@ -32,12 +32,14 @@ Namespace SalonPOS.Data
                     Dim hasJobTitle As Boolean = False
                     Dim hasBaseSalary As Boolean = False
                     Dim hasHireDate As Boolean = False
+                    Dim hasPinCode As Boolean = False
                     Using rdr = cmd.ExecuteReader()
                         While rdr.Read()
                             Dim colName = rdr("name").ToString().ToLower()
                             If colName = "jobtitle" Then hasJobTitle = True
                             If colName = "basesalary" Then hasBaseSalary = True
                             If colName = "hiredate" Then hasHireDate = True
+                            If colName = "pincode" Then hasPinCode = True
                         End While
                     End Using
 
@@ -57,6 +59,17 @@ Namespace SalonPOS.Data
                         Using alterCmd = conn.CreateCommand()
                             alterCmd.CommandText = "ALTER TABLE Employees ADD COLUMN HireDate TEXT NULL;"
                             alterCmd.ExecuteNonQuery()
+                        End Using
+                    End If
+                    If Not hasPinCode Then
+                        Using alterCmd = conn.CreateCommand()
+                            alterCmd.CommandText = "ALTER TABLE Employees ADD COLUMN PinCode TEXT NULL DEFAULT '1234';"
+                            alterCmd.ExecuteNonQuery()
+                        End Using
+                        ' Seed distinct PINs for initial default employees
+                        Using updateCmd = conn.CreateCommand()
+                            updateCmd.CommandText = "UPDATE Employees SET PinCode = '1001' WHERE Id = 1; UPDATE Employees SET PinCode = '1002' WHERE Id = 2; UPDATE Employees SET PinCode = '1003' WHERE Id = 3; UPDATE Employees SET PinCode = '1004' WHERE Id = 4;"
+                            updateCmd.ExecuteNonQuery()
                         End Using
                     End If
                 End Using
@@ -86,6 +99,7 @@ Namespace SalonPOS.Data
                 BaseSalary REAL NOT NULL DEFAULT 3500.0,
                 CommissionRate REAL NOT NULL DEFAULT 10.0,
                 HireDate TEXT NULL,
+                PinCode TEXT NULL DEFAULT '1234',
                 IsActive INTEGER NOT NULL DEFAULT 1,
                 CreatedAt TEXT NOT NULL
             );

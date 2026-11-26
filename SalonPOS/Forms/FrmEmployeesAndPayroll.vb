@@ -36,6 +36,7 @@ Namespace SalonPOS.Forms
         Private cboEmpJobTitle As ZexComboBox
         Private txtEmpBaseSalary As ZexInputBox
         Private txtEmpCommission As ZexInputBox
+        Private txtEmpPin As ZexInputBox
         Private dtpHireDate As ZexDatePicker
         Private chkEmpActive As CheckBox
         Private btnSaveEmp As Button
@@ -267,8 +268,10 @@ Namespace SalonPOS.Forms
             Dim lblSal = New Label With {.Text = "الراتب الأساسي (ج.م):", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 145, .TextAlign = ContentAlignment.MiddleRight}
             txtEmpBaseSalary = New ZexInputBox With {.Width = 115, .Height = 38, .Text = "3500"}
             Dim lblComm = New Label With {.Text = "نسبة العمولة %:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 115, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpCommission = New ZexInputBox With {.Width = 95, .Height = 38, .Text = "10.0"}
-            chkEmpActive = New CheckBox With {.Text = "نشط / على رأس العمل", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Checked = True, .Width = 170, .Height = 38}
+            txtEmpCommission = New ZexInputBox With {.Width = 75, .Height = 38, .Text = "10.0"}
+            Dim lblPin = New Label With {.Text = "رمز الجوال (PIN):", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.AmberGlow, .Width = 120, .TextAlign = ContentAlignment.MiddleRight}
+            txtEmpPin = New ZexInputBox With {.Width = 75, .Height = 38, .Text = "1234"}
+            chkEmpActive = New CheckBox With {.Text = "نشط / على رأس العمل", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Checked = True, .Width = 160, .Height = 38}
 
             btnSaveEmp = New Button With {.Width = 150, .Height = 38, .Text = "💾 حفظ الموظف", .Font = KufamFontManager.GetBold(11.5F), .Margin = New Padding(12, 0, 6, 0)}
             UIStyleHelper.ApplyPillButton(btnSaveEmp, ThemeManager.Accent, Color.FromArgb(11, 11, 11), 50)
@@ -282,6 +285,8 @@ Namespace SalonPOS.Forms
             flowRow2.Controls.Add(txtEmpBaseSalary)
             flowRow2.Controls.Add(lblComm)
             flowRow2.Controls.Add(txtEmpCommission)
+            flowRow2.Controls.Add(lblPin)
+            flowRow2.Controls.Add(txtEmpPin)
             flowRow2.Controls.Add(chkEmpActive)
             flowRow2.Controls.Add(btnSaveEmp)
             flowRow2.Controls.Add(btnClearEmp)
@@ -341,6 +346,7 @@ Namespace SalonPOS.Forms
             cboEmpJobTitle.SelectedIndex = 0
             txtEmpBaseSalary.Text = "3500"
             txtEmpCommission.Text = "10.0"
+            txtEmpPin.Text = "1234"
             dtpHireDate.Value = DateTime.Today
             chkEmpActive.Checked = True
             btnSaveEmp.Text = "💾 حفظ الموظف"
@@ -367,6 +373,7 @@ Namespace SalonPOS.Forms
                 .BaseSalary = baseSal,
                 .CommissionRate = comm,
                 .HireDate = dtpHireDate.Value.ToString("yyyy-MM-dd"),
+                .PinCode = If(String.IsNullOrWhiteSpace(txtEmpPin.Text), "1234", txtEmpPin.Text.Trim()),
                 .IsActive = chkEmpActive.Checked
             }
 
@@ -389,6 +396,7 @@ Namespace SalonPOS.Forms
                 cboEmpJobTitle.Text = If(row.Cells("JobTitle").Value IsNot Nothing, row.Cells("JobTitle").Value.ToString(), "مصفف / حلاق")
                 txtEmpBaseSalary.Text = Convert.ToDouble(row.Cells("BaseSalary").Value).ToString("N0")
                 txtEmpCommission.Text = Convert.ToDouble(row.Cells("CommissionRate").Value).ToString("N1")
+                txtEmpPin.Text = If(row.Cells("PinCode").Value IsNot Nothing, row.Cells("PinCode").Value.ToString(), "1234")
                 chkEmpActive.Checked = Convert.ToBoolean(row.Cells("IsActive").Value)
 
                 Dim hDate As String = If(row.Cells("HireDate").Value IsNot Nothing, row.Cells("HireDate").Value.ToString(), "")
@@ -412,6 +420,7 @@ Namespace SalonPOS.Forms
             dgvEmployees.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "Phone", .DataPropertyName = "Phone", .HeaderText = "الهاتف", .FillWeight = 90})
             dgvEmployees.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "BaseSalary", .DataPropertyName = "BaseSalary", .HeaderText = "الراتب الأساسي", .FillWeight = 85, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N0"}})
             dgvEmployees.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "CommissionRate", .DataPropertyName = "CommissionRate", .HeaderText = "نسبة العمولة %", .FillWeight = 75, .DefaultCellStyle = New DataGridViewCellStyle With {.Format = "N1"}})
+            dgvEmployees.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "PinCode", .DataPropertyName = "PinCode", .HeaderText = "رمز الدخول (PIN)", .FillWeight = 70})
             dgvEmployees.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "HireDate", .DataPropertyName = "HireDate", .HeaderText = "تاريخ التعيين", .FillWeight = 80})
             dgvEmployees.Columns.Add(New DataGridViewCheckBoxColumn With {.Name = "IsActive", .DataPropertyName = "IsActive", .HeaderText = "نشط", .FillWeight = 50})
 

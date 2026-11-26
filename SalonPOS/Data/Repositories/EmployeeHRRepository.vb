@@ -52,14 +52,14 @@ Namespace SalonPOS.Data.Repositories
                 Using cmd = conn.CreateCommand()
                     If emp.Id = 0 Then
                         cmd.CommandText = "
-INSERT INTO Employees (Name, Phone, JobTitle, BaseSalary, CommissionRate, HireDate, IsActive, CreatedAt)
-VALUES (@n, @p, @j, @b, @c, @h, @a, @created);
+INSERT INTO Employees (Name, Phone, JobTitle, BaseSalary, CommissionRate, HireDate, IsActive, CreatedAt, PinCode)
+VALUES (@n, @p, @j, @b, @c, @h, @a, @created, @pin);
 SELECT last_insert_rowid();
 "
                     Else
                         cmd.CommandText = "
 UPDATE Employees 
-SET Name = @n, Phone = @p, JobTitle = @j, BaseSalary = @b, CommissionRate = @c, HireDate = @h, IsActive = @a 
+SET Name = @n, Phone = @p, JobTitle = @j, BaseSalary = @b, CommissionRate = @c, HireDate = @h, IsActive = @a, PinCode = @pin 
 WHERE Id = @id;
 "
                         cmd.Parameters.AddWithValue("@id", emp.Id)
@@ -73,6 +73,7 @@ WHERE Id = @id;
                     cmd.Parameters.AddWithValue("@h", If(String.IsNullOrWhiteSpace(emp.HireDate), DateTime.Now.ToString("yyyy-MM-dd"), emp.HireDate))
                     cmd.Parameters.AddWithValue("@a", If(emp.IsActive, 1, 0))
                     cmd.Parameters.AddWithValue("@created", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))
+                    cmd.Parameters.AddWithValue("@pin", If(String.IsNullOrWhiteSpace(emp.PinCode), "1234", emp.PinCode.Trim()))
 
                     If emp.Id = 0 Then
                         emp.Id = Convert.ToInt32(cmd.ExecuteScalar())
@@ -122,7 +123,49 @@ WHERE Id = @id;
                 emp.HireDate = ""
             End If
 
+            Try
+                Dim pinOrd = reader.GetOrdinal("PinCode")
+                If Not reader.IsDBNull(pinOrd) Then
+                    emp.PinCode = reader("PinCode").ToString()
+                Else
+                    emp.PinCode = "1234"
+                End If
+            Catch
+                emp.PinCode = "1234"
+            End Try
+
             Return emp
+        End Function
+
+        Public Function AuthenticateStylist(employeeId As Integer, pin As String) As Employee
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "SELECT * FROM Employees WHERE Id = @id AND PinCode = @pin AND IsActive = 1;"
+                    cmd.Parameters.AddWithValue("@id", employeeId)
+                    cmd.Parameters.AddWithValue("@pin", pin.Trim())
+                    Using reader = cmd.ExecuteReader()
+                        If reader.Read() Then
+                            Return MapEmployee(reader)
+                        End If
+                    End Using
+                End Using
+            End Using
+            Return Nothing
+        End Function
+
+        Public Function AuthenticateByPinOnly(pin As String) As Employee
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "SELECT * FROM Employees WHERE PinCode = @pin AND IsActive = 1 LIMIT 1;"
+                    cmd.Parameters.AddWithValue("@pin", pin.Trim())
+                    Using reader = cmd.ExecuteReader()
+                        If reader.Read() Then
+                            Return MapEmployee(reader)
+                        End If
+                    End Using
+                End Using
+            End Using
+            Return Nothing
         End Function
 
         ' =========================================================================

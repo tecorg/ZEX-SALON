@@ -8,6 +8,7 @@ Namespace SalonPOS.Models
         Public Property BaseSalary As Double = 0.0
         Public Property CommissionRate As Double = 0.0 ' % e.g. 10.0 for 10%
         Public Property HireDate As String = ""
+        Public Property PinCode As String = "1234"
         Public Property IsActive As Boolean = True
         Public Property CreatedAt As DateTime = DateTime.Now
 

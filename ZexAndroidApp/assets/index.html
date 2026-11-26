@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZEX SALON - نظام المصفف</title>
+    <title>ZEX SALON - بوابة المصفف</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
         :root {
             --bg: #0B0B0B;
             --surface: #1A1A1D;
-            --surface-elevated: #222226;
+            --surface-elevated: #242428;
             --surface-card: #141416;
             --accent: #E65100;
             --accent-glow: #FFB84D;
@@ -21,9 +21,6 @@
             --border: #2A2A2E;
             --border-active: #E65100;
             --danger: #A83224;
-            --chair-avail: #26262B;
-            --chair-busy: #4A3000;
-            --chair-waiting: #5C1D00;
             --radius-sm: 8px;
             --radius-md: 14px;
             --radius-lg: 20px;
@@ -53,7 +50,7 @@
         .app-bar {
             background: linear-gradient(180deg, #1A1A1D 0%, #121214 100%);
             border-bottom: 1px solid var(--border);
-            padding: 12px 16px;
+            padding: 10px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -66,12 +63,12 @@
         .brand-container {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .brand-logo {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: var(--radius-sm);
             object-fit: contain;
             background: #000;
@@ -80,30 +77,48 @@
         }
 
         .brand-title {
-            font-size: 1.15rem;
+            font-size: 1.05rem;
             font-weight: 700;
             color: var(--text-primary);
-            letter-spacing: 0.5px;
+            line-height: 1.2;
         }
 
         .brand-sub {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: var(--accent-glow);
             font-weight: 500;
+        }
+
+        .app-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 184, 77, 0.1);
+            border: 1px solid rgba(255, 184, 77, 0.35);
+            padding: 5px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 0.75rem;
+            color: var(--accent-glow);
+            cursor: pointer;
         }
 
         .status-badge {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             background: rgba(230, 81, 0, 0.12);
             border: 1px solid rgba(230, 81, 0, 0.4);
-            padding: 6px 12px;
+            padding: 5px 10px;
             border-radius: var(--radius-pill);
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             color: var(--accent-glow);
             cursor: pointer;
-            transition: all 0.2s ease;
         }
 
         .status-badge.offline {
@@ -113,8 +128,8 @@
         }
 
         .pulse-dot {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             background-color: var(--accent);
             box-shadow: 0 0 8px var(--accent);
@@ -133,7 +148,7 @@
             100% { transform: scale(0.9); opacity: 0.7; }
         }
 
-        /* Screen Container */
+        /* Screens */
         .screen {
             display: none;
             flex: 1;
@@ -145,6 +160,181 @@
 
         .screen.active {
             display: flex;
+        }
+
+        /* LOGIN SCREEN */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            padding: 20px 10px;
+            gap: 20px;
+        }
+
+        .login-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            border-top: 2px solid var(--accent);
+        }
+
+        .login-header {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .login-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .login-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .stylist-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .stylist-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stylist-card:active, .stylist-card.selected {
+            border-color: var(--accent);
+            background: rgba(230, 81, 0, 0.12);
+            box-shadow: 0 0 12px rgba(230, 81, 0, 0.3);
+        }
+
+        .stylist-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #242428;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .stylist-card.selected .stylist-avatar {
+            border-color: var(--accent-glow);
+            background: var(--accent);
+        }
+
+        .stylist-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stylist-title {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        /* PIN Pad */
+        .pin-section {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            align-items: center;
+            margin-top: 6px;
+        }
+
+        .pin-section.active {
+            display: flex;
+        }
+
+        .pin-display {
+            display: flex;
+            gap: 12px;
+            direction: ltr;
+        }
+
+        .pin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: transparent;
+            transition: all 0.2s ease;
+        }
+
+        .pin-dot.filled {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .keypad-btn {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            font-weight: 700;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .keypad-btn:active {
+            background: var(--accent);
+            color: #0B0B0B;
+            transform: scale(0.95);
+        }
+
+        .keypad-btn.action {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .login-error {
+            color: #E57373;
+            font-size: 0.8rem;
+            text-align: center;
+            min-height: 20px;
         }
 
         /* Section Titles */
@@ -214,6 +404,10 @@
             box-shadow: 0 0 15px rgba(230, 81, 0, 0.3);
         }
 
+        .chair-card.mine {
+            border: 1.5px solid var(--accent-glow) !important;
+        }
+
         .chair-top {
             display: flex;
             justify-content: space-between;
@@ -270,6 +464,28 @@
             font-weight: 700;
             color: var(--accent-glow);
             margin-top: 4px;
+        }
+
+        /* Operator Lock Info Banner */
+        .operator-lock-card {
+            background: rgba(230, 81, 0, 0.08);
+            border: 1px solid rgba(230, 81, 0, 0.35);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .operator-lock-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lock-icon {
+            color: var(--accent-glow);
+            font-size: 1.1rem;
         }
 
         /* Category Filter Chips */
@@ -435,7 +651,7 @@
             gap: 6px;
         }
 
-        /* Drawer / Modal */
+        /* Modals & Drawers */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -494,7 +710,7 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
-            max-height: 40vh;
+            max-height: 38vh;
             overflow-y: auto;
         }
 
@@ -525,6 +741,11 @@
             color: var(--accent-glow);
         }
 
+        .cart-item-stylist {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
         .cart-item-stepper {
             display: flex;
             align-items: center;
@@ -546,11 +767,6 @@
             cursor: pointer;
         }
 
-        .stepper-btn:active {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
         .stepper-value {
             font-size: 0.9rem;
             font-weight: 700;
@@ -558,34 +774,6 @@
             text-align: center;
         }
 
-        /* Operator Select */
-        .operator-box {
-            background: var(--surface-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 10px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .operator-label {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-        }
-
-        select.operator-select {
-            background: var(--surface-elevated);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            padding: 8px 12px;
-            border-radius: var(--radius-sm);
-            font-size: 0.9rem;
-            outline: none;
-            cursor: pointer;
-        }
-
-        /* Action Buttons */
         .btn-action-checkout {
             background: linear-gradient(135deg, #E65100 0%, #FFB84D 100%);
             border: none;
@@ -642,10 +830,6 @@
             outline: none;
         }
 
-        .input-field:focus {
-            border-color: var(--accent);
-        }
-
         .btn-primary {
             background: var(--accent);
             color: #FFFFFF;
@@ -657,7 +841,7 @@
             cursor: pointer;
         }
 
-        /* Success Dialog */
+        /* Celebration */
         .celebration-box {
             text-align: center;
             padding: 20px;
@@ -670,13 +854,6 @@
         .celebration-icon {
             font-size: 3.5rem;
             color: var(--accent-glow);
-            animation: bounce 0.8s ease;
-        }
-
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
-            40% {transform: translateY(-20px);}
-            60% {transform: translateY(-10px);}
         }
     </style>
 </head>
@@ -691,14 +868,68 @@
                 <div class="brand-sub">بوابة المصففين المتنقلة</div>
             </div>
         </div>
-        <div class="status-badge" id="btn-status" onclick="openSettings()">
-            <div class="pulse-dot"></div>
-            <span id="txt-status">متصل (192.168.1.3)</span>
+        <div class="app-bar-actions">
+            <div class="user-pill" id="btn-user-pill" style="display: none;" onclick="switchStylistPrompt()">
+                <span>👤</span>
+                <span id="txt-user-name">أحمد</span>
+                <span style="font-size: 0.65rem; opacity: 0.8;">[تبديل]</span>
+            </div>
+            <div class="status-badge" id="btn-status" onclick="openSettings()">
+                <div class="pulse-dot"></div>
+                <span id="txt-status">متصل</span>
+            </div>
         </div>
     </header>
 
+    <!-- Screen 0: Stylist Login (تسجيل دخول المصفف الشخصي لمنع التلاعب) -->
+    <main class="screen active" id="screen-login">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div style="font-size: 2.2rem;">✂️</div>
+                    <h2 class="login-title">تسجيل دخول المصفف</h2>
+                    <p class="login-desc">اختر اسمك ثم أدخل رمز الدخول السري (PIN) الخاص بك لتوثيق الخدمات والعمولات باسمك.</p>
+                </div>
+
+                <!-- Stylist Select Grid -->
+                <div class="stylist-grid" id="login-stylists-grid">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- PIN Code Keypad Section -->
+                <div class="pin-section" id="login-pin-section">
+                    <div style="font-size: 0.85rem; color: var(--accent-glow); font-weight: 600;" id="txt-selected-stylist-name">
+                        أدخل الرمز السري لمصفف:
+                    </div>
+                    <div class="pin-display">
+                        <div class="pin-dot" id="pindot-0"></div>
+                        <div class="pin-dot" id="pindot-1"></div>
+                        <div class="pin-dot" id="pindot-2"></div>
+                        <div class="pin-dot" id="pindot-3"></div>
+                    </div>
+                    <div class="login-error" id="login-error-msg"></div>
+
+                    <div class="keypad-grid">
+                        <button class="keypad-btn" onclick="pressKey('1')">1</button>
+                        <button class="keypad-btn" onclick="pressKey('2')">2</button>
+                        <button class="keypad-btn" onclick="pressKey('3')">3</button>
+                        <button class="keypad-btn" onclick="pressKey('4')">4</button>
+                        <button class="keypad-btn" onclick="pressKey('5')">5</button>
+                        <button class="keypad-btn" onclick="pressKey('6')">6</button>
+                        <button class="keypad-btn" onclick="pressKey('7')">7</button>
+                        <button class="keypad-btn" onclick="pressKey('8')">8</button>
+                        <button class="keypad-btn" onclick="pressKey('9')">9</button>
+                        <button class="keypad-btn action" onclick="resetLoginStylistSelection()">إلغاء</button>
+                        <button class="keypad-btn" onclick="pressKey('0')">0</button>
+                        <button class="keypad-btn action" onclick="pressBackspace()">⌫</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
     <!-- Screen 1: Chairs Hall (صالة الكراسي) -->
-    <main class="screen active" id="screen-chairs">
+    <main class="screen" id="screen-chairs">
         <div class="section-header">
             <h2 class="section-title">صالة الكوافير والكراسي</h2>
             <button class="cat-chip" style="padding: 4px 10px; font-size: 0.75rem;" onclick="fetchData()">🔄 تحديث</button>
@@ -715,14 +946,16 @@
             <div id="catalog-chair-badge" class="cat-chip active">كرسي 1</div>
         </div>
 
-        <div class="operator-box">
-            <div class="operator-label">المصفف القائم بالخدمة:</div>
-            <select class="operator-select" id="operator-select">
-                <option value="1">أحمد (مصفف)</option>
-                <option value="2">محمد (مصفف)</option>
-                <option value="3">محمود (مصفف)</option>
-                <option value="4">مصطفى (مصفف)</option>
-            </select>
+        <!-- Strict Operator Lock Banner: Stylist is securely locked -->
+        <div class="operator-lock-card">
+            <div class="operator-lock-info">
+                <span class="lock-icon">🔒</span>
+                <div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">المصفف المسؤول عن هذه الفاتورة:</div>
+                    <div style="font-size: 0.95rem; font-weight: 700; color: var(--accent-glow);" id="locked-stylist-label">أحمد (مصفف شعر)</div>
+                </div>
+            </div>
+            <button class="cat-chip" style="padding: 4px 10px; font-size: 0.7rem;" onclick="switchStylistPrompt()">تبديل</button>
         </div>
 
         <div class="categories-scroll" id="categories-container">
@@ -753,7 +986,10 @@
     <div class="modal-overlay" id="cart-modal">
         <div class="drawer-content">
             <div class="drawer-header">
-                <div class="drawer-title" id="drawer-title">فاتورة الكرسي</div>
+                <div>
+                    <div class="drawer-title" id="drawer-title">فاتورة الكرسي</div>
+                    <div style="font-size: 0.75rem; color: var(--accent-glow);" id="drawer-stylist-subtitle">المسجل باسم المصفف: أحمد</div>
+                </div>
                 <button class="btn-close" onclick="closeCartDrawer()">✕</button>
             </div>
 
@@ -762,7 +998,7 @@
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px;">
-                <span style="color: var(--text-secondary); font-size: 0.9rem;">الإجمالي النهائي المستحق:</span>
+                <span style="color: var(--text-secondary); font-size: 0.9rem;">الإجمالي المستحق للكاشير:</span>
                 <span style="font-size: 1.3rem; font-weight: 700; color: var(--accent-glow);" id="drawer-total">0 ج.م</span>
             </div>
 
@@ -777,7 +1013,7 @@
     <div class="modal-overlay" id="settings-modal">
         <div class="drawer-content">
             <div class="drawer-header">
-                <div class="drawer-title">إعدادات الاتصال بالنظام</div>
+                <div class="drawer-title">إعدادات الاتصال بنظام الكاشير</div>
                 <button class="btn-close" onclick="closeSettings()">✕</button>
             </div>
 
@@ -798,9 +1034,9 @@
         <div class="drawer-content" style="border-radius: var(--radius-lg);">
             <div class="celebration-box">
                 <div class="celebration-icon">✨</div>
-                <h3 style="color: var(--text-primary); font-size: 1.3rem;">تم إرسال الفاتورة بنجاح!</h3>
-                <p style="color: var(--text-secondary); font-size: 0.9rem;">
-                    تم تنبيه الكاشير صوتيًا والفاتورة معروضة الآن على شاشة الدفع.
+                <h3 style="color: var(--text-primary); font-size: 1.3rem;">تم إرسال الفاتورة للكاشير!</h3>
+                <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5;">
+                    تم تنبيه الكاشير صوتياً، وتثبيت الفاتورة باسمك <b id="success-stylist-name" style="color: var(--accent-glow);"></b> لضمان تسجيل عمولتك بدقة.
                 </p>
                 <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="finishSuccessFlow()">موافق</button>
             </div>
@@ -810,6 +1046,10 @@
     <script>
         // State variables
         let SERVER_HOST = localStorage.getItem("ZEX_SERVER_HOST") || "192.168.1.3:5050";
+        let authenticatedStylist = null;
+        let selectedLoginStylist = null;
+        let currentPin = "";
+
         let chairs = [];
         let categories = [];
         let services = [];
@@ -819,7 +1059,15 @@
         let activeCategory = "all";
         let isOnline = false;
 
-        // Sound generator (Web Audio API)
+        // Try load saved stylist session
+        try {
+            const saved = localStorage.getItem("ZEX_LOGGED_STYLIST");
+            if (saved) {
+                authenticatedStylist = JSON.parse(saved);
+            }
+        } catch (e) {}
+
+        // Audio chimes
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playChime(freq = 587.33, duration = 0.15) {
             try {
@@ -843,7 +1091,10 @@
             setTimeout(() => playChime(783.99, 0.25), 200);
         }
 
-        // Native bridge trigger
+        function playErrorSound() {
+            playChime(220, 0.2);
+        }
+
         function nativeVibrate(ms) {
             if (window.AndroidBridge && window.AndroidBridge.vibrate) {
                 window.AndroidBridge.vibrate(ms);
@@ -858,10 +1109,19 @@
             }
         }
 
-        // Screen Switcher
+        // Screen Routing
         function showScreen(screenId) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(screenId).classList.add('active');
+
+            const userPill = document.getElementById('btn-user-pill');
+            if (authenticatedStylist && screenId !== 'screen-login') {
+                userPill.style.display = 'flex';
+                document.getElementById('txt-user-name').textContent = authenticatedStylist.name;
+            } else {
+                userPill.style.display = 'none';
+            }
+
             if (screenId === 'screen-chairs') {
                 document.getElementById('cart-bar').style.display = 'none';
             } else if (screenId === 'screen-catalog' && currentSession && currentSession.items && currentSession.items.length > 0) {
@@ -869,7 +1129,139 @@
             }
         }
 
-        // Fetch all initial data
+        // --- AUTHENTICATION FLOW ---
+        function renderLoginStylists() {
+            const grid = document.getElementById('login-stylists-grid');
+            grid.innerHTML = '';
+
+            const list = employees.length > 0 ? employees : [
+                { id: 1, name: "محمد", job_title: "مصفف / حلاق" },
+                { id: 2, name: "أحمد", job_title: "مصفف / حلاق" },
+                { id: 3, name: "محمود", job_title: "مصفف / حلاق" },
+                { id: 4, name: "مصطفى", job_title: "مصفف / حلاق" }
+            ];
+
+            list.forEach(emp => {
+                const card = document.createElement('div');
+                card.className = `stylist-card ${selectedLoginStylist && selectedLoginStylist.id === emp.id ? 'selected' : ''}`;
+                card.onclick = () => selectStylistForLogin(emp);
+                card.innerHTML = `
+                    <div class="stylist-avatar">✂️</div>
+                    <div class="stylist-name">${emp.name}</div>
+                    <div class="stylist-title">${emp.job_title || 'مصفف'}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectStylistForLogin(emp) {
+            selectedLoginStylist = emp;
+            currentPin = "";
+            updatePinDots();
+            document.getElementById('login-error-msg').textContent = '';
+            document.getElementById('txt-selected-stylist-name').textContent = `أدخل الرمز السري للمصفف: ${emp.name}`;
+            document.getElementById('login-pin-section').classList.add('active');
+            renderLoginStylists();
+            playChime(440, 0.08);
+            nativeVibrate(20);
+        }
+
+        function resetLoginStylistSelection() {
+            selectedLoginStylist = null;
+            currentPin = "";
+            updatePinDots();
+            document.getElementById('login-pin-section').classList.remove('active');
+            document.getElementById('login-error-msg').textContent = '';
+            renderLoginStylists();
+        }
+
+        function pressKey(num) {
+            if (!selectedLoginStylist || currentPin.length >= 4) return;
+            currentPin += num;
+            updatePinDots();
+            playChime(500 + (currentPin.length * 50), 0.06);
+            nativeVibrate(15);
+
+            if (currentPin.length === 4) {
+                submitLoginPin();
+            }
+        }
+
+        function pressBackspace() {
+            if (currentPin.length > 0) {
+                currentPin = currentPin.slice(0, -1);
+                updatePinDots();
+                playChime(300, 0.06);
+            }
+        }
+
+        function updatePinDots() {
+            for (let i = 0; i < 4; i++) {
+                const dot = document.getElementById(`pindot-${i}`);
+                if (i < currentPin.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            }
+        }
+
+        async function submitLoginPin() {
+            const errMsg = document.getElementById('login-error-msg');
+            errMsg.textContent = 'جاري التحقق من الهوية...';
+
+            try {
+                const res = await fetch(`http://${SERVER_HOST}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        employeeId: selectedLoginStylist.id,
+                        pin: currentPin
+                    })
+                }).then(r => r.json());
+
+                if (res && res.success && res.stylist) {
+                    authenticatedStylist = res.stylist;
+                    localStorage.setItem("ZEX_LOGGED_STYLIST", JSON.stringify(authenticatedStylist));
+                    playSuccessSound();
+                    nativeVibrate([50, 50, 100]);
+                    nativeToast(`مرحباً بك يا ${authenticatedStylist.name}! تم تسجيل الدخول بنجاح.`);
+
+                    document.getElementById('locked-stylist-label').textContent = `${authenticatedStylist.name} (${authenticatedStylist.job_title || 'مصفف'})`;
+                    document.getElementById('drawer-stylist-subtitle').textContent = `مسجل باسم المصفف: ${authenticatedStylist.name}`;
+
+                    currentPin = "";
+                    updatePinDots();
+                    document.getElementById('login-pin-section').classList.remove('active');
+                    showScreen('screen-chairs');
+                    fetchData();
+                } else {
+                    throw new Error(res.error || "رمز الدخول غير صحيح");
+                }
+            } catch (e) {
+                playErrorSound();
+                nativeVibrate([100, 50, 100]);
+                errMsg.textContent = `❌ ${e.message || 'رمز الدخول غير صحيح'}`;
+                currentPin = "";
+                updatePinDots();
+            }
+        }
+
+        function switchStylistPrompt() {
+            if (confirm("هل تريد تسجيل الخروج وتبديل المصفف؟")) {
+                authenticatedStylist = null;
+                localStorage.removeItem("ZEX_LOGGED_STYLIST");
+                selectedLoginStylist = null;
+                currentPin = "";
+                updatePinDots();
+                document.getElementById('login-pin-section').classList.remove('active');
+                renderLoginStylists();
+                showScreen('screen-login');
+                playChime(350, 0.1);
+            }
+        }
+
+        // --- DATA SYNC ---
         async function fetchData() {
             const base = `http://${SERVER_HOST}/api`;
             try {
@@ -897,21 +1289,18 @@
 
                 if (empRes && empRes.employees) {
                     employees = empRes.employees;
-                    renderEmployeesSelect();
+                    renderLoginStylists();
                 }
 
             } catch (err) {
                 isOnline = false;
                 updateStatusBadge(false);
-                // Fallback demo chairs if offline
                 if (chairs.length === 0) {
                     chairs = [
                         { id: 1, name: "كرسي 1", status: "AVAILABLE", operator: "أحمد", total: 0 },
                         { id: 2, name: "كرسي 2", status: "BUSY", operator: "محمد", total: 150 },
                         { id: 3, name: "كرسي 3", status: "WAITING_PAYMENT", operator: "محمود", total: 220 },
-                        { id: 4, name: "كرسي 4", status: "AVAILABLE", operator: "مصطفى", total: 0 },
-                        { id: 5, name: "كرسي 5", status: "AVAILABLE", operator: "-", total: 0 },
-                        { id: 6, name: "كرسي 6", status: "AVAILABLE", operator: "-", total: 0 }
+                        { id: 4, name: "كرسي 4", status: "AVAILABLE", operator: "مصطفى", total: 0 }
                     ];
                     renderChairs();
                 }
@@ -926,7 +1315,7 @@
                 txt.textContent = `متصل (${SERVER_HOST.split(':')[0]})`;
             } else {
                 badge.className = 'status-badge offline';
-                txt.textContent = 'غير متصل (اضغط للضبط)';
+                txt.textContent = 'غير متصل (ضبط)';
             }
         }
 
@@ -951,7 +1340,9 @@
                     tagText = 'بانتظار الدفع';
                 }
 
-                card.className = `chair-card ${statusClass}`;
+                const isMine = authenticatedStylist && c.operator && c.operator.includes(authenticatedStylist.name);
+
+                card.className = `chair-card ${statusClass} ${isMine ? 'mine' : ''}`;
                 card.onclick = () => selectChair(c);
 
                 card.innerHTML = `
@@ -960,7 +1351,7 @@
                         <span class="chair-status-tag ${tagClass}">${tagText}</span>
                     </div>
                     <div class="chair-body">
-                        <div class="chair-operator">👤 ${c.operator || 'غير محدد'}</div>
+                        <div class="chair-operator">👤 ${c.operator || 'غير محدد'} ${isMine ? '⭐ (أنت)' : ''}</div>
                         <div class="chair-total">${c.total > 0 ? c.total + ' ج.م' : '—'}</div>
                     </div>
                 `;
@@ -970,12 +1361,16 @@
 
         // Select chair & open catalog
         async function selectChair(chair) {
+            if (!authenticatedStylist) {
+                showScreen('screen-login');
+                return;
+            }
+
             currentChairId = chair.id;
             document.getElementById('catalog-chair-badge').textContent = chair.name || `كرسي ${chair.id}`;
             playChime(440, 0.08);
             nativeVibrate(20);
 
-            // Fetch active session from API
             try {
                 const res = await fetch(`http://${SERVER_HOST}/api/session?chairId=${chair.id}`).then(r => r.json());
                 currentSession = res.session || { chairId: chair.id, items: [], total: 0 };
@@ -1036,20 +1431,13 @@
             });
         }
 
-        // Employees
-        function renderEmployeesSelect() {
-            const sel = document.getElementById('operator-select');
-            sel.innerHTML = '';
-            employees.forEach(emp => {
-                const opt = document.createElement('option');
-                opt.value = emp.id;
-                opt.textContent = `${emp.name} (${emp.title || 'مصفف'})`;
-                sel.appendChild(opt);
-            });
-        }
-
-        // Add service
+        // Add service strictly stamped with authenticated stylist ID
         async function addServiceToSession(service) {
+            if (!authenticatedStylist) {
+                showScreen('screen-login');
+                return;
+            }
+
             playChime(660, 0.08);
             nativeVibrate(30);
 
@@ -1057,7 +1445,7 @@
                 currentSession = { chairId: currentChairId, items: [], total: 0 };
             }
 
-            const existing = currentSession.items.find(i => i.serviceId === service.id);
+            const existing = currentSession.items.find(i => i.serviceId === service.id && i.employeeId === authenticatedStylist.id);
             if (existing) {
                 existing.quantity += 1;
             } else {
@@ -1065,28 +1453,30 @@
                     serviceId: service.id,
                     name: service.name,
                     price: service.price,
-                    quantity: 1
+                    quantity: 1,
+                    employeeId: authenticatedStylist.id,
+                    stylistName: authenticatedStylist.name
                 });
             }
 
             recalcSessionTotal();
             updateCartDisplay();
 
-            // Sync to POS API
+            // Sync to POS API with STRICT operatorId & employeeId
             try {
-                const operatorId = document.getElementById('operator-select').value;
                 await fetch(`http://${SERVER_HOST}/api/session/add-item`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         chairId: currentChairId,
-                        operatorId: parseInt(operatorId),
+                        employeeId: authenticatedStylist.id,
+                        operatorId: authenticatedStylist.id,
                         serviceId: service.id
                     })
                 });
             } catch (e) {}
 
-            nativeToast(`تمت إضافة: ${service.name}`);
+            nativeToast(`+ ${service.name} (باسم: ${authenticatedStylist.name})`);
         }
 
         function recalcSessionTotal() {
@@ -1135,6 +1525,7 @@
                     <div class="cart-item-details">
                         <div class="cart-item-name">${item.name}</div>
                         <div class="cart-item-price">${item.price} ج.م × ${item.quantity} = ${item.price * item.quantity} ج.م</div>
+                        <div class="cart-item-stylist">المصفف: ${item.stylistName || (authenticatedStylist ? authenticatedStylist.name : 'أحمد')}</div>
                     </div>
                     <div class="cart-item-stepper">
                         <button class="stepper-btn" onclick="updateItemQty(${idx}, -1)">-</button>
@@ -1161,7 +1552,7 @@
             }
             recalcSessionTotal();
             updateCartDisplay();
-            openCartDrawer(); // refresh drawer
+            openCartDrawer();
         }
 
         // Checkout & Send to Cashier
@@ -1174,10 +1565,14 @@
                 await fetch(`http://${SERVER_HOST}/api/session/checkout`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chairId: currentChairId })
+                    body: JSON.stringify({
+                        chairId: currentChairId,
+                        employeeId: authenticatedStylist.id
+                    })
                 });
             } catch (e) {}
 
+            document.getElementById('success-stylist-name').textContent = authenticatedStylist ? authenticatedStylist.name : '';
             document.getElementById('success-modal').classList.add('active');
         }
 
@@ -1226,10 +1621,25 @@
         }
 
         // Auto poll every 4s
-        setInterval(fetchData, 4000);
+        setInterval(() => {
+            if (authenticatedStylist) {
+                fetchData();
+            }
+        }, 4000);
 
-        // Init
-        window.addEventListener('DOMContentLoaded', fetchData);
+        // App Init
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchData();
+            renderLoginStylists();
+
+            if (authenticatedStylist) {
+                document.getElementById('locked-stylist-label').textContent = `${authenticatedStylist.name} (${authenticatedStylist.job_title || 'مصفف'})`;
+                document.getElementById('drawer-stylist-subtitle').textContent = `مسجل باسم المصفف: ${authenticatedStylist.name}`;
+                showScreen('screen-chairs');
+            } else {
+                showScreen('screen-login');
+            }
+        });
     </script>
 </body>
 </html>

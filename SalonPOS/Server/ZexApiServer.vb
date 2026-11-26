@@ -207,6 +207,14 @@ Namespace SalonPOS.Server
                             Dim empJson = ProcessGetEmployees()
                             SendHttpResponse(stream, 200, "OK", empJson)
 
+                        Case "/api/auth/login"
+                            If method = "POST" Then
+                                Dim loginJson = ProcessLogin(bodyContent)
+                                SendHttpResponse(stream, 200, "OK", loginJson)
+                            Else
+                                SendHttpResponse(stream, 405, "Method Not Allowed", "{}")
+                            End If
+
                         Case "/api/session"
                             Dim chairId As Integer = 0
                             If queryString.ContainsKey("chairId") AndAlso Integer.TryParse(queryString("chairId"), chairId) Then
@@ -497,6 +505,13 @@ Namespace SalonPOS.Server
                 total += itm.LineTotal
             Next
             sess.TotalAmount = total
+
+            If employeeId > 0 Then
+                sess.EmployeeId = employeeId
+                Dim empObj = _empRepo.GetEmployeeById(employeeId)
+                If empObj IsNot Nothing Then sess.EmployeeName = empObj.Name
+            End If
+
             _sessionRepo.SaveSessionCart(sess)
 
             RaiseEvent SessionUpdated(chairId, sess.Id, "ADD_ITEM")
@@ -572,6 +587,56 @@ Namespace SalonPOS.Server
                 })
             End If
             Return _json.Serialize(New With {.error = "Active session not found"})
+        End Function
+
+        Private Shared Function ProcessLogin(bodyContent As String) As String
+            Try
+                If String.IsNullOrWhiteSpace(bodyContent) Then
+                    Return _json.Serialize(New With {.success = False, .error = "بيانات الدخول فارغة"})
+                End If
+
+                Dim data = _json.Deserialize(Of Dictionary(Of String, Object))(bodyContent)
+                Dim pin As String = ""
+                If data.ContainsKey("pin") AndAlso data("pin") IsNot Nothing Then
+                    pin = data("pin").ToString().Trim()
+                End If
+
+                Dim empId As Integer = 0
+                If data.ContainsKey("employeeId") AndAlso data("employeeId") IsNot Nothing Then
+                    Integer.TryParse(data("employeeId").ToString(), empId)
+                End If
+
+                Dim emp As Employee = Nothing
+                If empId > 0 AndAlso Not String.IsNullOrEmpty(pin) Then
+                    emp = _empRepo.AuthenticateStylist(empId, pin)
+                ElseIf Not String.IsNullOrEmpty(pin) Then
+                    emp = _empRepo.AuthenticateByPinOnly(pin)
+                End If
+
+                If emp IsNot Nothing Then
+                    Return _json.Serialize(New With {
+                        .success = True,
+                        .token = Guid.NewGuid().ToString("N"),
+                        .stylist = New With {
+                            .id = emp.Id,
+                            .name = emp.Name,
+                            .job_title = emp.JobTitle,
+                            .phone = emp.Phone,
+                            .commission_rate = emp.CommissionRate
+                        }
+                    })
+                Else
+                    Return _json.Serialize(New With {
+                        .success = False,
+                        .error = "رمز المرور (PIN) غير صحيح"
+                    })
+                End If
+            Catch ex As Exception
+                Return _json.Serialize(New With {
+                    .success = False,
+                    .error = "خطأ في معالجة الدخول: " & ex.Message
+                })
+            End Try
         End Function
 
         ' =========================================================================
