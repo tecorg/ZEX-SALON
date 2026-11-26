@@ -39,6 +39,9 @@ Namespace SalonPOS
                     End If
                 End If
 
+                ' Start Embedded Mobile API Server (Port 5050)
+                SalonPOS.Server.ZexApiServer.StartServer(5050)
+
                 ' 4. Launch Login Form
                 Application.Run(New FrmLogin())
 

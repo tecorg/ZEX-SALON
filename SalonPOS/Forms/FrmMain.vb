@@ -112,7 +112,18 @@ Namespace SalonPOS.Forms
                 lblUserInfo.Text = $"المستخدم الحالي: {AuthService.CurrentUser.DisplayName} ({AuthService.CurrentUser.RoleArabic})"
             End If
 
+            Dim btnMobileSync As New Button With {
+                .Dock = DockStyle.Left,
+                .Width = 190,
+                .Text = "📱 مزامنة الجوال (متصل)",
+                .Font = KufamFontManager.GetSemiBold(10.0F),
+                .Cursor = Cursors.Hand
+            }
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnMobileSync, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.Accent, 1)
+            AddHandler btnMobileSync.Click, AddressOf OnMobileSyncClicked
+
             pnlHeader.Controls.Add(lblUserInfo)
+            pnlHeader.Controls.Add(btnMobileSync)
             pnlHeader.Controls.Add(lblLicenseBadge)
             pnlHeader.Controls.Add(lblDateTime)
             pnlHeader.Controls.Add(lblSalonTitle)
@@ -184,6 +195,27 @@ Namespace SalonPOS.Forms
             ' Global Keyboard Shortcuts
             Me.KeyPreview = True
             AddHandler Me.KeyDown, AddressOf OnFormKeyDown
+
+            ' Start Embedded Mobile API & Synchronization Server (Port 5050)
+            SalonPOS.Server.ZexApiServer.StartServer(5050)
+            AddHandler Me.FormClosing, Sub()
+                                           SalonPOS.Server.ZexApiServer.StopServer()
+                                       End Sub
+        End Sub
+
+        Private Sub OnMobileSyncClicked(sender As Object, e As EventArgs)
+            Dim ips = SalonPOS.Server.ZexApiServer.GetLocalIpAddresses()
+            Dim ipsText As String = String.Join(vbCrLf & "• http://", ips)
+            If Not String.IsNullOrEmpty(ipsText) Then ipsText = "• http://" & ipsText & ":5050/api/"
+
+            Dim msg As String = "📱 محرك مزامنة جوال المشغلين (ZEX Mobile Stylist Station):" & vbCrLf & vbCrLf &
+                                "الحالة: متصل ويعمل بنجاح (Online)" & vbCrLf &
+                                "المنفذ المحلي: 5050" & vbCrLf & vbCrLf &
+                                "عناوين الاتصال على شبكة الواي فاي للصالون:" & vbCrLf &
+                                ipsText & vbCrLf & vbCrLf &
+                                "أدخل هذا العنوان في تطبيق الجوال (Flutter) أو امسح الباركود للاتصال اللحظي مع شاشة الكاشير."
+
+            MessageBox.Show(msg, "مزامنة جوال المشغلين - ZEX SALON", MessageBoxButtons.OK, MessageBoxIcon.Information)
         End Sub
 
         Public Sub UpdateLicenseBadgeState()

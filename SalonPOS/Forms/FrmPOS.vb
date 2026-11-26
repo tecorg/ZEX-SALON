@@ -614,6 +614,50 @@ Namespace SalonPOS.Forms
                                           pnlRight.Width = 440
                                       End If
                                   End Sub
+
+            WireServerEvents()
+        End Sub
+
+        Private Sub WireServerEvents()
+            AddHandler SalonPOS.Server.ZexApiServer.SessionUpdated, AddressOf OnServerSessionUpdated
+            AddHandler SalonPOS.Server.ZexApiServer.CheckoutRequested, AddressOf OnServerCheckoutRequested
+        End Sub
+
+        Private Sub OnServerSessionUpdated(chairId As Integer, sessionId As Integer, action As String)
+            If Me.IsDisposed OrElse Not Me.IsHandleCreated Then Return
+            Me.BeginInvoke(Sub()
+                               LoadChairsBar()
+                               If _selectedChairId.HasValue AndAlso _selectedChairId.Value = chairId Then
+                                   Dim activeSession = sessionRepo.GetSessionByChairId(chairId)
+                                   If activeSession IsNot Nothing Then
+                                       currentSession = activeSession
+                                       RefreshCartUI()
+                                       UpdateContextBanner()
+                                   End If
+                               End If
+                           End Sub)
+        End Sub
+
+        Private Sub OnServerCheckoutRequested(chairId As Integer, chairName As String, total As Double, customerName As String)
+            If Me.IsDisposed OrElse Not Me.IsHandleCreated Then Return
+            Me.BeginInvoke(Sub()
+                               LoadChairsBar()
+                               If _selectedChairId.HasValue AndAlso _selectedChairId.Value = chairId Then
+                                   Dim activeSession = sessionRepo.GetSessionByChairId(chairId)
+                                   If activeSession IsNot Nothing Then
+                                       currentSession = activeSession
+                                       RefreshCartUI()
+                                       UpdateContextBanner()
+                                   End If
+                               End If
+
+                               Try
+                                   System.Media.SystemSounds.Asterisk.Play()
+                               Catch
+                               End Try
+
+                               ShowInlineWarning($"🔔 {chairName}: أرسل المصفف الفاتورة بمبلغ {total:N0} ج.م - جاهزة للمحاسبة!")
+                           End Sub)
         End Sub
 
         ' =========================================================================

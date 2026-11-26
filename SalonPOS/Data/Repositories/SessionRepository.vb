@@ -205,6 +205,17 @@ Namespace SalonPOS.Data.Repositories
             End Using
         End Sub
 
+        Public Sub UpdateSessionStatus(sessionId As Integer, status As ChairStatus)
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "UPDATE ChairSessions SET Status = @st WHERE Id = @sid;"
+                    cmd.Parameters.AddWithValue("@st", status.ToString())
+                    cmd.Parameters.AddWithValue("@sid", sessionId)
+                    cmd.ExecuteNonQuery()
+                End Using
+            End Using
+        End Sub
+
         Public Sub CloseSession(sessionId As Integer)
             Using conn = DbConnectionFactory.CreateConnection()
                 Using cmd = conn.CreateCommand()
