@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZEX SALON - نظام المصفف</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0B0B0B;
+            --surface: #1A1A1D;
+            --surface-elevated: #222226;
+            --surface-card: #141416;
+            --accent: #E65100;
+            --accent-glow: #FFB84D;
+            --accent-dark: #B33D00;
+            --text-primary: #F5F2EB;
+            --text-secondary: #B8AEA4;
+            --border: #2A2A2E;
+            --border-active: #E65100;
+            --danger: #A83224;
+            --chair-avail: #26262B;
+            --chair-busy: #4A3000;
+            --chair-waiting: #5C1D00;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-pill: 50px;
+            --font-family: 'Kufam', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* App Bar */
+        .app-bar {
+            background: linear-gradient(180deg, #1A1A1D 0%, #121214 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            object-fit: contain;
+            background: #000;
+            border: 1px solid var(--accent);
+            padding: 2px;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: var(--accent-glow);
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(230, 81, 0, 0.12);
+            border: 1px solid rgba(230, 81, 0, 0.4);
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 0.75rem;
+            color: var(--accent-glow);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .status-badge.offline {
+            background: rgba(168, 50, 36, 0.15);
+            border-color: rgba(168, 50, 36, 0.5);
+            color: #E57373;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+            animation: pulse 1.5s infinite;
+        }
+
+        .offline .pulse-dot {
+            background-color: var(--danger);
+            box-shadow: 0 0 8px var(--danger);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.7; }
+        }
+
+        /* Screen Container */
+        .screen {
+            display: none;
+            flex: 1;
+            padding: 16px;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 90px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Section Titles */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        /* Chair Grid */
+        .chairs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .chair-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .chair-card:active {
+            transform: scale(0.97);
+        }
+
+        .chair-card.status-available {
+            border-color: #383840;
+            background: linear-gradient(135deg, #1A1A1D 0%, #161618 100%);
+        }
+
+        .chair-card.status-busy {
+            border-color: rgba(255, 184, 77, 0.4);
+            background: linear-gradient(135deg, #241A0A 0%, #1A1A1D 100%);
+        }
+
+        .chair-card.status-waiting {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, #331300 0%, #1A1A1D 100%);
+            box-shadow: 0 0 15px rgba(230, 81, 0, 0.3);
+        }
+
+        .chair-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chair-number {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chair-status-tag {
+            font-size: 0.68rem;
+            padding: 3px 8px;
+            border-radius: var(--radius-pill);
+            font-weight: 600;
+        }
+
+        .tag-available {
+            background: #2A2A2E;
+            color: var(--text-secondary);
+        }
+
+        .tag-busy {
+            background: #4A3000;
+            color: var(--accent-glow);
+            border: 1px solid rgba(255,184,77,0.3);
+        }
+
+        .tag-waiting {
+            background: #5C1D00;
+            color: #FFB84D;
+            border: 1px solid var(--accent);
+            animation: pulse 1.5s infinite;
+        }
+
+        .chair-body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .chair-operator {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chair-total {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent-glow);
+            margin-top: 4px;
+        }
+
+        /* Category Filter Chips */
+        .categories-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            scrollbar-width: none;
+        }
+        .categories-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cat-chip.active {
+            background: var(--accent);
+            border-color: var(--accent-glow);
+            color: #FFFFFF;
+            box-shadow: 0 2px 10px rgba(230, 81, 0, 0.4);
+        }
+
+        /* Catalog Grid */
+        .catalog-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .service-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .service-card:active {
+            border-color: var(--accent);
+            background: var(--surface-elevated);
+        }
+
+        .service-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .service-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .service-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 10px;
+        }
+
+        .service-price-block {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .service-price {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-glow);
+        }
+
+        .btn-add-mini {
+            background: rgba(230, 81, 0, 0.15);
+            border: 1px solid var(--accent);
+            color: var(--accent-glow);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Floating Cart Bar */
+        .cart-bar {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background: linear-gradient(90deg, #1A1A1D 0%, #26262B 100%);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-pill);
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.8), 0 0 15px rgba(230,81,0,0.25);
+            z-index: 90;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .cart-bar:active {
+            transform: scale(0.98);
+        }
+
+        .cart-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cart-badge {
+            background: var(--accent);
+            color: #FFFFFF;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .cart-total-text {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-glow);
+        }
+
+        .cart-btn-label {
+            background: var(--accent);
+            color: #FFFFFF;
+            border-radius: var(--radius-pill);
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Drawer / Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(4px);
+            z-index: 150;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .drawer-content {
+            background: var(--surface);
+            border-top: 1px solid var(--accent);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            width: 100%;
+            max-height: 85vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.9);
+            overflow-y: auto;
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .drawer-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        .cart-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 40vh;
+            overflow-y: auto;
+        }
+
+        .cart-item-row {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-item-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .cart-item-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .cart-item-price {
+            font-size: 0.8rem;
+            color: var(--accent-glow);
+        }
+
+        .cart-item-stepper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stepper-btn {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .stepper-btn:active {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .stepper-value {
+            font-size: 0.9rem;
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* Operator Select */
+        .operator-box {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .operator-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        select.operator-select {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Action Buttons */
+        .btn-action-checkout {
+            background: linear-gradient(135deg, #E65100 0%, #FFB84D 100%);
+            border: none;
+            color: #0B0B0B;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 14px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(230, 81, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-action-checkout:active {
+            transform: scale(0.97);
+            filter: brightness(0.9);
+        }
+
+        /* Settings View */
+        .settings-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .input-field {
+            background: #0B0B0B;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            direction: ltr;
+            text-align: left;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #FFFFFF;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        /* Success Dialog */
+        .celebration-box {
+            text-align: center;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .celebration-icon {
+            font-size: 3.5rem;
+            color: var(--accent-glow);
+            animation: bounce 0.8s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Bar -->
+    <header class="app-bar">
+        <div class="brand-container">
+            <img src="zex_logo.png" alt="ZEX" class="brand-logo" onerror="this.style.display='none'">
+            <div>
+                <div class="brand-title">ZEX SALON</div>
+                <div class="brand-sub">بوابة المصففين المتنقلة</div>
+            </div>
+        </div>
+        <div class="status-badge" id="btn-status" onclick="openSettings()">
+            <div class="pulse-dot"></div>
+            <span id="txt-status">متصل (192.168.1.3)</span>
+        </div>
+    </header>
+
+    <!-- Screen 1: Chairs Hall (صالة الكراسي) -->
+    <main class="screen active" id="screen-chairs">
+        <div class="section-header">
+            <h2 class="section-title">صالة الكوافير والكراسي</h2>
+            <button class="cat-chip" style="padding: 4px 10px; font-size: 0.75rem;" onclick="fetchData()">🔄 تحديث</button>
+        </div>
+        <div class="chairs-grid" id="chairs-container">
+            <!-- Populated dynamically -->
+        </div>
+    </main>
+
+    <!-- Screen 2: Catalog & Order (كتالوج الخدمات الفاخر) -->
+    <main class="screen" id="screen-catalog">
+        <div class="section-header">
+            <button class="cat-chip" onclick="showScreen('screen-chairs')">← العودة للكراسي</button>
+            <div id="catalog-chair-badge" class="cat-chip active">كرسي 1</div>
+        </div>
+
+        <div class="operator-box">
+            <div class="operator-label">المصفف القائم بالخدمة:</div>
+            <select class="operator-select" id="operator-select">
+                <option value="1">أحمد (مصفف)</option>
+                <option value="2">محمد (مصفف)</option>
+                <option value="3">محمود (مصفف)</option>
+                <option value="4">مصطفى (مصفف)</option>
+            </select>
+        </div>
+
+        <div class="categories-scroll" id="categories-container">
+            <!-- Filter chips -->
+        </div>
+
+        <div class="catalog-grid" id="services-container">
+            <!-- Service cards -->
+        </div>
+    </main>
+
+    <!-- Floating Cart Bar -->
+    <div class="cart-bar" id="cart-bar" style="display: none;" onclick="openCartDrawer()">
+        <div class="cart-bar-left">
+            <div class="cart-badge" id="cart-count">0</div>
+            <div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">إجمالي الفاتورة</div>
+                <div class="cart-total-text" id="cart-total">0 ج.م</div>
+            </div>
+        </div>
+        <div class="cart-btn-label">
+            <span>عرض الفاتورة</span>
+            <span>←</span>
+        </div>
+    </div>
+
+    <!-- Cart Drawer Modal -->
+    <div class="modal-overlay" id="cart-modal">
+        <div class="drawer-content">
+            <div class="drawer-header">
+                <div class="drawer-title" id="drawer-title">فاتورة الكرسي</div>
+                <button class="btn-close" onclick="closeCartDrawer()">✕</button>
+            </div>
+
+            <div class="cart-items-list" id="cart-items-container">
+                <!-- Cart rows -->
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px;">
+                <span style="color: var(--text-secondary); font-size: 0.9rem;">الإجمالي النهائي المستحق:</span>
+                <span style="font-size: 1.3rem; font-weight: 700; color: var(--accent-glow);" id="drawer-total">0 ج.م</span>
+            </div>
+
+            <button class="btn-action-checkout" onclick="requestCheckout()">
+                <span>🔔</span>
+                <span>إرسال الفاتورة للكاشير للمحاسبة</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="drawer-content">
+            <div class="drawer-header">
+                <div class="drawer-title">إعدادات الاتصال بالنظام</div>
+                <button class="btn-close" onclick="closeSettings()">✕</button>
+            </div>
+
+            <div class="settings-card">
+                <div class="input-group">
+                    <label>عنوان IP لجهاز الكاشير الرئيسي:</label>
+                    <input type="text" id="input-server-ip" class="input-field" value="192.168.1.3:5050" placeholder="192.168.1.3:5050">
+                </div>
+
+                <button class="btn-primary" onclick="saveSettings()">حفظ وفحص الاتصال</button>
+                <div id="settings-status-msg" style="font-size: 0.8rem; text-align: center; color: var(--text-secondary);"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="success-modal">
+        <div class="drawer-content" style="border-radius: var(--radius-lg);">
+            <div class="celebration-box">
+                <div class="celebration-icon">✨</div>
+                <h3 style="color: var(--text-primary); font-size: 1.3rem;">تم إرسال الفاتورة بنجاح!</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    تم تنبيه الكاشير صوتيًا والفاتورة معروضة الآن على شاشة الدفع.
+                </p>
+                <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="finishSuccessFlow()">موافق</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let SERVER_HOST = localStorage.getItem("ZEX_SERVER_HOST") || "192.168.1.3:5050";
+        let chairs = [];
+        let categories = [];
+        let services = [];
+        let employees = [];
+        let currentChairId = null;
+        let currentSession = null;
+        let activeCategory = "all";
+        let isOnline = false;
+
+        // Sound generator (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playChime(freq = 587.33, duration = 0.15) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playSuccessSound() {
+            playChime(523.25, 0.1);
+            setTimeout(() => playChime(659.25, 0.1), 100);
+            setTimeout(() => playChime(783.99, 0.25), 200);
+        }
+
+        // Native bridge trigger
+        function nativeVibrate(ms) {
+            if (window.AndroidBridge && window.AndroidBridge.vibrate) {
+                window.AndroidBridge.vibrate(ms);
+            } else if (navigator.vibrate) {
+                navigator.vibrate(ms);
+            }
+        }
+
+        function nativeToast(msg) {
+            if (window.AndroidBridge && window.AndroidBridge.showToast) {
+                window.AndroidBridge.showToast(msg);
+            }
+        }
+
+        // Screen Switcher
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            if (screenId === 'screen-chairs') {
+                document.getElementById('cart-bar').style.display = 'none';
+            } else if (screenId === 'screen-catalog' && currentSession && currentSession.items && currentSession.items.length > 0) {
+                document.getElementById('cart-bar').style.display = 'flex';
+            }
+        }
+
+        // Fetch all initial data
+        async function fetchData() {
+            const base = `http://${SERVER_HOST}/api`;
+            try {
+                const [chairsRes, catalogRes, empRes] = await Promise.all([
+                    fetch(`${base}/chairs`).then(r => r.json()).catch(() => null),
+                    fetch(`${base}/catalog`).then(r => r.json()).catch(() => null),
+                    fetch(`${base}/employees`).then(r => r.json()).catch(() => null)
+                ]);
+
+                if (chairsRes && chairsRes.chairs) {
+                    isOnline = true;
+                    chairs = chairsRes.chairs;
+                    updateStatusBadge(true);
+                    renderChairs();
+                } else {
+                    throw new Error("No response");
+                }
+
+                if (catalogRes) {
+                    categories = catalogRes.categories || [];
+                    services = catalogRes.services || [];
+                    renderCategories();
+                    renderServices();
+                }
+
+                if (empRes && empRes.employees) {
+                    employees = empRes.employees;
+                    renderEmployeesSelect();
+                }
+
+            } catch (err) {
+                isOnline = false;
+                updateStatusBadge(false);
+                // Fallback demo chairs if offline
+                if (chairs.length === 0) {
+                    chairs = [
+                        { id: 1, name: "كرسي 1", status: "AVAILABLE", operator: "أحمد", total: 0 },
+                        { id: 2, name: "كرسي 2", status: "BUSY", operator: "محمد", total: 150 },
+                        { id: 3, name: "كرسي 3", status: "WAITING_PAYMENT", operator: "محمود", total: 220 },
+                        { id: 4, name: "كرسي 4", status: "AVAILABLE", operator: "مصطفى", total: 0 },
+                        { id: 5, name: "كرسي 5", status: "AVAILABLE", operator: "-", total: 0 },
+                        { id: 6, name: "كرسي 6", status: "AVAILABLE", operator: "-", total: 0 }
+                    ];
+                    renderChairs();
+                }
+            }
+        }
+
+        function updateStatusBadge(online) {
+            const badge = document.getElementById('btn-status');
+            const txt = document.getElementById('txt-status');
+            if (online) {
+                badge.className = 'status-badge';
+                txt.textContent = `متصل (${SERVER_HOST.split(':')[0]})`;
+            } else {
+                badge.className = 'status-badge offline';
+                txt.textContent = 'غير متصل (اضغط للضبط)';
+            }
+        }
+
+        // Render Chairs
+        function renderChairs() {
+            const container = document.getElementById('chairs-container');
+            container.innerHTML = '';
+
+            chairs.forEach(c => {
+                const card = document.createElement('div');
+                let statusClass = 'status-available';
+                let tagClass = 'tag-available';
+                let tagText = 'متاح';
+
+                if (c.status === 'BUSY') {
+                    statusClass = 'status-busy';
+                    tagClass = 'tag-busy';
+                    tagText = 'مشغول';
+                } else if (c.status === 'WAITING_PAYMENT') {
+                    statusClass = 'status-waiting';
+                    tagClass = 'tag-waiting';
+                    tagText = 'بانتظار الدفع';
+                }
+
+                card.className = `chair-card ${statusClass}`;
+                card.onclick = () => selectChair(c);
+
+                card.innerHTML = `
+                    <div class="chair-top">
+                        <span class="chair-number">${c.name || 'كرسي ' + c.id}</span>
+                        <span class="chair-status-tag ${tagClass}">${tagText}</span>
+                    </div>
+                    <div class="chair-body">
+                        <div class="chair-operator">👤 ${c.operator || 'غير محدد'}</div>
+                        <div class="chair-total">${c.total > 0 ? c.total + ' ج.م' : '—'}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Select chair & open catalog
+        async function selectChair(chair) {
+            currentChairId = chair.id;
+            document.getElementById('catalog-chair-badge').textContent = chair.name || `كرسي ${chair.id}`;
+            playChime(440, 0.08);
+            nativeVibrate(20);
+
+            // Fetch active session from API
+            try {
+                const res = await fetch(`http://${SERVER_HOST}/api/session?chairId=${chair.id}`).then(r => r.json());
+                currentSession = res.session || { chairId: chair.id, items: [], total: 0 };
+            } catch (e) {
+                currentSession = { chairId: chair.id, items: [], total: 0 };
+            }
+
+            updateCartDisplay();
+            showScreen('screen-catalog');
+        }
+
+        // Categories
+        function renderCategories() {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = `<div class="cat-chip ${activeCategory === 'all' ? 'active' : ''}" onclick="filterCategory('all')">الكل</div>`;
+            categories.forEach(cat => {
+                const chip = document.createElement('div');
+                chip.className = `cat-chip ${activeCategory == cat.id ? 'active' : ''}`;
+                chip.textContent = cat.name;
+                chip.onclick = () => filterCategory(cat.id);
+                container.appendChild(chip);
+            });
+        }
+
+        function filterCategory(catId) {
+            activeCategory = catId;
+            renderCategories();
+            renderServices();
+            playChime(350, 0.05);
+        }
+
+        // Services
+        function renderServices() {
+            const container = document.getElementById('services-container');
+            container.innerHTML = '';
+
+            const list = activeCategory === 'all' ? services : services.filter(s => s.categoryId == activeCategory);
+
+            list.forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'service-card';
+                card.onclick = () => addServiceToSession(s);
+
+                card.innerHTML = `
+                    <div class="service-info">
+                        <div class="service-name">${s.name}</div>
+                        <div class="service-meta">
+                            <span>⏱ ${s.duration || 20} دقيقة</span>
+                            ${s.extras && s.extras.length ? `<span>✨ ${s.extras.length} إضافات</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="service-price-block">
+                        <div class="service-price">${s.price} ج.م</div>
+                        <div class="btn-add-mini">+</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Employees
+        function renderEmployeesSelect() {
+            const sel = document.getElementById('operator-select');
+            sel.innerHTML = '';
+            employees.forEach(emp => {
+                const opt = document.createElement('option');
+                opt.value = emp.id;
+                opt.textContent = `${emp.name} (${emp.title || 'مصفف'})`;
+                sel.appendChild(opt);
+            });
+        }
+
+        // Add service
+        async function addServiceToSession(service) {
+            playChime(660, 0.08);
+            nativeVibrate(30);
+
+            if (!currentSession) {
+                currentSession = { chairId: currentChairId, items: [], total: 0 };
+            }
+
+            const existing = currentSession.items.find(i => i.serviceId === service.id);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                currentSession.items.push({
+                    serviceId: service.id,
+                    name: service.name,
+                    price: service.price,
+                    quantity: 1
+                });
+            }
+
+            recalcSessionTotal();
+            updateCartDisplay();
+
+            // Sync to POS API
+            try {
+                const operatorId = document.getElementById('operator-select').value;
+                await fetch(`http://${SERVER_HOST}/api/session/add-item`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chairId: currentChairId,
+                        operatorId: parseInt(operatorId),
+                        serviceId: service.id
+                    })
+                });
+            } catch (e) {}
+
+            nativeToast(`تمت إضافة: ${service.name}`);
+        }
+
+        function recalcSessionTotal() {
+            let total = 0;
+            if (currentSession && currentSession.items) {
+                currentSession.items.forEach(i => {
+                    total += (i.price * i.quantity);
+                });
+                currentSession.total = total;
+            }
+        }
+
+        function updateCartDisplay() {
+            const cartBar = document.getElementById('cart-bar');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotal = document.getElementById('cart-total');
+
+            if (!currentSession || !currentSession.items || currentSession.items.length === 0) {
+                cartBar.style.display = 'none';
+                return;
+            }
+
+            let count = 0;
+            currentSession.items.forEach(i => count += i.quantity);
+
+            cartCount.textContent = count;
+            cartTotal.textContent = `${currentSession.total} ج.م`;
+            cartBar.style.display = 'flex';
+        }
+
+        // Cart Drawer
+        function openCartDrawer() {
+            const modal = document.getElementById('cart-modal');
+            const container = document.getElementById('cart-items-container');
+            const drawerTotal = document.getElementById('drawer-total');
+            const drawerTitle = document.getElementById('drawer-title');
+
+            drawerTitle.textContent = `فاتورة كرسي ${currentChairId}`;
+            drawerTotal.textContent = `${currentSession.total} ج.م`;
+            container.innerHTML = '';
+
+            currentSession.items.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'cart-item-row';
+                row.innerHTML = `
+                    <div class="cart-item-details">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">${item.price} ج.م × ${item.quantity} = ${item.price * item.quantity} ج.م</div>
+                    </div>
+                    <div class="cart-item-stepper">
+                        <button class="stepper-btn" onclick="updateItemQty(${idx}, -1)">-</button>
+                        <span class="stepper-value">${item.quantity}</span>
+                        <button class="stepper-btn" onclick="updateItemQty(${idx}, 1)">+</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            modal.classList.add('active');
+            playChime(500, 0.08);
+        }
+
+        function closeCartDrawer() {
+            document.getElementById('cart-modal').classList.remove('active');
+        }
+
+        function updateItemQty(index, delta) {
+            const item = currentSession.items[index];
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                currentSession.items.splice(index, 1);
+            }
+            recalcSessionTotal();
+            updateCartDisplay();
+            openCartDrawer(); // refresh drawer
+        }
+
+        // Checkout & Send to Cashier
+        async function requestCheckout() {
+            closeCartDrawer();
+            playSuccessSound();
+            nativeVibrate([100, 50, 100]);
+
+            try {
+                await fetch(`http://${SERVER_HOST}/api/session/checkout`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chairId: currentChairId })
+                });
+            } catch (e) {}
+
+            document.getElementById('success-modal').classList.add('active');
+        }
+
+        function finishSuccessFlow() {
+            document.getElementById('success-modal').classList.remove('active');
+            currentSession = null;
+            showScreen('screen-chairs');
+            fetchData();
+        }
+
+        // Settings Modal
+        function openSettings() {
+            document.getElementById('input-server-ip').value = SERVER_HOST;
+            document.getElementById('settings-status-msg').textContent = '';
+            document.getElementById('settings-modal').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.remove('active');
+        }
+
+        async function saveSettings() {
+            const ip = document.getElementById('input-server-ip').value.trim();
+            const msg = document.getElementById('settings-status-msg');
+            msg.textContent = 'جاري اختبار الاتصال بالنظام...';
+            msg.style.color = 'var(--text-secondary)';
+
+            try {
+                const res = await fetch(`http://${ip}/api/status`, { signal: AbortSignal.timeout(4000) }).then(r => r.json());
+                if (res && res.salon) {
+                    SERVER_HOST = ip;
+                    localStorage.setItem("ZEX_SERVER_HOST", ip);
+                    msg.textContent = `✓ متصل بنجاح: ${res.salon} (${res.version})`;
+                    msg.style.color = 'var(--accent-glow)';
+                    setTimeout(() => {
+                        closeSettings();
+                        fetchData();
+                    }, 1000);
+                } else {
+                    throw new Error("Invalid response");
+                }
+            } catch (e) {
+                msg.textContent = '❌ تعذر الوصول لعنوان IP. تأكد من تشغيل البرنامج على الكاشير والاتصال بنفس شبكة الـ Wi-Fi.';
+                msg.style.color = '#E57373';
+            }
+        }
+
+        // Auto poll every 4s
+        setInterval(fetchData, 4000);
+
+        // Init
+        window.addEventListener('DOMContentLoaded', fetchData);
+    </script>
+</body>
+</html>

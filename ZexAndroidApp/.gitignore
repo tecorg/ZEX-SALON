@@ -1,0 +1,4 @@
+﻿build/
+*.flat
+*.apk
+*.idsig
