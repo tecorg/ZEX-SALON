@@ -1,16 +1,17 @@
 Imports System
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
+Imports System.Runtime.InteropServices
 Imports System.Windows.Forms
 Imports SalonPOS.Helpers
 
 Namespace SalonPOS.Controls
 
     ''' <summary>
-    ''' Luxury Pill-Shaped Input Box for ZEX SALON.
-    ''' Features: All Corner Radius 50px (pill shape), translucent dark background,
-    ''' blurred neon orange glow on mouse hover, and persistent neon glow when active/focused.
-    ''' Eliminates harsh white strokes completely.
+    ''' Luxury Pill-Shaped / Rounded Input Box for ZEX SALON.
+    ''' Features: Visible contrast background, crisp rounded borders,
+    ''' blurred neon orange glow on mouse hover and active focus,
+    ''' native Windows RTL CueBanner (placeholder), and strict Arabic Right-To-Left text alignment.
     ''' </summary>
     Public Class ZexInputBox
         Inherits UserControl
@@ -23,6 +24,12 @@ Namespace SalonPOS.Controls
         Private _glowColor As Color = Color.FromArgb(230, 81, 0)
         Private _amberColor As Color = Color.FromArgb(255, 184, 77)
 
+        <DllImport("user32.dll", CharSet:=CharSet.Auto)>
+        Private Shared Function SendMessage(hWnd As IntPtr, msg As Integer, wParam As Integer, <MarshalAs(UnmanagedType.LPWStr)> lParam As String) As Int32
+        End Function
+        Private Const ECM_FIRST As Integer = &H1500
+        Private Const EM_SETCUEBANNER As Integer = ECM_FIRST + 1
+
         Public Event InputTextChanged As EventHandler
         Public Event InputKeyDown As KeyEventHandler
 
@@ -33,12 +40,12 @@ Namespace SalonPOS.Controls
             Me.Width = 200
             Me.BackColor = Color.Transparent
             Me.RightToLeft = RightToLeft.Yes
-            Me.Padding = New Padding(16, 7, 16, 7)
+            Me.Padding = New Padding(12, 6, 12, 6)
 
             _innerBox = New TextBox With {
                 .BorderStyle = BorderStyle.None,
-                .BackColor = Color.FromArgb(22, 22, 26),
-                .ForeColor = ThemeManager.TextColor,
+                .BackColor = Color.FromArgb(28, 28, 32),
+                .ForeColor = Color.FromArgb(245, 242, 235),
                 .Font = KufamFontManager.GetRegular(11.0F),
                 .RightToLeft = RightToLeft.Yes,
                 .TextAlign = HorizontalAlignment.Right,
@@ -51,8 +58,20 @@ Namespace SalonPOS.Controls
             AddHandler _innerBox.LostFocus, AddressOf OnInnerLostFocus
             AddHandler _innerBox.TextChanged, AddressOf OnInnerTextChanged
             AddHandler _innerBox.KeyDown, AddressOf OnInnerKeyDown
+            AddHandler _innerBox.HandleCreated, AddressOf OnInnerHandleCreated
 
             Me.Controls.Add(_innerBox)
+        End Sub
+
+        Private Sub OnInnerHandleCreated(sender As Object, e As EventArgs)
+            ApplyPlaceholder()
+        End Sub
+
+        Private Sub ApplyPlaceholder()
+            If _innerBox.IsHandleCreated AndAlso Not String.IsNullOrEmpty(_placeholder) Then
+                ' wParam = 1 means show cue even when focused if empty
+                SendMessage(_innerBox.Handle, EM_SETCUEBANNER, 1, _placeholder)
+            End If
         End Sub
 
         Public Property CornerRadius As Integer
@@ -81,6 +100,7 @@ Namespace SalonPOS.Controls
             End Get
             Set(value As String)
                 _placeholder = value
+                ApplyPlaceholder()
                 Me.Invalidate()
             End Set
         End Property
@@ -160,9 +180,10 @@ Namespace SalonPOS.Controls
         Protected Overrides Sub OnResize(e As EventArgs)
             MyBase.OnResize(e)
             If _innerBox Is Nothing Then Return
-            ' Ensure inner box has proportional padding based on capsule radius
-            Dim rad = Math.Min(_cornerRadius, Me.Height \ 2)
-            Me.Padding = New Padding(rad + 4, Math.Max(2, (Me.Height - _innerBox.Height) \ 2), rad + 4, Math.Max(2, (Me.Height - _innerBox.Height) \ 2))
+            ' Maintain a well-proportioned horizontal inner padding so text doesn't touch the curved edges
+            Dim hPad = Math.Min(16, Math.Max(10, Me.Height \ 3))
+            Dim vPad = Math.Max(2, (Me.Height - _innerBox.PreferredHeight) \ 2)
+            Me.Padding = New Padding(hPad, vPad, hPad, vPad)
             Me.Invalidate()
         End Sub
 
@@ -172,58 +193,39 @@ Namespace SalonPOS.Controls
             g.SmoothingMode = SmoothingMode.AntiAlias
             g.PixelOffsetMode = PixelOffsetMode.HighQuality
 
-            ' Calculate capsule rounded rectangle bounds (leaving 3px margin for outer glow blur)
-            Dim glowMargin = 3
+            Dim glowMargin = 2
             Dim drawRect = New Rectangle(glowMargin, glowMargin, Me.Width - (glowMargin * 2) - 1, Me.Height - (glowMargin * 2) - 1)
             Dim rad = Math.Min(_cornerRadius, drawRect.Height \ 2)
 
             Using path = GetRoundedPath(drawRect, rad)
-                ' 1. Fill Translucent Dark Background (وتخلي الشيب شفاف)
-                Using brFill As New SolidBrush(Color.FromArgb(200, 22, 22, 26))
+                ' 1. Clear visible surface background (so box stands out clearly against dark form)
+                Using brFill As New SolidBrush(Color.FromArgb(28, 28, 32))
                     g.FillPath(brFill, path)
                 End Using
 
                 ' 2. Border & Neon Illumination
                 If _isFocused Then
-                    ' حالة التثبيت: تثبيت النيون البرتقالي عالي السطوع على مستوى البرنامج
-                    ' Outer Blur Pass 1
-                    Using pBlur1 As New Pen(Color.FromArgb(45, _glowColor), 6.0F)
-                        g.DrawPath(pBlur1, path)
+                    ' حالة التثبيت: تثبيت النيون البرتقالي عالي السطوع
+                    Using pBlur As New Pen(Color.FromArgb(80, _glowColor), 3.0F)
+                        g.DrawPath(pBlur, path)
                     End Using
-                    ' Mid Blur Pass 2
-                    Using pBlur2 As New Pen(Color.FromArgb(110, _amberColor), 3.0F)
-                        g.DrawPath(pBlur2, path)
-                    End Using
-                    ' Sharp Neon Line
-                    Using pSharp As New Pen(_glowColor, 1.8F)
+                    Using pSharp As New Pen(_glowColor, 1.6F)
                         g.DrawPath(pSharp, path)
                     End Using
 
                 ElseIf _isHovered Then
                     ' مرور الماوس: إضاءة برتقالية ناعمة بتمويه (Blur Glow)
-                    Using pBlur1 As New Pen(Color.FromArgb(35, _glowColor), 5.0F)
-                        g.DrawPath(pBlur1, path)
+                    Using pBlur As New Pen(Color.FromArgb(50, _amberColor), 2.5F)
+                        g.DrawPath(pBlur, path)
                     End Using
-                    Using pBlur2 As New Pen(Color.FromArgb(85, _amberColor), 2.5F)
-                        g.DrawPath(pBlur2, path)
-                    End Using
-                    Using pEdge As New Pen(Color.FromArgb(220, _glowColor), 1.2F)
+                    Using pEdge As New Pen(_amberColor, 1.2F)
                         g.DrawPath(pEdge, path)
                     End Using
 
                 Else
-                    ' الوضع الطبيعي: ستروك داكن ناعم يمنع الستروك الأبيض تماماً
-                    Using pNormal As New Pen(Color.FromArgb(60, 60, 68), 1.0F)
+                    ' الوضع الطبيعي: ستروك مرئي وواضح
+                    Using pNormal As New Pen(Color.FromArgb(75, 75, 82), 1.0F)
                         g.DrawPath(pNormal, path)
-                    End Using
-                End If
-
-                ' 3. Placeholder Watermark if text is empty
-                If String.IsNullOrEmpty(_innerBox.Text) AndAlso Not String.IsNullOrEmpty(_placeholder) AndAlso Not _isFocused Then
-                    Using brText As New SolidBrush(Color.FromArgb(140, ThemeManager.TextMuted)),
-                          sf As New StringFormat With {.Alignment = StringAlignment.Far, .LineAlignment = StringAlignment.Center}
-                        Dim textRect = New Rectangle(drawRect.X + rad, drawRect.Y, drawRect.Width - (rad * 2), drawRect.Height)
-                        g.DrawString(_placeholder, _innerBox.Font, brText, textRect, sf)
                     End Using
                 End If
             End Using

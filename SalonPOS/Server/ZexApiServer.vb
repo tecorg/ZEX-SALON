@@ -207,6 +207,10 @@ Namespace SalonPOS.Server
                             Dim empJson = ProcessGetEmployees()
                             SendHttpResponse(stream, 200, "OK", empJson)
 
+                        Case "/api/invoices"
+                            Dim invJson = ProcessGetInvoices()
+                            SendHttpResponse(stream, 200, "OK", invJson)
+
                         Case "/api/auth/login"
                             If method = "POST" Then
                                 Dim loginJson = ProcessLogin(bodyContent)
@@ -291,7 +295,7 @@ Namespace SalonPOS.Server
                 Dim itemsCount As Integer = 0
 
                 If sess IsNot Nothing Then
-                    statusStr = If(sess.Status = ChairStatus.WAITING_PAYMENT, "WAITING_PAYMENT", "IN_SERVICE")
+                    statusStr = If(sess.Status = ChairStatus.WAITING_PAYMENT, "WAITING_PAYMENT", "BUSY")
                     total = sess.TotalAmount
                     empName = sess.EmployeeName
                     custName = sess.CustomerName
@@ -306,14 +310,19 @@ Namespace SalonPOS.Server
                     .is_active = ch.IsActive,
                     .status = statusStr,
                     .session_id = sessId,
+                    .[operator] = empName,
                     .employee_name = empName,
                     .customer_name = custName,
+                    .total = total,
                     .total_amount = total,
                     .items_count = itemsCount
                 })
             Next
 
-            Return _json.Serialize(chairList)
+            Return _json.Serialize(New With {
+                .success = True,
+                .chairs = chairList
+            })
         End Function
 
         Private Shared Function ProcessGetCatalog() As String
@@ -355,7 +364,10 @@ Namespace SalonPOS.Server
                 })
             Next
 
-            Return _json.Serialize(resultCategories)
+            Return _json.Serialize(New With {
+                .success = True,
+                .categories = resultCategories
+            })
         End Function
 
         Private Shared Function ProcessGetEmployees() As String
@@ -372,7 +384,51 @@ Namespace SalonPOS.Server
                 })
             Next
 
-            Return _json.Serialize(empList)
+            Return _json.Serialize(New With {
+                .success = True,
+                .employees = empList
+            })
+        End Function
+
+        Private Shared Function ProcessGetInvoices() As String
+            Dim activeInvoices As New List(Of Object)()
+            Dim chairs = _chairRepo.GetAllChairs()
+
+            For Each ch In chairs
+                Dim sess = _sessionRepo.GetSessionByChairId(ch.Id)
+                If sess IsNot Nothing AndAlso sess.Items IsNot Nothing AndAlso sess.Items.Count > 0 Then
+                    Dim itemsList As New List(Of Object)()
+                    For Each itm In sess.Items
+                        itemsList.Add(New With {
+                            .service_id = itm.ServiceId,
+                            .service_name = itm.ServiceName,
+                            .price = itm.Price,
+                            .quantity = itm.Quantity,
+                            .line_total = itm.LineTotal,
+                            .employee_name = sess.EmployeeName
+                        })
+                    Next
+
+                    activeInvoices.Add(New With {
+                        .chair_id = ch.Id,
+                        .chair_name = ch.Name,
+                        .session_id = sess.Id,
+                        .status = If(sess.Status = ChairStatus.WAITING_PAYMENT, "WAITING_PAYMENT", "BUSY"),
+                        .status_arabic = If(sess.Status = ChairStatus.WAITING_PAYMENT, "بانتظار المحاسبة", "قيد الخدمة"),
+                        .employee_name = sess.EmployeeName,
+                        .customer_name = sess.CustomerName,
+                        .total_amount = sess.TotalAmount,
+                        .started_at = sess.StartedAt.ToString("yyyy-MM-dd HH:mm:ss"),
+                        .items_count = sess.Items.Count,
+                        .items = itemsList
+                    })
+                End If
+            Next
+
+            Return _json.Serialize(New With {
+                .success = True,
+                .invoices = activeInvoices
+            })
         End Function
 
         Private Shared Function ProcessGetSession(chairId As Integer) As String

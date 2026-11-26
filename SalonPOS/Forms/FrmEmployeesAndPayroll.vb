@@ -198,106 +198,113 @@ Namespace SalonPOS.Forms
             ' Entry Form Card (Top)
             Dim pnlEmpForm As New Panel With {
                 .Dock = DockStyle.Top,
-                .Height = 185,
+                .Height = 210,
                 .BackColor = ThemeManager.Surface,
-                .Padding = New Padding(16, 10, 16, 10),
+                .Padding = New Padding(16, 8, 16, 8),
                 .Margin = New Padding(0, 0, 0, 10)
             }
 
             Dim lblCardTitle As New Label With {
                 .Dock = DockStyle.Top,
-                .Height = 28,
+                .Height = 26,
                 .Text = "👤 إضافة وتعديل بيانات موظف / مصفف:",
                 .Font = KufamFontManager.GetBold(12.0F),
                 .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
-            ' Row 1: 4 columns TableLayoutPanel (Name, Phone, Job Title, Hire Date)
-            Dim tblRow1 As New TableLayoutPanel With {
-                .Dock = DockStyle.Top,
-                .Height = 68,
+            ' Unified 4-Column TableLayoutPanel for Perfect RTL Alignment & Visibility
+            Dim tblForm As New TableLayoutPanel With {
+                .Dock = DockStyle.Fill,
                 .ColumnCount = 4,
-                .RowCount = 2,
+                .RowCount = 4,
                 .RightToLeft = RightToLeft.Yes,
                 .Padding = New Padding(0)
             }
-            tblRow1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 28.0F))
-            tblRow1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 22.0F))
-            tblRow1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 26.0F))
-            tblRow1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 24.0F))
-            tblRow1.RowStyles.Add(New RowStyle(SizeType.Absolute, 24.0F))
-            tblRow1.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F))
+            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 28.0F))
+            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 22.0F))
+            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 24.0F))
+            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 26.0F))
 
+            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 22.0F)) ' Row 0: Labels
+            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 42.0F)) ' Row 1: Inputs
+            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 22.0F)) ' Row 2: Labels
+            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 46.0F)) ' Row 3: Inputs & Actions
+
+            ' --- ROW 0 & 1: Basic Info ---
             ' Col 0: Name
             Dim lblN As New Label With {.Text = "اسم الموظف / المصفف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpName = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 38, .Placeholder = "اسم الموظف بالكامل..."}
-            tblRow1.Controls.Add(lblN, 0, 0)
-            tblRow1.Controls.Add(txtEmpName, 0, 1)
+            txtEmpName = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Placeholder = "اسم الموظف بالكامل..."}
+            tblForm.Controls.Add(lblN, 0, 0)
+            tblForm.Controls.Add(txtEmpName, 0, 1)
 
             ' Col 1: Phone
             Dim lblP As New Label With {.Text = "رقم الهاتف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpPhone = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 38, .Placeholder = "رقم الهاتف..."}
-            tblRow1.Controls.Add(lblP, 1, 0)
-            tblRow1.Controls.Add(txtEmpPhone, 1, 1)
+            txtEmpPhone = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Placeholder = "رقم الهاتف..."}
+            tblForm.Controls.Add(lblP, 1, 0)
+            tblForm.Controls.Add(txtEmpPhone, 1, 1)
 
             ' Col 2: Job Title
             Dim lblJ As New Label With {.Text = "المسمى الوظيفي:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            cboEmpJobTitle = New ZexComboBox With {.Dock = DockStyle.Fill, .Height = 38}
+            cboEmpJobTitle = New ZexComboBox With {.Dock = DockStyle.Fill, .Height = 36}
             cboEmpJobTitle.Items.AddRange(New String() {"كوافير رئيسي", "مصفف شعر", "حلاق رجالي", "خبير عناية وبشرة", "مساعد تصفيف", "محاسب / كاشير", "عامل نظافة وضيافة"})
             cboEmpJobTitle.SelectedIndex = 0
-            tblRow1.Controls.Add(lblJ, 2, 0)
-            tblRow1.Controls.Add(cboEmpJobTitle, 2, 1)
+            tblForm.Controls.Add(lblJ, 2, 0)
+            tblForm.Controls.Add(cboEmpJobTitle, 2, 1)
 
             ' Col 3: Hire Date
             Dim lblH As New Label With {.Text = "تاريخ التعيين:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            dtpHireDate = New ZexDatePicker With {.Dock = DockStyle.Fill, .Height = 38}
-            tblRow1.Controls.Add(lblH, 3, 0)
-            tblRow1.Controls.Add(dtpHireDate, 3, 1)
+            dtpHireDate = New ZexDatePicker With {.Dock = DockStyle.Fill, .Height = 36}
+            tblForm.Controls.Add(lblH, 3, 0)
+            tblForm.Controls.Add(dtpHireDate, 3, 1)
 
-            ' Row 2: Salaries, Commission, Active Checkbox, and Action Buttons
-            Dim flowRow2 As New FlowLayoutPanel With {
-                .Dock = DockStyle.Top,
-                .Height = 56,
+            ' --- ROW 2 & 3: Salaries, PIN, Active, and Actions ---
+            ' Col 0: Salary
+            Dim lblSal As New Label With {.Text = "الراتب الأساسي (ج.م):", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
+            txtEmpBaseSalary = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Text = "3500", .Placeholder = "3500"}
+            tblForm.Controls.Add(lblSal, 0, 2)
+            tblForm.Controls.Add(txtEmpBaseSalary, 0, 3)
+
+            ' Col 1: Commission
+            Dim lblComm As New Label With {.Text = "نسبة العمولة %:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
+            txtEmpCommission = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Text = "10.0", .Placeholder = "10.0"}
+            tblForm.Controls.Add(lblComm, 1, 2)
+            tblForm.Controls.Add(txtEmpCommission, 1, 3)
+
+            ' Col 2: Mobile PIN
+            Dim lblPin As New Label With {.Text = "رمز الجوال (PIN):", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.AmberGlow, .TextAlign = ContentAlignment.MiddleRight}
+            txtEmpPin = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Text = "1234", .Placeholder = "1234"}
+            tblForm.Controls.Add(lblPin, 2, 2)
+            tblForm.Controls.Add(txtEmpPin, 2, 3)
+
+            ' Col 3: Checkbox & Action Buttons (Flow)
+            chkEmpActive = New CheckBox With {.Text = "نشط على رأس العمل", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .Checked = True}
+            tblForm.Controls.Add(chkEmpActive, 3, 2)
+
+            Dim pnlActions As New FlowLayoutPanel With {
+                .Dock = DockStyle.Fill,
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
-                .Padding = New Padding(0, 8, 0, 0),
-                .WrapContents = False
+                .WrapContents = False,
+                .Margin = New Padding(0)
             }
 
-            Dim lblSal = New Label With {.Text = "الراتب الأساسي (ج.م):", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 145, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpBaseSalary = New ZexInputBox With {.Width = 115, .Height = 38, .Text = "3500"}
-            Dim lblComm = New Label With {.Text = "نسبة العمولة %:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 115, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpCommission = New ZexInputBox With {.Width = 75, .Height = 38, .Text = "10.0"}
-            Dim lblPin = New Label With {.Text = "رمز الجوال (PIN):", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.AmberGlow, .Width = 120, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpPin = New ZexInputBox With {.Width = 75, .Height = 38, .Text = "1234"}
-            chkEmpActive = New CheckBox With {.Text = "نشط / على رأس العمل", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Checked = True, .Width = 160, .Height = 38}
-
-            btnSaveEmp = New Button With {.Width = 150, .Height = 38, .Text = "💾 حفظ الموظف", .Font = KufamFontManager.GetBold(11.5F), .Margin = New Padding(12, 0, 6, 0)}
+            btnSaveEmp = New Button With {.Width = 140, .Height = 36, .Text = "💾 حفظ الموظف", .Font = KufamFontManager.GetBold(10.5F), .Margin = New Padding(0, 2, 8, 0)}
             UIStyleHelper.ApplyPillButton(btnSaveEmp, ThemeManager.Accent, Color.FromArgb(11, 11, 11), 50)
             AddHandler btnSaveEmp.Click, AddressOf OnSaveEmployeeClicked
 
-            btnClearEmp = New Button With {.Width = 100, .Height = 38, .Text = "🔄 تفريغ", .Font = KufamFontManager.GetSemiBold(11.0F), .Margin = New Padding(4, 0, 4, 0)}
+            btnClearEmp = New Button With {.Width = 85, .Height = 36, .Text = "🔄 تفريغ", .Font = KufamFontManager.GetSemiBold(10.0F), .Margin = New Padding(0, 2, 0, 0)}
             UIStyleHelper.ApplyPillButton(btnClearEmp, ThemeManager.SurfaceElevated, ThemeManager.TextColor, 50)
             AddHandler btnClearEmp.Click, AddressOf ClearEmployeeForm
 
-            flowRow2.Controls.Add(lblSal)
-            flowRow2.Controls.Add(txtEmpBaseSalary)
-            flowRow2.Controls.Add(lblComm)
-            flowRow2.Controls.Add(txtEmpCommission)
-            flowRow2.Controls.Add(lblPin)
-            flowRow2.Controls.Add(txtEmpPin)
-            flowRow2.Controls.Add(chkEmpActive)
-            flowRow2.Controls.Add(btnSaveEmp)
-            flowRow2.Controls.Add(btnClearEmp)
+            pnlActions.Controls.Add(btnSaveEmp)
+            pnlActions.Controls.Add(btnClearEmp)
+            tblForm.Controls.Add(pnlActions, 3, 3)
 
-            ' Add controls and ensure strict top-down docking order (top element sent to back last)
-            pnlEmpForm.Controls.Add(flowRow2)
-            pnlEmpForm.Controls.Add(tblRow1)
+            ' Add controls to Form Panel
+            pnlEmpForm.Controls.Add(tblForm)
             pnlEmpForm.Controls.Add(lblCardTitle)
-            flowRow2.SendToBack()
-            tblRow1.SendToBack()
-            lblCardTitle.SendToBack()
+            tblForm.BringToFront()
 
             ' Grid Container (Bottom)
             Dim pnlGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = Color.Transparent}
