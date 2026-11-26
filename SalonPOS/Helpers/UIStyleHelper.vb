@@ -153,6 +153,12 @@ Namespace SalonPOS.Helpers
             form.StartPosition = FormStartPosition.CenterScreen
             form.AutoScaleMode = AutoScaleMode.Dpi
 
+            ' Apply official application icon
+            Try
+                form.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath)
+            Catch
+            End Try
+
             ' Apply composite celestial luxury background
             Try
                 Dim compBg = ZexAssetManager.GetCompositeAppBackground()
