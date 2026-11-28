@@ -528,6 +528,61 @@
             box-shadow: 0 2px 10px rgba(230, 81, 0, 0.4);
         }
 
+        /* Cashier Exclusivity Notice Card */
+        .cashier-rule-card {
+            background: linear-gradient(135deg, rgba(230, 81, 0, 0.12) 0%, rgba(26, 26, 29, 0.95) 100%);
+            border: 1px solid rgba(230, 81, 0, 0.45);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        .cashier-rule-card:active {
+            border-color: var(--accent-glow);
+            transform: scale(0.99);
+        }
+
+        .cashier-rule-card.mini {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        .cashier-rule-card.alert {
+            background: rgba(230, 81, 0, 0.18);
+            border: 1.5px solid var(--accent);
+            display: block;
+        }
+
+        .rule-icon-glow {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 6px rgba(230, 81, 0, 0.6));
+        }
+
+        .rule-content {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .rule-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--accent-glow);
+        }
+
+        .rule-sub {
+            font-size: 0.73rem;
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+
         /* Catalog Grid */
         .catalog-grid {
             display: flex;
@@ -999,6 +1054,16 @@
             <button class="cat-chip" style="padding: 4px 10px; font-size: 0.7rem;" onclick="switchStylistPrompt()">تبديل</button>
         </div>
 
+        <!-- Cashier Exclusivity Notice Card (ملحوظة الكاشير مع صوت تنبيه) -->
+        <div class="cashier-rule-card" onclick="speakCashierNotice()" title="انقر لسماع التنبيه الصوتي">
+            <div class="rule-icon-glow">🛡️</div>
+            <div class="rule-content" style="flex: 1;">
+                <div class="rule-title">تنبيه ملزم: الكاشير فقط هو المسئول عن محاسبة العميل</div>
+                <div class="rule-sub">المصفف يختار الخدمات ويرسل الفاتورة فقط، ولا يستلم أي نقدية نهائياً.</div>
+            </div>
+            <button class="cat-chip" style="padding: 4px 8px; font-size: 0.72rem; border-color: var(--accent-glow);" onclick="event.stopPropagation(); speakCashierNotice();">🔊 استماع</button>
+        </div>
+
         <div class="categories-scroll" id="categories-container">
             <!-- Filter chips -->
         </div>
@@ -1041,6 +1106,14 @@
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px;">
                 <span style="color: var(--text-secondary); font-size: 0.9rem;">الإجمالي المستحق للكاشير:</span>
                 <span style="font-size: 1.3rem; font-weight: 700; color: var(--accent-glow);" id="drawer-total">0 ج.م</span>
+            </div>
+
+            <!-- Warning Notice inside Cart Drawer -->
+            <div class="cashier-rule-card mini" onclick="speakCashierNotice()" style="margin: 4px 0;" title="انقر للاستماع">
+                <span style="font-size: 1.2rem;">⚠️</span>
+                <div style="font-size: 0.76rem; color: var(--text-primary); line-height: 1.4;">
+                    <strong>ملاحظة هامة:</strong> الكاشير فقط هو المسؤول عن تحصيل النقدية. بعد إرسال الفاتورة، وجّه العميل للكاشير. 🔊
+                </div>
             </div>
 
             <button class="btn-action-checkout" onclick="requestCheckout()">
@@ -1092,11 +1165,22 @@
         <div class="drawer-content" style="border-radius: var(--radius-lg);">
             <div class="celebration-box">
                 <div class="celebration-icon">✨</div>
-                <h3 style="color: var(--text-primary); font-size: 1.3rem;">تم إرسال الفاتورة للكاشير!</h3>
+                <h3 style="color: var(--text-primary); font-size: 1.25rem;">تم إرسال الفاتورة بنجاح للكاشير</h3>
                 <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5;">
-                    تم تنبيه الكاشير صوتياً، وتثبيت الفاتورة باسمك <b id="success-stylist-name" style="color: var(--accent-glow);"></b> لضمان تسجيل عمولتك بدقة.
+                    تم تثبيت الفاتورة باسم المصفف: <b id="success-stylist-name" style="color: var(--accent-glow);"></b> لضمان تسجيل عمولتك بدقة.
                 </p>
-                <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="finishSuccessFlow()">موافق</button>
+
+                <div class="cashier-rule-card alert" style="margin: 12px 0; text-align: right;" onclick="speakCashierNotice()" title="انقر للاستماع">
+                    <div style="font-size: 0.95rem; font-weight: 800; color: var(--accent-glow); margin-bottom: 4px;">
+                        ⚠️ الكاشير فقط هو المسئول عن محاسبة العميل
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-primary); line-height: 1.45;">
+                        ممنوع استلام أي مبالغ نقدية بواسطة المصفف.<br>
+                        برجاء توجيه العميل الآن إلى الكاشير لدفع الحساب واستلام الإيصال. 🔊
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="width: 100%; margin-top: 8px;" onclick="finishSuccessFlow()">حسناً، توجيه العميل للكاشير ✓</button>
             </div>
         </div>
     </div>
@@ -1166,6 +1250,28 @@
             if (window.AndroidBridge && window.AndroidBridge.showToast) {
                 window.AndroidBridge.showToast(msg);
             }
+        }
+
+        // Auditory Cashier Notice
+        function speakCashierNotice(customText) {
+            playChime(587.33, 0.12);
+            setTimeout(() => playChime(880.0, 0.22), 140);
+
+            const alertText = customText || "تنبيه تشغيلي: الكاشير فقط هو المسئول عن محاسبة العميل واستلام النقدية.";
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(alertText);
+                    utterance.lang = 'ar-SA';
+                    utterance.rate = 0.95;
+                    utterance.pitch = 1.0;
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) {
+                    console.log("TTS Error:", e);
+                }
+            }
+            nativeToast(alertText);
+            nativeVibrate([80, 40, 80]);
         }
 
         // Screen Routing
@@ -1352,19 +1458,27 @@
                 // 2. Resilient Catalog Parsing
                 if (catalogRes) {
                     let catList = [];
+                    let srvList = [];
+
                     if (Array.isArray(catalogRes)) {
                         catList = catalogRes;
-                    } else if (Array.isArray(catalogRes.categories)) {
+                    } else if (catalogRes && Array.isArray(catalogRes.categories)) {
                         catList = catalogRes.categories;
                     }
 
+                    // Direct flat services list or nested inside categories
+                    if (catalogRes && Array.isArray(catalogRes.services) && catalogRes.services.length > 0) {
+                        srvList = catalogRes.services;
+                    } else {
+                        catList.forEach(c => {
+                            if (c.services && Array.isArray(c.services)) {
+                                srvList = srvList.concat(c.services);
+                            }
+                        });
+                    }
+
                     categories = catList;
-                    services = [];
-                    catList.forEach(c => {
-                        if (c.services && Array.isArray(c.services)) {
-                            services = services.concat(c.services);
-                        }
-                    });
+                    services = srvList;
 
                     renderCategories();
                     renderServices();
@@ -1487,6 +1601,9 @@
                 currentSession = { chairId: chair.id, items: [], total: 0 };
             }
 
+            activeCategory = 'all';
+            renderCategories();
+            renderServices();
             updateCartDisplay();
             showScreen('screen-catalog');
         }
@@ -1494,10 +1611,11 @@
         // Categories
         function renderCategories() {
             const container = document.getElementById('categories-container');
+            if (!container) return;
             container.innerHTML = `<div class="cat-chip ${activeCategory === 'all' ? 'active' : ''}" onclick="filterCategory('all')">الكل</div>`;
             categories.forEach(cat => {
                 const chip = document.createElement('div');
-                chip.className = `cat-chip ${activeCategory == cat.id ? 'active' : ''}`;
+                chip.className = `cat-chip ${String(activeCategory) === String(cat.id) ? 'active' : ''}`;
                 chip.textContent = cat.name;
                 chip.onclick = () => filterCategory(cat.id);
                 container.appendChild(chip);
@@ -1514,21 +1632,39 @@
         // Services
         function renderServices() {
             const container = document.getElementById('services-container');
+            if (!container) return;
             container.innerHTML = '';
 
-            const list = activeCategory === 'all' ? services : services.filter(s => s.category_id == activeCategory || s.categoryId == activeCategory);
+            const list = activeCategory === 'all'
+                ? services
+                : services.filter(s => String(s.category_id || s.categoryId) === String(activeCategory));
+
+            if (!list || list.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--text-secondary); padding: 35px 15px; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-md); margin-top: 10px;">
+                        <div style="font-size: 2rem; margin-bottom: 8px;">✂️</div>
+                        <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">لا توجد خدمات متاحة في هذا القسم</div>
+                        <div style="font-size: 0.78rem; color: var(--text-secondary);">اختر قسماً آخر أو اختر "الكل" لعرض كافة الخدمات المتوفرة</div>
+                    </div>
+                `;
+                return;
+            }
 
             list.forEach(s => {
                 const card = document.createElement('div');
                 card.className = 'service-card';
                 card.onclick = () => addServiceToSession(s);
 
+                const extrasInfo = (s.extras && s.extras.length)
+                    ? `<span style="color: var(--accent-glow);">✨ ${s.extras.length} إضافات</span>`
+                    : '';
+
                 card.innerHTML = `
                     <div class="service-info">
                         <div class="service-name">${s.name}</div>
                         <div class="service-meta">
                             <span>⏱ ${s.duration_minutes || s.duration || 20} دقيقة</span>
-                            ${s.extras && s.extras.length ? `<span>✨ ${s.extras.length} إضافات</span>` : ''}
+                            ${extrasInfo}
                         </div>
                     </div>
                     <div class="service-price-block">
@@ -1684,6 +1820,9 @@
 
             document.getElementById('success-stylist-name').textContent = authenticatedStylist ? authenticatedStylist.name : '';
             document.getElementById('success-modal').classList.add('active');
+
+            // Auditory verbal alert: Cashier only settles payment
+            speakCashierNotice("تم إرسال الفاتورة بنجاح إلى شاشة الكاشير. تنبيه هام: الكاشير فقط هو المسئول عن محاسبة العميل واستلام النقدية.");
         }
 
         function finishSuccessFlow() {
@@ -1770,7 +1909,11 @@
         }
 
         async function saveSettings() {
-            const ip = document.getElementById('input-server-ip').value.trim();
+            let ip = document.getElementById('input-server-ip').value.trim();
+            if (ip && !ip.includes(':')) {
+                ip = `${ip}:5050`;
+                document.getElementById('input-server-ip').value = ip;
+            }
             const msg = document.getElementById('settings-status-msg');
             msg.textContent = 'جاري اختبار الاتصال بالنظام...';
             msg.style.color = 'var(--text-secondary)';

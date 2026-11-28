@@ -199,7 +199,7 @@ Namespace SalonPOS.Server
                             Dim chairsJson = ProcessGetChairs()
                             SendHttpResponse(stream, 200, "OK", chairsJson)
 
-                        Case "/api/catalog"
+                        Case "/api/catalog", "/api/services"
                             Dim catalogJson = ProcessGetCatalog()
                             SendHttpResponse(stream, 200, "OK", catalogJson)
 
@@ -329,6 +329,29 @@ Namespace SalonPOS.Server
             Dim categories = _serviceRepo.GetCategories()
             Dim services = _serviceRepo.GetServices()
             Dim resultCategories As New List(Of Object)()
+            Dim flatServices As New List(Of Object)()
+
+            For Each srv In services
+                Dim extraList As New List(Of Object)()
+                If srv.Extras IsNot Nothing Then
+                    For Each ex In srv.Extras
+                        extraList.Add(New With {
+                            .id = ex.Id,
+                            .name = ex.Name,
+                            .price = ex.Price
+                        })
+                    Next
+                End If
+
+                flatServices.Add(New With {
+                    .id = srv.Id,
+                    .category_id = srv.CategoryId,
+                    .name = srv.Name,
+                    .price = srv.Price,
+                    .duration_minutes = srv.DurationMinutes,
+                    .extras = extraList
+                })
+            Next
 
             For Each cat In categories
                 Dim catServices As New List(Of Object)()
@@ -366,7 +389,8 @@ Namespace SalonPOS.Server
 
             Return _json.Serialize(New With {
                 .success = True,
-                .categories = resultCategories
+                .categories = resultCategories,
+                .services = flatServices
             })
         End Function
 
