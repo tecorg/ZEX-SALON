@@ -837,6 +837,41 @@
             text-align: center;
         }
 
+        .btn-delete-item {
+            background: rgba(255, 68, 68, 0.12);
+            border: 1px solid rgba(255, 68, 68, 0.35);
+            color: #FF5252;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-right: 6px;
+        }
+
+        .btn-delete-item:active {
+            background: rgba(255, 68, 68, 0.3);
+            transform: scale(0.92);
+        }
+
+        .locked-session-banner {
+            background: rgba(230, 81, 0, 0.15);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent-glow);
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
         .btn-action-checkout {
             background: linear-gradient(135deg, #E65100 0%, #FFB84D 100%);
             border: none;
@@ -1064,6 +1099,15 @@
             <button class="cat-chip" style="padding: 4px 8px; font-size: 0.72rem; border-color: var(--accent-glow);" onclick="event.stopPropagation(); speakCashierNotice();">🔊 استماع</button>
         </div>
 
+        <!-- Locked Session Banner (حين التأكيد - مقفلة للتعديل) -->
+        <div id="catalog-locked-banner" class="locked-session-banner" style="display: none;">
+            <span style="font-size: 1.3rem;">🔒</span>
+            <div style="flex: 1; line-height: 1.4;">
+                <strong>الفاتورة مؤكدة لدى الكاشير:</strong><br>
+                لا يمكن تعديل أو حذف أو إضافة خدمات من الجوال. المحاسبة والتعديل لدى الكاشير فقط.
+            </div>
+        </div>
+
         <div class="categories-scroll" id="categories-container">
             <!-- Filter chips -->
         </div>
@@ -1116,7 +1160,7 @@
                 </div>
             </div>
 
-            <button class="btn-action-checkout" onclick="requestCheckout()">
+            <button class="btn-action-checkout" id="btn-cart-checkout" onclick="requestCheckout()">
                 <span>🔔</span>
                 <span>إرسال الفاتورة للكاشير للمحاسبة</span>
             </button>
@@ -1595,10 +1639,30 @@
             nativeVibrate(20);
 
             try {
-                const res = await fetch(`http://${SERVER_HOST}/api/session?chairId=${chair.id}`).then(r => r.json());
-                currentSession = res.session || { chairId: chair.id, items: [], total: 0 };
+                // Pass employeeId so operator ONLY sees their own services!
+                const empParam = authenticatedStylist ? `&employeeId=${authenticatedStylist.id}` : '';
+                const res = await fetch(`http://${SERVER_HOST}/api/session?chairId=${chair.id}${empParam}`).then(r => r.json());
+                if (res && res.has_active_session) {
+                    currentSession = {
+                        chairId: chair.id,
+                        id: res.id,
+                        items: res.items || [],
+                        total: res.total_amount || 0,
+                        chairTotal: res.chair_total || res.total_amount || 0,
+                        status: res.status || 'IN_SERVICE',
+                        isLocked: (res.is_locked || res.status === 'WAITING_PAYMENT')
+                    };
+                } else {
+                    currentSession = { chairId: chair.id, items: [], total: 0, status: 'AVAILABLE', isLocked: false };
+                }
             } catch (e) {
-                currentSession = { chairId: chair.id, items: [], total: 0 };
+                currentSession = { chairId: chair.id, items: [], total: 0, status: 'AVAILABLE', isLocked: false };
+            }
+
+            // Toggle locked banner in catalog
+            const lockedBanner = document.getElementById('catalog-locked-banner');
+            if (lockedBanner) {
+                lockedBanner.style.display = (currentSession && currentSession.isLocked) ? 'flex' : 'none';
             }
 
             activeCategory = 'all';
@@ -1683,14 +1747,20 @@
                 return;
             }
 
+            if (currentSession && currentSession.isLocked) {
+                playErrorSound();
+                nativeToast("🔒 الفاتورة مؤكدة وبانتظار الكاشير، لا يمكن إضافة خدمات جديدة.");
+                return;
+            }
+
             playChime(660, 0.08);
             nativeVibrate(30);
 
             if (!currentSession) {
-                currentSession = { chairId: currentChairId, items: [], total: 0 };
+                currentSession = { chairId: currentChairId, items: [], total: 0, status: 'IN_SERVICE', isLocked: false };
             }
 
-            const existing = currentSession.items.find(i => (i.service_id === service.id || i.serviceId === service.id) && i.employeeId === authenticatedStylist.id);
+            const existing = currentSession.items.find(i => (i.service_id === service.id || i.serviceId === service.id) && (i.employeeId === authenticatedStylist.id || i.employee_id === authenticatedStylist.id));
             if (existing) {
                 existing.quantity += 1;
             } else {
@@ -1701,6 +1771,7 @@
                     price: service.price,
                     quantity: 1,
                     employeeId: authenticatedStylist.id,
+                    employee_id: authenticatedStylist.id,
                     stylistName: authenticatedStylist.name
                 });
             }
@@ -1710,7 +1781,7 @@
 
             // Sync to POS API with STRICT operatorId & employeeId
             try {
-                await fetch(`http://${SERVER_HOST}/api/session/add-item`, {
+                const res = await fetch(`http://${SERVER_HOST}/api/session/add-item`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1719,7 +1790,14 @@
                         operatorId: authenticatedStylist.id,
                         serviceId: service.id
                     })
-                });
+                }).then(r => r.json());
+
+                if (res && res.error) {
+                    playErrorSound();
+                    nativeToast(`❌ ${res.error}`);
+                    selectChair({ id: currentChairId });
+                    return;
+                }
             } catch (e) {}
 
             nativeToast(`+ ${service.name} (باسم: ${authenticatedStylist.name})`);
@@ -1759,25 +1837,65 @@
             const container = document.getElementById('cart-items-container');
             const drawerTotal = document.getElementById('drawer-total');
             const drawerTitle = document.getElementById('drawer-title');
+            const btnCheckout = document.getElementById('btn-cart-checkout');
 
             drawerTitle.textContent = `فاتورة كرسي ${currentChairId}`;
             drawerTotal.textContent = `${currentSession.total} ج.م`;
             container.innerHTML = '';
 
+            const isLocked = (currentSession && currentSession.isLocked);
+
+            // Configure checkout button according to lock state
+            if (btnCheckout) {
+                if (isLocked) {
+                    btnCheckout.disabled = true;
+                    btnCheckout.style.opacity = '0.65';
+                    btnCheckout.style.cursor = 'not-allowed';
+                    btnCheckout.style.background = '#2A2A2E';
+                    btnCheckout.style.color = '#B0B0B0';
+                    btnCheckout.innerHTML = `<span>🔒</span><span>تم إرسال الفاتورة وتأكيدها لدى الكاشير (مقفلة للتعديل)</span>`;
+                } else {
+                    btnCheckout.disabled = false;
+                    btnCheckout.style.opacity = '1';
+                    btnCheckout.style.cursor = 'pointer';
+                    btnCheckout.style.background = 'linear-gradient(135deg, #E65100 0%, #FFB84D 100%)';
+                    btnCheckout.style.color = '#0B0B0B';
+                    btnCheckout.innerHTML = `<span>🔔</span><span>إرسال الفاتورة للكاشير للمحاسبة</span>`;
+                }
+            }
+
+            if (isLocked) {
+                const lockNotice = document.createElement('div');
+                lockNotice.className = 'locked-session-banner';
+                lockNotice.innerHTML = `<span>🔒</span><div>الفاتورة مؤكدة وبانتظار الكاشير. لا يمكن التعديل أو الحذف إلا بواسطة الكاشير.</div>`;
+                container.appendChild(lockNotice);
+            }
+
             currentSession.items.forEach((item, idx) => {
                 const row = document.createElement('div');
                 row.className = 'cart-item-row';
+
+                let actionControls = '';
+                if (isLocked) {
+                    actionControls = `<span style="font-size: 0.78rem; color: var(--accent-glow); font-weight: 700;">🔒 مؤكدة (${item.quantity})</span>`;
+                } else {
+                    actionControls = `
+                        <div class="cart-item-stepper">
+                            <button class="btn-delete-item" onclick="deleteItemFromSession(${idx})" title="حذف الخدمة إذا غيّر العميل رأيه">🗑️</button>
+                            <button class="stepper-btn" onclick="updateItemQty(${idx}, -1)">-</button>
+                            <span class="stepper-value">${item.quantity}</span>
+                            <button class="stepper-btn" onclick="updateItemQty(${idx}, 1)">+</button>
+                        </div>
+                    `;
+                }
+
                 row.innerHTML = `
                     <div class="cart-item-details">
                         <div class="cart-item-name">${item.name}</div>
                         <div class="cart-item-price">${item.price} ج.م × ${item.quantity} = ${item.price * item.quantity} ج.م</div>
                         <div class="cart-item-stylist">المصفف: ${item.stylistName || (authenticatedStylist ? authenticatedStylist.name : 'مصفف')}</div>
                     </div>
-                    <div class="cart-item-stepper">
-                        <button class="stepper-btn" onclick="updateItemQty(${idx}, -1)">-</button>
-                        <span class="stepper-value">${item.quantity}</span>
-                        <button class="stepper-btn" onclick="updateItemQty(${idx}, 1)">+</button>
-                    </div>
+                    ${actionControls}
                 `;
                 container.appendChild(row);
             });
@@ -1790,32 +1908,117 @@
             document.getElementById('cart-modal').classList.remove('active');
         }
 
-        function updateItemQty(index, delta) {
-            const item = currentSession.items[index];
-            item.quantity += delta;
-            if (item.quantity <= 0) {
-                currentSession.items.splice(index, 1);
+        // Delete item if customer changed their mind (ممكن يمسحها إذا قام العميل بتغيير رأيه)
+        async function deleteItemFromSession(index) {
+            if (currentSession && currentSession.isLocked) {
+                playErrorSound();
+                nativeToast("🔒 الفاتورة مؤكدة وبانتظار الكاشير، لا يمكن التعديل عليها.");
+                return;
             }
+
+            const item = currentSession.items[index];
+            if (!item) return;
+
+            const srvId = item.service_id || item.serviceId;
+            const srvName = item.name;
+
+            currentSession.items.splice(index, 1);
             recalcSessionTotal();
             updateCartDisplay();
             openCartDrawer();
+            playChime(300, 0.1);
+            nativeToast(`تم مسح خدمة "${srvName}" بناءً على رغبة العميل`);
+
+            // Sync removal to server API
+            try {
+                await fetch(`http://${SERVER_HOST}/api/session/remove-item`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chairId: currentChairId,
+                        serviceId: srvId,
+                        employeeId: authenticatedStylist ? authenticatedStylist.id : 0
+                    })
+                });
+            } catch (e) {}
         }
 
-        // Checkout & Send to Cashier
+        async function updateItemQty(index, delta) {
+            if (currentSession && currentSession.isLocked) {
+                playErrorSound();
+                nativeToast("🔒 الفاتورة مؤكدة وبانتظار الكاشير، لا يمكن التعديل عليها.");
+                return;
+            }
+
+            const item = currentSession.items[index];
+            if (!item) return;
+
+            item.quantity += delta;
+            const srvId = item.service_id || item.serviceId;
+            let shouldRemove = false;
+
+            if (item.quantity <= 0) {
+                currentSession.items.splice(index, 1);
+                shouldRemove = true;
+            }
+
+            recalcSessionTotal();
+            updateCartDisplay();
+            openCartDrawer();
+            playChime(shouldRemove ? 300 : 450, 0.06);
+
+            // Sync update to server API
+            try {
+                if (shouldRemove) {
+                    await fetch(`http://${SERVER_HOST}/api/session/remove-item`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chairId: currentChairId,
+                            serviceId: srvId,
+                            employeeId: authenticatedStylist ? authenticatedStylist.id : 0
+                        })
+                    });
+                } else {
+                    await fetch(`http://${SERVER_HOST}/api/session/update-quantity`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chairId: currentChairId,
+                            serviceId: srvId,
+                            delta: delta,
+                            employeeId: authenticatedStylist ? authenticatedStylist.id : 0
+                        })
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // Checkout & Send to Cashier (حين التأكيد لا يستطيع تعديلها)
         async function requestCheckout() {
+            if (currentSession && currentSession.isLocked) {
+                nativeToast("🔒 الفاتورة مؤكدة بالفعل لدى الكاشير.");
+                return;
+            }
+
             closeCartDrawer();
             playSuccessSound();
             nativeVibrate([100, 50, 100]);
 
             try {
-                await fetch(`http://${SERVER_HOST}/api/session/checkout`, {
+                const res = await fetch(`http://${SERVER_HOST}/api/session/checkout`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         chairId: currentChairId,
                         employeeId: authenticatedStylist.id
                     })
-                });
+                }).then(r => r.json());
+
+                if (currentSession) {
+                    currentSession.isLocked = true;
+                    currentSession.status = 'WAITING_PAYMENT';
+                }
             } catch (e) {}
 
             document.getElementById('success-stylist-name').textContent = authenticatedStylist ? authenticatedStylist.name : '';
@@ -1840,7 +2043,9 @@
             modal.classList.add('active');
 
             try {
-                const res = await fetch(`http://${SERVER_HOST}/api/invoices`).then(r => r.json());
+                // Pass employeeId so operator ONLY sees their own invoices record!
+                const empParam = authenticatedStylist ? `?employeeId=${authenticatedStylist.id}` : '';
+                const res = await fetch(`http://${SERVER_HOST}/api/invoices${empParam}`).then(r => r.json());
                 let list = [];
                 if (res && res.invoices) {
                     list = res.invoices;
@@ -1849,8 +2054,8 @@
                 if (list.length === 0) {
                     container.innerHTML = `
                         <div style="text-align: center; color: var(--text-secondary); padding: 30px 10px;">
-                            لا توجد جلسات أو فواتير نشطة حالياً في الصالون.<br>
-                            جميع الكراسي متاحة.
+                            لا توجد جلسات أو فواتير نشطة تخصك حالياً في الصالون.<br>
+                            المصفف يرى فقط خدماته وفواتيره، بينما الكاشير يطّلع على كل شيء.
                         </div>
                     `;
                     return;
@@ -1866,8 +2071,12 @@
                         itemsHtml = inv.items.map(it => `<div>• ${it.service_name} (${it.price} ج.م × ${it.quantity})</div>`).join('');
                     }
 
-                    const isWaiting = inv.status === 'WAITING_PAYMENT';
+                    const isWaiting = (inv.status === 'WAITING_PAYMENT' || inv.is_locked);
                     const tagStyle = isWaiting ? 'background: #5C1D00; color: #FFB84D; border: 1px solid var(--accent);' : 'background: #4A3000; color: var(--accent-glow);';
+
+                    const lockStatusHtml = isWaiting
+                        ? `<div style="font-size: 0.74rem; color: #FFB84D; margin-top: 4px; font-weight: 600;">🔒 مؤكدة وبانتظار المحاسبة (مقفلة للتعديل - المحاسبة لدى الكاشير)</div>`
+                        : `<div style="font-size: 0.74rem; color: var(--accent-glow); margin-top: 4px;">⚡ قيد الخدمة (يمكن تعديل أو حذف الخدمات إذا غيّر العميل رأيه)</div>`;
 
                     card.innerHTML = `
                         <div class="invoice-card-top">
@@ -1875,13 +2084,14 @@
                             <span style="font-size: 0.7rem; padding: 2px 8px; border-radius: 50px; ${tagStyle}">${inv.status_arabic || (isWaiting ? 'بانتظار الدفع' : 'قيد الخدمة')}</span>
                         </div>
                         <div style="font-size: 0.8rem; color: var(--text-secondary);">
-                            👤 المصفف: <b style="color: var(--accent-glow);">${inv.employee_name || 'غير محدد'}</b> | عميل: ${inv.customer_name || 'نقدي'}
+                            👤 المصفف: <b style="color: var(--accent-glow);">${inv.employee_name || 'أنت'}</b> | عميل: ${inv.customer_name || 'نقدي'}
                         </div>
                         <div class="invoice-items-summary">
                             ${itemsHtml}
                         </div>
+                        ${lockStatusHtml}
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; border-top: 1px solid var(--border); padding-top: 6px;">
-                            <span style="font-size: 0.75rem; color: var(--text-secondary);">المبلغ الإجمالي:</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">إجمالي خدماتك:</span>
                             <span style="font-weight: 700; color: var(--accent-glow); font-size: 1.1rem;">${inv.total_amount} ج.م</span>
                         </div>
                     `;

@@ -208,7 +208,9 @@ Namespace SalonPOS.Server
                             SendHttpResponse(stream, 200, "OK", empJson)
 
                         Case "/api/invoices"
-                            Dim invJson = ProcessGetInvoices()
+                            Dim empId As Integer = 0
+                            If queryString.ContainsKey("employeeId") Then Integer.TryParse(queryString("employeeId"), empId)
+                            Dim invJson = ProcessGetInvoices(empId)
                             SendHttpResponse(stream, 200, "OK", invJson)
 
                         Case "/api/auth/login"
@@ -222,7 +224,9 @@ Namespace SalonPOS.Server
                         Case "/api/session"
                             Dim chairId As Integer = 0
                             If queryString.ContainsKey("chairId") AndAlso Integer.TryParse(queryString("chairId"), chairId) Then
-                                Dim sessionJson = ProcessGetSession(chairId)
+                                Dim empId As Integer = 0
+                                If queryString.ContainsKey("employeeId") Then Integer.TryParse(queryString("employeeId"), empId)
+                                Dim sessionJson = ProcessGetSession(chairId, empId)
                                 SendHttpResponse(stream, 200, "OK", sessionJson)
                             Else
                                 SendHttpResponse(stream, 400, "Bad Request", _json.Serialize(New With {.error = "Valid chairId query parameter is required"}))
@@ -414,7 +418,7 @@ Namespace SalonPOS.Server
             })
         End Function
 
-        Private Shared Function ProcessGetInvoices() As String
+        Private Shared Function ProcessGetInvoices(Optional employeeId As Integer = 0) As String
             Dim activeInvoices As New List(Of Object)()
             Dim chairs = _chairRepo.GetAllChairs()
 
@@ -422,30 +426,50 @@ Namespace SalonPOS.Server
                 Dim sess = _sessionRepo.GetSessionByChairId(ch.Id)
                 If sess IsNot Nothing AndAlso sess.Items IsNot Nothing AndAlso sess.Items.Count > 0 Then
                     Dim itemsList As New List(Of Object)()
+                    Dim empTotal As Double = 0.0
+
                     For Each itm In sess.Items
-                        itemsList.Add(New With {
-                            .service_id = itm.ServiceId,
-                            .service_name = itm.ServiceName,
-                            .price = itm.Price,
-                            .quantity = itm.Quantity,
-                            .line_total = itm.LineTotal,
-                            .employee_name = sess.EmployeeName
-                        })
+                        Dim itmEmpId = If(itm.EmployeeId.HasValue, itm.EmployeeId.Value, sess.EmployeeId)
+                        ' Only show this employee's items when employeeId > 0; cashier (0) sees all
+                        If employeeId = 0 OrElse itmEmpId = employeeId Then
+                            Dim empName = itm.EmployeeName
+                            If String.IsNullOrWhiteSpace(empName) AndAlso itmEmpId > 0 Then
+                                Dim e = _empRepo.GetEmployeeById(itmEmpId)
+                                If e IsNot Nothing Then empName = e.Name
+                            End If
+
+                            itemsList.Add(New With {
+                                .id = itm.Id,
+                                .service_id = itm.ServiceId,
+                                .service_name = itm.ServiceName,
+                                .price = itm.Price,
+                                .quantity = itm.Quantity,
+                                .line_total = itm.LineTotal,
+                                .employee_id = itmEmpId,
+                                .employee_name = empName
+                            })
+                            empTotal += itm.LineTotal
+                        End If
                     Next
 
-                    activeInvoices.Add(New With {
-                        .chair_id = ch.Id,
-                        .chair_name = ch.Name,
-                        .session_id = sess.Id,
-                        .status = If(sess.Status = ChairStatus.WAITING_PAYMENT, "WAITING_PAYMENT", "BUSY"),
-                        .status_arabic = If(sess.Status = ChairStatus.WAITING_PAYMENT, "بانتظار المحاسبة", "قيد الخدمة"),
-                        .employee_name = sess.EmployeeName,
-                        .customer_name = sess.CustomerName,
-                        .total_amount = sess.TotalAmount,
-                        .started_at = sess.StartedAt.ToString("yyyy-MM-dd HH:mm:ss"),
-                        .items_count = sess.Items.Count,
-                        .items = itemsList
-                    })
+                    If itemsList.Count > 0 Then
+                        Dim isLocked As Boolean = (sess.Status = ChairStatus.WAITING_PAYMENT)
+                        activeInvoices.Add(New With {
+                            .chair_id = ch.Id,
+                            .chair_name = ch.Name,
+                            .session_id = sess.Id,
+                            .status = If(isLocked, "WAITING_PAYMENT", "BUSY"),
+                            .status_arabic = If(isLocked, "بانتظار المحاسبة (مؤكدة ومقفلة)", "قيد الخدمة"),
+                            .is_locked = isLocked,
+                            .employee_name = If(employeeId > 0 AndAlso _empRepo.GetEmployeeById(employeeId) IsNot Nothing, _empRepo.GetEmployeeById(employeeId).Name, sess.EmployeeName),
+                            .customer_name = sess.CustomerName,
+                            .total_amount = If(employeeId > 0, empTotal, sess.TotalAmount),
+                            .chair_total = sess.TotalAmount,
+                            .started_at = sess.StartedAt.ToString("yyyy-MM-dd HH:mm:ss"),
+                            .items_count = itemsList.Count,
+                            .items = itemsList
+                        })
+                    End If
                 End If
             Next
 
@@ -455,7 +479,7 @@ Namespace SalonPOS.Server
             })
         End Function
 
-        Private Shared Function ProcessGetSession(chairId As Integer) As String
+        Private Shared Function ProcessGetSession(chairId As Integer, Optional employeeId As Integer = 0) As String
             Dim sess = _sessionRepo.GetSessionByChairId(chairId)
             If sess Is Nothing Then
                 Return _json.Serialize(New With {
@@ -465,29 +489,45 @@ Namespace SalonPOS.Server
             End If
 
             Dim itemsList As New List(Of Object)()
+            Dim stylistTotal As Double = 0.0
+            Dim isLocked As Boolean = (sess.Status = ChairStatus.WAITING_PAYMENT)
+
             If sess.Items IsNot Nothing Then
                 For Each itm In sess.Items
-                    Dim exList As New List(Of Object)()
-                    If itm.Extras IsNot Nothing Then
-                        For Each ex In itm.Extras
-                            exList.Add(New With {
-                                .id = ex.Id,
-                                .extra_id = ex.ExtraId,
-                                .extra_name = ex.ExtraName,
-                                .price = ex.Price
-                            })
-                        Next
-                    End If
+                    Dim itmEmpId = If(itm.EmployeeId.HasValue, itm.EmployeeId.Value, sess.EmployeeId)
+                    ' Stylist ONLY sees their own items; colleague items are hidden until switched! Cashier sees all.
+                    If employeeId = 0 OrElse itmEmpId = employeeId Then
+                        Dim exList As New List(Of Object)()
+                        If itm.Extras IsNot Nothing Then
+                            For Each ex In itm.Extras
+                                exList.Add(New With {
+                                    .id = ex.Id,
+                                    .extra_id = ex.ExtraId,
+                                    .extra_name = ex.ExtraName,
+                                    .price = ex.Price
+                                })
+                            Next
+                        End If
 
-                    itemsList.Add(New With {
-                        .id = itm.Id,
-                        .service_id = itm.ServiceId,
-                        .service_name = itm.ServiceName,
-                        .price = itm.Price,
-                        .quantity = itm.Quantity,
-                        .line_total = itm.LineTotal,
-                        .extras = exList
-                    })
+                        Dim empName = itm.EmployeeName
+                        If String.IsNullOrWhiteSpace(empName) AndAlso itmEmpId > 0 Then
+                            Dim e = _empRepo.GetEmployeeById(itmEmpId)
+                            If e IsNot Nothing Then empName = e.Name
+                        End If
+
+                        itemsList.Add(New With {
+                            .id = itm.Id,
+                            .service_id = itm.ServiceId,
+                            .service_name = itm.ServiceName,
+                            .price = itm.Price,
+                            .quantity = itm.Quantity,
+                            .line_total = itm.LineTotal,
+                            .employee_id = itmEmpId,
+                            .employee_name = empName,
+                            .extras = exList
+                        })
+                        stylistTotal += itm.LineTotal
+                    End If
                 Next
             End If
 
@@ -500,9 +540,11 @@ Namespace SalonPOS.Server
                 .employee_name = sess.EmployeeName,
                 .customer_id = sess.CustomerId,
                 .customer_name = sess.CustomerName,
-                .status = If(sess.Status = ChairStatus.WAITING_PAYMENT, "WAITING_PAYMENT", "IN_SERVICE"),
+                .status = If(isLocked, "WAITING_PAYMENT", "IN_SERVICE"),
+                .is_locked = isLocked,
                 .started_at = sess.StartedAt.ToString("yyyy-MM-dd HH:mm:ss"),
-                .total_amount = sess.TotalAmount,
+                .total_amount = If(employeeId > 0, stylistTotal, sess.TotalAmount),
+                .chair_total = sess.TotalAmount,
                 .items = itemsList
             })
         End Function
@@ -536,6 +578,13 @@ Namespace SalonPOS.Server
             Dim employeeId As Integer = If(data.ContainsKey("employeeId"), Convert.ToInt32(data("employeeId")), 1)
 
             Dim sess = _sessionRepo.GetSessionByChairId(chairId)
+            If sess IsNot Nothing AndAlso sess.Status = ChairStatus.WAITING_PAYMENT Then
+                Return _json.Serialize(New With {
+                    .success = False,
+                    .error = "تم تأكيد الفاتورة وإرسالها للكاشير، الفاتورة مقفلة للتعديل ولا يمكن إضافة خدمات جديدة إلا بواسطة الكاشير"
+                })
+            End If
+
             If sess Is Nothing Then
                 Dim newId = _sessionRepo.CreateSession(chairId, employeeId, Nothing)
                 sess = _sessionRepo.GetSessionById(newId)
@@ -547,17 +596,23 @@ Namespace SalonPOS.Server
                 Return _json.Serialize(New With {.error = "Service not found"})
             End If
 
-            Dim existingItem = sess.Items.Find(Function(i) i.ServiceId = serviceId)
+            ' Each employee owns their item line so they don't overwrite each other's services
+            Dim existingItem = sess.Items.Find(Function(i) i.ServiceId = serviceId AndAlso (i.EmployeeId = employeeId OrElse (Not i.EmployeeId.HasValue AndAlso sess.EmployeeId = employeeId)))
             If existingItem IsNot Nothing Then
                 existingItem.Quantity += 1
             Else
+                Dim empName As String = ""
+                Dim empObj = _empRepo.GetEmployeeById(employeeId)
+                If empObj IsNot Nothing Then empName = empObj.Name
+
                 Dim newItem As New ChairSessionItem With {
                     .SessionId = sess.Id,
                     .ServiceId = srv.Id,
                     .ServiceName = srv.Name,
                     .Price = srv.Price,
                     .Quantity = 1,
-                    .EmployeeId = employeeId
+                    .EmployeeId = employeeId,
+                    .EmployeeName = empName
                 }
 
                 If data.ContainsKey("extras") AndAlso TypeOf data("extras") Is System.Collections.ArrayList Then
@@ -603,10 +658,18 @@ Namespace SalonPOS.Server
             Dim chairId As Integer = Convert.ToInt32(data("chairId"))
             Dim serviceId As Integer = Convert.ToInt32(data("serviceId"))
             Dim delta As Integer = Convert.ToInt32(data("delta"))
+            Dim employeeId As Integer = If(data.ContainsKey("employeeId"), Convert.ToInt32(data("employeeId")), 0)
 
             Dim sess = _sessionRepo.GetSessionByChairId(chairId)
             If sess IsNot Nothing Then
-                Dim itm = sess.Items.Find(Function(i) i.ServiceId = serviceId)
+                If sess.Status = ChairStatus.WAITING_PAYMENT Then
+                    Return _json.Serialize(New With {
+                        .success = False,
+                        .error = "تم تأكيد الفاتورة وإرسالها للكاشير، الفاتورة مقفلة للتعديل ولا يمكن تعديل الكميات إلا بواسطة الكاشير"
+                    })
+                End If
+
+                Dim itm = sess.Items.Find(Function(i) i.ServiceId = serviceId AndAlso (employeeId = 0 OrElse i.EmployeeId = employeeId OrElse (Not i.EmployeeId.HasValue AndAlso sess.EmployeeId = employeeId)))
                 If itm IsNot Nothing Then
                     itm.Quantity += delta
                     If itm.Quantity <= 0 Then
@@ -631,10 +694,23 @@ Namespace SalonPOS.Server
             Dim data = _json.Deserialize(Of Dictionary(Of String, Object))(bodyContent)
             Dim chairId As Integer = Convert.ToInt32(data("chairId"))
             Dim serviceId As Integer = Convert.ToInt32(data("serviceId"))
+            Dim employeeId As Integer = If(data.ContainsKey("employeeId"), Convert.ToInt32(data("employeeId")), 0)
 
             Dim sess = _sessionRepo.GetSessionByChairId(chairId)
             If sess IsNot Nothing Then
-                sess.Items.RemoveAll(Function(i) i.ServiceId = serviceId)
+                If sess.Status = ChairStatus.WAITING_PAYMENT Then
+                    Return _json.Serialize(New With {
+                        .success = False,
+                        .error = "تم تأكيد الفاتورة وإرسالها للكاشير، الفاتورة مقفلة للتعديل ولا يمكن حذف أي خدمة إلا بواسطة الكاشير"
+                    })
+                End If
+
+                If employeeId > 0 Then
+                    sess.Items.RemoveAll(Function(i) i.ServiceId = serviceId AndAlso (i.EmployeeId = employeeId OrElse (Not i.EmployeeId.HasValue AndAlso sess.EmployeeId = employeeId)))
+                Else
+                    sess.Items.RemoveAll(Function(i) i.ServiceId = serviceId)
+                End If
+
                 Dim total As Double = 0.0
                 For Each itm In sess.Items
                     total += itm.LineTotal
@@ -662,8 +738,9 @@ Namespace SalonPOS.Server
 
                 Return _json.Serialize(New With {
                     .success = True,
-                    .message = "تم إرسال الفاتورة للكاشير بنجاح",
-                    .totalAmount = sess.TotalAmount
+                    .message = "تم تأكيد الفاتورة وإرسالها للكاشير بنجاح، وهي الآن مقفلة للتعديل",
+                    .totalAmount = sess.TotalAmount,
+                    .status = "WAITING_PAYMENT"
                 })
             End If
             Return _json.Serialize(New With {.error = "Active session not found"})
