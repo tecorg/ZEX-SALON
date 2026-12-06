@@ -40,16 +40,30 @@ Namespace SalonPOS.Models
         Public Function HasPermission(permName As String) As Boolean
             If Role = UserRole.ADMIN Then Return True
 
-            If String.IsNullOrWhiteSpace(PermissionsJson) Then
-                ' Default permissions per role
-                If Role = UserRole.MANAGER Then Return True
-                If Role = UserRole.CASHIER Then
-                    Return permName = "POS" OrElse permName = "Customers" OrElse permName = "Expenses" OrElse permName = "Shifts"
-                End If
-                Return permName = "POS"
+            If permName = "Employees" Then
+                Return HasPermission("ManageEmployees") OrElse HasPermission("Attendance") OrElse HasPermission("Payroll")
             End If
 
-            Return PermissionsJson.Contains($"""{permName}"":true") OrElse PermissionsJson.Contains($"""{permName}"": true")
+            If Not String.IsNullOrWhiteSpace(PermissionsJson) Then
+                If PermissionsJson.Contains($"""{permName}"":true") OrElse PermissionsJson.Contains($"""{permName}"": true") Then
+                    Return True
+                End If
+                If PermissionsJson.Contains($"""{permName}"":false") OrElse PermissionsJson.Contains($"""{permName}"": false") Then
+                    Return False
+                End If
+            End If
+
+            ' Default permissions per role when JSON is empty
+            If Role = UserRole.MANAGER Then Return True
+            If Role = UserRole.CASHIER Then
+                Select Case permName
+                    Case "POS", "Customers", "Expenses", "Shifts", "Attendance"
+                        Return True
+                    Case Else
+                        Return False
+                End Select
+            End If
+            Return permName = "POS"
         End Function
     End Class
 

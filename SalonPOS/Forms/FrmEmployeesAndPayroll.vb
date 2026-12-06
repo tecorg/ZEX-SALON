@@ -40,6 +40,8 @@ Namespace SalonPOS.Forms
         Private dtpHireDate As ZexDatePicker
         Private chkEmpActive As CheckBox
         Private btnSaveEmp As Button
+        Private btnDeleteEmp As Button
+        Private lblEmpBaseSalary As Label
         Private btnClearEmp As Button
         Private dgvEmployees As DataGridView
         Private lblEmployeesSummary As Label
@@ -53,10 +55,11 @@ Namespace SalonPOS.Forms
         Private lblAttendanceStats As Label
 
         ' --- TAB 3: Advances Controls ---
+        Private cboAdvType As ComboBox
         Private cboAdvEmployee As ComboBox
-        Private dtpAdvDate As DateTimePicker
-        Private txtAdvAmount As TextBox
-        Private txtAdvNotes As TextBox
+        Private dtpAdvDate As ZexDatePicker
+        Private txtAdvAmount As ZexInputBox
+        Private txtAdvNotes As ZexInputBox
         Private chkAdvAsExpense As CheckBox
         Private btnSaveAdv As Button
         Private cboFilterAdvEmployee As ComboBox
@@ -71,6 +74,37 @@ Namespace SalonPOS.Forms
         Private dgvPaidHistory As DataGridView
         Private lblPayrollTotalSummary As Label
         Private splitPayroll As SplitContainer
+
+        
+        Private ReadOnly Property CanManageEmployees As Boolean
+            Get
+                Return (AuthService.CurrentUser Is Nothing OrElse AuthService.CurrentUser.Role = UserRole.ADMIN OrElse AuthService.CurrentUser.HasPermission("ManageEmployees"))
+            End Get
+        End Property
+
+        Private ReadOnly Property CanViewSalaries As Boolean
+            Get
+                Return (AuthService.CurrentUser Is Nothing OrElse AuthService.CurrentUser.Role = UserRole.ADMIN OrElse AuthService.CurrentUser.HasPermission("ViewSalaries"))
+            End Get
+        End Property
+
+        Private ReadOnly Property CanViewPayroll As Boolean
+            Get
+                Return (AuthService.CurrentUser Is Nothing OrElse AuthService.CurrentUser.Role = UserRole.ADMIN OrElse AuthService.CurrentUser.HasPermission("Payroll"))
+            End Get
+        End Property
+
+        Private ReadOnly Property CanManageAttendance As Boolean
+            Get
+                Return (AuthService.CurrentUser Is Nothing OrElse AuthService.CurrentUser.Role = UserRole.ADMIN OrElse AuthService.CurrentUser.HasPermission("Attendance"))
+            End Get
+        End Property
+
+        Private ReadOnly Property CanEditAttendance As Boolean
+            Get
+                Return (AuthService.CurrentUser Is Nothing OrElse AuthService.CurrentUser.Role = UserRole.ADMIN OrElse AuthService.CurrentUser.Role = UserRole.MANAGER OrElse AuthService.CurrentUser.HasPermission("EditAttendance"))
+            End Get
+        End Property
 
         Public Sub New()
             UIStyleHelper.ApplyFormDefaults(Me)
@@ -105,10 +139,10 @@ Namespace SalonPOS.Forms
             Dim lblTitle As New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 36,
-                .Text = "💼 نظام إدارة شؤون الموظفين والكوادر (HR & Payroll Management)",
+                .Text = "نظام إدارة شؤون الموظفين والكوادر (HR & Payroll Management)",
                 .Font = KufamFontManager.GetBold(14.0F),
                 .ForeColor = ThemeManager.AmberGlow,
-                .TextAlign = ContentAlignment.MiddleRight
+                .TextAlign = ContentAlignment.MiddleLeft
             }
 
             Dim flowTabs As New FlowLayoutPanel With {
@@ -120,17 +154,27 @@ Namespace SalonPOS.Forms
                 .WrapContents = False
             }
 
-            btnTabEmployees = CreateTabButton("👥 بيانات الموظفين والرواتب", Sub() SelectTab(btnTabEmployees, pnlEmployeesContent))
-            btnTabAttendance = CreateTabButton("🕒 الحضور والانصراف اليومي", Sub() SelectTab(btnTabAttendance, pnlAttendanceContent))
-            btnTabAdvances = CreateTabButton("💵 سلف وعهد الموظفين", Sub() SelectTab(btnTabAdvances, pnlAdvancesContent))
-            btnTabPayroll = CreateTabButton("📊 مسير الرواتب والعمولات", Sub() SelectTab(btnTabPayroll, pnlPayrollContent))
+            btnTabEmployees = CreateTabButton("بيانات الموظفين والرواتب", Sub() SelectTab(btnTabEmployees, pnlEmployeesContent))
+            btnTabAttendance = CreateTabButton("الحضور والانصراف اليومي", Sub() SelectTab(btnTabAttendance, pnlAttendanceContent))
+            btnTabAdvances = CreateTabButton("سلف وعهد الموظفين", Sub() SelectTab(btnTabAdvances, pnlAdvancesContent))
+            btnTabPayroll = CreateTabButton("مسير الرواتب والعمولات", Sub() SelectTab(btnTabPayroll, pnlPayrollContent))
 
             navButtons = New List(Of Button) From {btnTabEmployees, btnTabAttendance, btnTabAdvances, btnTabPayroll}
 
             flowTabs.Controls.Add(btnTabEmployees)
-            flowTabs.Controls.Add(btnTabAttendance)
-            flowTabs.Controls.Add(btnTabAdvances)
-            flowTabs.Controls.Add(btnTabPayroll)
+            If CanManageAttendance Then
+                flowTabs.Controls.Add(btnTabAttendance)
+            Else
+                btnTabAttendance.Visible = False
+            End If
+
+            If CanViewPayroll Then
+                flowTabs.Controls.Add(btnTabAdvances)
+                flowTabs.Controls.Add(btnTabPayroll)
+            Else
+                btnTabAdvances.Visible = False
+                btnTabPayroll.Visible = False
+            End If
 
             pnlTop.Controls.Add(lblTitle)
             pnlTop.Controls.Add(flowTabs)
@@ -198,87 +242,102 @@ Namespace SalonPOS.Forms
             ' Entry Form Card (Top)
             Dim pnlEmpForm As New Panel With {
                 .Dock = DockStyle.Top,
-                .Height = 210,
+                .Height = 205,
                 .BackColor = ThemeManager.Surface,
-                .Padding = New Padding(16, 8, 16, 8),
+                .Padding = New Padding(16, 10, 16, 10),
                 .Margin = New Padding(0, 0, 0, 10)
             }
 
             Dim lblCardTitle As New Label With {
                 .Dock = DockStyle.Top,
-                .Height = 26,
-                .Text = "👤 إضافة وتعديل بيانات موظف / مصفف:",
+                .Height = 28,
+                .Text = "إضافة وتعديل بيانات موظف / مصفف:",
                 .Font = KufamFontManager.GetBold(12.0F),
                 .ForeColor = ThemeManager.AmberGlow,
-                .TextAlign = ContentAlignment.MiddleRight
+                .TextAlign = ContentAlignment.MiddleLeft
             }
 
-            ' Unified 4-Column TableLayoutPanel for Perfect RTL Alignment & Visibility
+            ' Unified 4-Column TableLayoutPanel with exact row heights so no row stretches or clips
             Dim tblForm As New TableLayoutPanel With {
-                .Dock = DockStyle.Fill,
+                .Dock = DockStyle.Top,
+                .Height = 152,
                 .ColumnCount = 4,
                 .RowCount = 4,
                 .RightToLeft = RightToLeft.Yes,
-                .Padding = New Padding(0)
+                .Padding = New Padding(0, 4, 0, 0)
             }
-            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 28.0F))
+            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 27.0F))
             tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 22.0F))
-            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 24.0F))
-            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 26.0F))
+            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 23.0F))
+            tblForm.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 28.0F))
 
-            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 22.0F)) ' Row 0: Labels
-            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 42.0F)) ' Row 1: Inputs
-            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 22.0F)) ' Row 2: Labels
+            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 26.0F)) ' Row 0: Labels
+            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F)) ' Row 1: Inputs
+            tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 28.0F)) ' Row 2: Labels + Active CheckBox
             tblForm.RowStyles.Add(New RowStyle(SizeType.Absolute, 46.0F)) ' Row 3: Inputs & Actions
+
+            Dim fieldMargin As New Padding(6, 2, 6, 2)
+            Dim lblMargin As New Padding(6, 0, 6, 0)
 
             ' --- ROW 0 & 1: Basic Info ---
             ' Col 0: Name
-            Dim lblN As New Label With {.Text = "اسم الموظف / المصفف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpName = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Placeholder = "اسم الموظف بالكامل..."}
+            Dim lblN As New Label With {.Text = "اسم الموظف / المصفف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft, .Margin = lblMargin}
+            txtEmpName = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Placeholder = "اسم الموظف بالكامل...", .Margin = fieldMargin}
             tblForm.Controls.Add(lblN, 0, 0)
             tblForm.Controls.Add(txtEmpName, 0, 1)
 
             ' Col 1: Phone
-            Dim lblP As New Label With {.Text = "رقم الهاتف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpPhone = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Placeholder = "رقم الهاتف..."}
+            Dim lblP As New Label With {.Text = "رقم الهاتف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft, .Margin = lblMargin}
+            txtEmpPhone = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Placeholder = "رقم الهاتف...", .Margin = fieldMargin}
             tblForm.Controls.Add(lblP, 1, 0)
             tblForm.Controls.Add(txtEmpPhone, 1, 1)
 
             ' Col 2: Job Title
-            Dim lblJ As New Label With {.Text = "المسمى الوظيفي:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            cboEmpJobTitle = New ZexComboBox With {.Dock = DockStyle.Fill, .Height = 36}
-            cboEmpJobTitle.Items.AddRange(New String() {"كوافير رئيسي", "مصفف شعر", "حلاق رجالي", "خبير عناية وبشرة", "مساعد تصفيف", "محاسب / كاشير", "عامل نظافة وضيافة"})
-            cboEmpJobTitle.SelectedIndex = 0
+            Dim lblJ As New Label With {.Text = "المسمى الوظيفي:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft, .Margin = lblMargin}
+            cboEmpJobTitle = New ZexComboBox With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Margin = fieldMargin}
+            cboEmpJobTitle.Items.AddRange(New String() {"مدير مسئول", "كوافير رئيسي", "مصفف شعر", "حلاق رجالي", "خبير عناية وبشرة", "مساعد تصفيف", "محاسب / كاشير", "عامل نظافة وضيافة"})
+            cboEmpJobTitle.SelectedIndex = 1
             tblForm.Controls.Add(lblJ, 2, 0)
             tblForm.Controls.Add(cboEmpJobTitle, 2, 1)
 
             ' Col 3: Hire Date
-            Dim lblH As New Label With {.Text = "تاريخ التعيين:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            dtpHireDate = New ZexDatePicker With {.Dock = DockStyle.Fill, .Height = 36}
+            Dim lblH As New Label With {.Text = "تاريخ التعيين:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft, .Margin = lblMargin}
+            dtpHireDate = New ZexDatePicker With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Margin = fieldMargin}
             tblForm.Controls.Add(lblH, 3, 0)
             tblForm.Controls.Add(dtpHireDate, 3, 1)
 
             ' --- ROW 2 & 3: Salaries, PIN, Active, and Actions ---
             ' Col 0: Salary
-            Dim lblSal As New Label With {.Text = "الراتب الأساسي (ج.م):", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpBaseSalary = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Text = "3500", .Placeholder = "3500"}
-            tblForm.Controls.Add(lblSal, 0, 2)
+            lblEmpBaseSalary = New Label With {.Text = "الراتب الأساسي (ج.م):", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft, .Margin = lblMargin}
+            txtEmpBaseSalary = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Text = "3500", .Placeholder = "3500", .Margin = fieldMargin}
+            If Not CanViewSalaries Then
+                lblEmpBaseSalary.Visible = False
+                txtEmpBaseSalary.Visible = False
+            End If
+            tblForm.Controls.Add(lblEmpBaseSalary, 0, 2)
             tblForm.Controls.Add(txtEmpBaseSalary, 0, 3)
 
             ' Col 1: Commission
-            Dim lblComm As New Label With {.Text = "نسبة العمولة %:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpCommission = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Text = "10.0", .Placeholder = "10.0"}
+            Dim lblComm As New Label With {.Text = "نسبة العمولة %:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft, .Margin = lblMargin}
+            txtEmpCommission = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Text = "10.0", .Placeholder = "10.0", .Margin = fieldMargin}
             tblForm.Controls.Add(lblComm, 1, 2)
             tblForm.Controls.Add(txtEmpCommission, 1, 3)
 
             ' Col 2: Mobile PIN
-            Dim lblPin As New Label With {.Text = "رمز الجوال (PIN):", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.AmberGlow, .TextAlign = ContentAlignment.MiddleRight}
-            txtEmpPin = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 36, .Text = "1234", .Placeholder = "1234"}
+            Dim lblPin As New Label With {.Text = "رمز الجوال (PIN):", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.AmberGlow, .TextAlign = ContentAlignment.MiddleLeft, .Margin = lblMargin}
+            txtEmpPin = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Text = "1234", .Placeholder = "1234", .Margin = fieldMargin}
             tblForm.Controls.Add(lblPin, 2, 2)
             tblForm.Controls.Add(txtEmpPin, 2, 3)
 
             ' Col 3: Checkbox & Action Buttons (Flow)
-            chkEmpActive = New CheckBox With {.Text = "نشط على رأس العمل", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .Checked = True}
+            chkEmpActive = New CheckBox With {
+                .Text = "نشط على رأس العمل",
+                .Dock = DockStyle.Fill,
+                .Font = KufamFontManager.GetBold(9.5F),
+                .ForeColor = ThemeManager.TextColor,
+                .Checked = True,
+                .Margin = lblMargin
+            }
             tblForm.Controls.Add(chkEmpActive, 3, 2)
 
             Dim pnlActions As New FlowLayoutPanel With {
@@ -286,18 +345,24 @@ Namespace SalonPOS.Forms
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
                 .WrapContents = False,
-                .Margin = New Padding(0)
+                .Margin = New Padding(6, 2, 6, 0),
+                .Padding = New Padding(0)
             }
 
-            btnSaveEmp = New Button With {.Width = 140, .Height = 36, .Text = "💾 حفظ الموظف", .Font = KufamFontManager.GetBold(10.5F), .Margin = New Padding(0, 2, 8, 0)}
-            UIStyleHelper.ApplyPillButton(btnSaveEmp, ThemeManager.Accent, Color.FromArgb(11, 11, 11), 50)
+            btnSaveEmp = New Button With {.Width = 92, .Height = 38, .Text = "حفظ", .Font = KufamFontManager.GetBold(10.5F), .Margin = New Padding(6, 2, 0, 0)}
+            UIStyleHelper.ApplyPillButton(btnSaveEmp, ThemeManager.Accent, Color.White, 50)
             AddHandler btnSaveEmp.Click, AddressOf OnSaveEmployeeClicked
 
-            btnClearEmp = New Button With {.Width = 85, .Height = 36, .Text = "🔄 تفريغ", .Font = KufamFontManager.GetSemiBold(10.0F), .Margin = New Padding(0, 2, 0, 0)}
+            btnDeleteEmp = New Button With {.Width = 84, .Height = 38, .Text = "حذف", .Font = KufamFontManager.GetBold(10.5F), .Margin = New Padding(6, 2, 0, 0)}
+            UIStyleHelper.ApplyPillButton(btnDeleteEmp, ThemeManager.DangerColor, Color.White, 50)
+            AddHandler btnDeleteEmp.Click, AddressOf OnDeleteEmployeeClicked
+
+            btnClearEmp = New Button With {.Width = 84, .Height = 38, .Text = "تفريغ", .Font = KufamFontManager.GetSemiBold(10.0F), .Margin = New Padding(0, 2, 0, 0)}
             UIStyleHelper.ApplyPillButton(btnClearEmp, ThemeManager.SurfaceElevated, ThemeManager.TextColor, 50)
             AddHandler btnClearEmp.Click, AddressOf ClearEmployeeForm
 
             pnlActions.Controls.Add(btnSaveEmp)
+            pnlActions.Controls.Add(btnDeleteEmp)
             pnlActions.Controls.Add(btnClearEmp)
             tblForm.Controls.Add(pnlActions, 3, 3)
 
@@ -314,7 +379,7 @@ Namespace SalonPOS.Forms
                 .Height = 32,
                 .Font = KufamFontManager.GetBold(11.5F),
                 .ForeColor = ThemeManager.AmberGlow,
-                .TextAlign = ContentAlignment.MiddleRight,
+                .TextAlign = ContentAlignment.MiddleLeft,
                 .Text = "إجمالي الموظفين: 0 | النشطين: 0 | إجمالي الرواتب الأساسية: 0 ج.م"
             }
 
@@ -330,12 +395,17 @@ Namespace SalonPOS.Forms
                 .RightToLeft = RightToLeft.Yes
             }
             UIStyleHelper.ApplyDataGridStyle(dgvEmployees)
+            AddHandler dgvEmployees.CellClick, AddressOf OnEmployeeGridDoubleClicked
             AddHandler dgvEmployees.CellDoubleClick, AddressOf OnEmployeeGridDoubleClicked
 
             pnlGrid.Controls.Add(dgvEmployees)
             pnlGrid.Controls.Add(lblEmployeesSummary)
             lblEmployeesSummary.SendToBack()
             dgvEmployees.BringToFront()
+
+            If Not CanManageEmployees Then
+                pnlEmpForm.Visible = False
+            End If
 
             ' Safe Docking Hierarchy in pnlEmployeesContent: Form (Top) sent to back, Grid (Fill) brought to front
             pnlEmployeesContent.Controls.Add(pnlGrid)
@@ -356,7 +426,7 @@ Namespace SalonPOS.Forms
             txtEmpPin.Text = "1234"
             dtpHireDate.Value = DateTime.Today
             chkEmpActive.Checked = True
-            btnSaveEmp.Text = "💾 حفظ الموظف"
+            btnSaveEmp.Text = "حفظ"
         End Sub
 
         Private Sub OnSaveEmployeeClicked(sender As Object, e As EventArgs)
@@ -366,8 +436,22 @@ Namespace SalonPOS.Forms
                 Return
             End If
 
+            If Not CanManageEmployees Then
+                MessageBox.Show("عفواً، لا تملك صلاحية إضافة أو تعديل بيانات الموظفين.", "صلاحية غير كافية", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
             Dim baseSal As Double = 0.0
-            Double.TryParse(txtEmpBaseSalary.Text, baseSal)
+            If Not CanViewSalaries Then
+                If _selectedEmpId > 0 Then
+                    Dim existing = _repo.GetEmployeeById(_selectedEmpId)
+                    If existing IsNot Nothing Then baseSal = existing.BaseSalary
+                Else
+                    baseSal = 0.0
+                End If
+            Else
+                Double.TryParse(txtEmpBaseSalary.Text, baseSal)
+            End If
 
             Dim comm As Double = 0.0
             Double.TryParse(txtEmpCommission.Text, comm)
@@ -401,7 +485,9 @@ Namespace SalonPOS.Forms
                 txtEmpName.Text = row.Cells("Name").Value.ToString()
                 txtEmpPhone.Text = If(row.Cells("Phone").Value IsNot Nothing, row.Cells("Phone").Value.ToString(), "")
                 cboEmpJobTitle.Text = If(row.Cells("JobTitle").Value IsNot Nothing, row.Cells("JobTitle").Value.ToString(), "مصفف / حلاق")
-                txtEmpBaseSalary.Text = Convert.ToDouble(row.Cells("BaseSalary").Value).ToString("N0")
+                If CanViewSalaries AndAlso dgvEmployees.Columns.Contains("BaseSalary") Then
+                    txtEmpBaseSalary.Text = Convert.ToDouble(row.Cells("BaseSalary").Value).ToString("0.##")
+                End If
                 txtEmpCommission.Text = Convert.ToDouble(row.Cells("CommissionRate").Value).ToString("N1")
                 txtEmpPin.Text = If(row.Cells("PinCode").Value IsNot Nothing, row.Cells("PinCode").Value.ToString(), "1234")
                 chkEmpActive.Checked = Convert.ToBoolean(row.Cells("IsActive").Value)
@@ -410,7 +496,7 @@ Namespace SalonPOS.Forms
                 Dim dt As DateTime
                 If DateTime.TryParse(hDate, dt) Then dtpHireDate.Value = dt
 
-                btnSaveEmp.Text = "✏️ تحديث الموظف"
+                btnSaveEmp.Text = "تحديث"
             End If
         End Sub
 
@@ -433,13 +519,21 @@ Namespace SalonPOS.Forms
 
             dgvEmployees.DataSource = employees
 
+            If Not CanViewSalaries AndAlso dgvEmployees.Columns.Contains("BaseSalary") Then
+                dgvEmployees.Columns("BaseSalary").Visible = False
+            End If
+
             Dim totalEmps = employees.Count
             Dim activeEmps = employees.FindAll(Function(x) x.IsActive).Count
-            Dim totalSalaries = 0.0
-            For Each e In employees
-                If e.IsActive Then totalSalaries += e.BaseSalary
-            Next
-            lblEmployeesSummary.Text = $"إجمالي الموظفين: {totalEmps}  |  النشطين: {activeEmps}  |  إجمالي الرواتب الأساسية: {totalSalaries:N0} ج.م"
+            If Not CanViewSalaries Then
+                lblEmployeesSummary.Text = $"إجمالي الموظفين: {totalEmps}  |  النشطين: {activeEmps}"
+            Else
+                Dim totalSalaries = 0.0
+                For Each e In employees
+                    If e.IsActive Then totalSalaries += e.BaseSalary
+                Next
+                lblEmployeesSummary.Text = $"إجمالي الموظفين: {totalEmps}  |  النشطين: {activeEmps}  |  إجمالي الرواتب الأساسية: {totalSalaries:N0} ج.م"
+            End If
         End Sub
 
         ' =========================================================================
@@ -471,7 +565,7 @@ Namespace SalonPOS.Forms
             btnMarkAllPresent = New Button With {
                 .Width = 220,
                 .Height = 38,
-                .Text = "⚡ تسجيل حضور الكل (حاضر)",
+                .Text = "تسجيل حضور الكل (حاضر)",
                 .Font = KufamFontManager.GetBold(11.5F),
                 .Margin = New Padding(10, 0, 10, 0)
             }
@@ -481,7 +575,7 @@ Namespace SalonPOS.Forms
             btnRefreshAttendance = New Button With {
                 .Width = 110,
                 .Height = 38,
-                .Text = "🔄 تحديث",
+                .Text = "تحديث",
                 .Font = KufamFontManager.GetSemiBold(11.0F)
             }
             UIStyleHelper.ApplyPillButton(btnRefreshAttendance, ThemeManager.SurfaceElevated, ThemeManager.TextColor, 50)
@@ -516,6 +610,7 @@ Namespace SalonPOS.Forms
             }
             UIStyleHelper.ApplyDataGridStyle(dgvAttendance)
             AddHandler dgvAttendance.CellContentClick, AddressOf OnAttendanceCellActionClicked
+            AddHandler dgvAttendance.CellDoubleClick, AddressOf OnAttendanceGridDoubleClicked
             AddHandler dgvAttendance.CellPainting, AddressOf OnAttendanceCellPainting
 
             pnlAttGrid.Controls.Add(dgvAttendance)
@@ -574,9 +669,19 @@ Namespace SalonPOS.Forms
                 .FlatStyle = FlatStyle.Flat
             }
 
+            Dim btnEditCol As New DataGridViewButtonColumn With {
+                .Name = "ColEditAttendance",
+                .HeaderText = "تعديل إداري",
+                .Text = "تعديل",
+                .UseColumnTextForButtonValue = True,
+                .FillWeight = 80,
+                .FlatStyle = FlatStyle.Flat
+            }
+
             dgvAttendance.Columns.Add(btnInCol)
             dgvAttendance.Columns.Add(btnOutCol)
             dgvAttendance.Columns.Add(btnAbsentCol)
+            dgvAttendance.Columns.Add(btnEditCol)
 
             dgvAttendance.DataSource = attList
 
@@ -592,7 +697,7 @@ Namespace SalonPOS.Forms
             If e.RowIndex < 0 Then Return
 
             Dim colName = dgvAttendance.Columns(e.ColumnIndex).Name
-            If colName = "ColCheckIn" OrElse colName = "ColCheckOut" OrElse colName = "ColAbsent" Then
+            If colName = "ColCheckIn" OrElse colName = "ColCheckOut" OrElse colName = "ColAbsent" OrElse colName = "ColEditAttendance" Then
                 e.PaintBackground(e.CellBounds, True)
 
                 Dim btnRect = New Rectangle(e.CellBounds.X + 4, e.CellBounds.Y + 4, e.CellBounds.Width - 8, e.CellBounds.Height - 8)
@@ -606,8 +711,12 @@ Namespace SalonPOS.Forms
                     btnText = "انصراف الآن"
                 ElseIf colName = "ColAbsent" Then
                     bgCol = ThemeManager.DangerColor
-                    fgCol = ThemeManager.TextColor
+                    fgCol = Color.White
                     btnText = "تسجيل غياب"
+                ElseIf colName = "ColEditAttendance" Then
+                    bgCol = ThemeManager.SurfaceElevated
+                    fgCol = ThemeManager.TextColor
+                    btnText = "تعديل"
                 End If
 
                 Using brBg As New SolidBrush(bgCol),
@@ -643,6 +752,17 @@ Namespace SalonPOS.Forms
             Dim selDate = dtpAttendanceDate.Value.ToString("yyyy-MM-dd")
 
             Dim colName = dgvAttendance.Columns(e.ColumnIndex).Name
+
+            If colName = "ColEditAttendance" Then
+                OpenAttendanceEditModal(empId, selDate, row.Cells("EmployeeName").Value.ToString())
+                Return
+            End If
+
+            If Not CanManageAttendance Then
+                MessageBox.Show("عفواً، لا تملك صلاحية تسجيل الحضور والانصراف.", "صلاحية غير كافية", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
             If colName = "ColCheckIn" Then
                 _repo.RecordQuickCheckIn(empId, selDate)
                 LoadAttendanceGrid()
@@ -660,6 +780,38 @@ Namespace SalonPOS.Forms
                 _repo.SaveAttendance(att)
                 LoadAttendanceGrid()
             End If
+        End Sub
+
+        Private Sub OnAttendanceGridDoubleClicked(sender As Object, e As DataGridViewCellEventArgs)
+            If e.RowIndex < 0 Then Return
+            Dim row = dgvAttendance.Rows(e.RowIndex)
+            Dim empId = Convert.ToInt32(row.Cells("EmployeeId").Value)
+            Dim selDate = dtpAttendanceDate.Value.ToString("yyyy-MM-dd")
+            OpenAttendanceEditModal(empId, selDate, row.Cells("EmployeeName").Value.ToString())
+        End Sub
+
+        Private Sub OpenAttendanceEditModal(empId As Integer, selDate As String, empName As String)
+            If Not CanEditAttendance Then
+                MessageBox.Show("عفواً، تعديل أوقات وساعات الحضور والانصراف السابقة متاح فقط لمدير النظام أو المشرف المسؤول.", "صلاحية خاصة بالمدير", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
+            Dim attList = _repo.GetAttendanceForDate(selDate)
+            Dim currentAtt = attList.Find(Function(x) x.EmployeeId = empId)
+            If currentAtt Is Nothing Then
+                currentAtt = New EmployeeAttendance With {
+                    .EmployeeId = empId,
+                    .EmployeeName = empName,
+                    .AttendanceDate = selDate,
+                    .Status = "لم يسجل"
+                }
+            End If
+
+            Using frm As New FrmAttendanceEditModal(currentAtt)
+                If frm.ShowDialog() = DialogResult.OK Then
+                    LoadAttendanceGrid()
+                End If
+            End Using
         End Sub
 
         Private Sub OnMarkAllPresentClicked(sender As Object, e As EventArgs)
@@ -682,89 +834,152 @@ Namespace SalonPOS.Forms
             ' Entry Form Card (Top)
             Dim grpAdvForm As New Panel With {
                 .Dock = DockStyle.Top,
-                .Height = 115,
+                .Height = 135,
                 .BackColor = ThemeManager.Surface,
-                .Padding = New Padding(14, 10, 14, 10),
+                .Padding = New Padding(16, 10, 16, 12),
                 .Margin = New Padding(0, 0, 0, 10)
             }
 
             Dim lblAdvTitle As New Label With {
                 .Dock = DockStyle.Top,
-                .Height = 26,
-                .Text = "💵 صرف وتسجيل سلفة جديدة لموظف:",
+                .Height = 28,
+                .Text = "صرف وتسجيل سلفة جديدة لموظف:",
                 .Font = KufamFontManager.GetBold(12.0F),
                 .ForeColor = ThemeManager.AmberGlow,
-                .TextAlign = ContentAlignment.MiddleRight
+                .TextAlign = ContentAlignment.MiddleLeft
             }
-            grpAdvForm.Controls.Add(lblAdvTitle)
 
-            Dim flowAdv As New FlowLayoutPanel With {
-                .Dock = DockStyle.Fill,
+            ' TableLayout for perfect alignment and zero clipping
+            Dim tblAdv As New TableLayoutPanel With {
+                .Dock = DockStyle.Top,
+                .Height = 76,
+                .ColumnCount = 6,
+                .RowCount = 2,
                 .RightToLeft = RightToLeft.Yes,
-                .FlowDirection = FlowDirection.LeftToRight,
-                .Padding = New Padding(0, 4, 0, 0),
-                .WrapContents = False
+                .Padding = New Padding(0, 4, 0, 0)
             }
+            tblAdv.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 16.0F)) ' Type: Advance vs Penalty
+            tblAdv.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 18.0F)) ' Employee
+            tblAdv.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 15.0F)) ' Date
+            tblAdv.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 12.0F)) ' Amount
+            tblAdv.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 21.0F)) ' Notes
+            tblAdv.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 18.0F)) ' Action Button
+            tblAdv.RowStyles.Add(New RowStyle(SizeType.Absolute, 26.0F))      ' Labels
+            tblAdv.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F))      ' Controls
 
-            ' Employee
-            Dim pnlE As New Panel With {.Width = 180, .Height = 55}
-            pnlE.Controls.Add(New Label With {.Text = "الموظف:", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight})
-            cboAdvEmployee = New ComboBox With {.Dock = DockStyle.Top, .Font = KufamFontManager.GetRegular(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
-            pnlE.Controls.Add(cboAdvEmployee)
+            ' Row 0: Labels
+            Dim lblType As New Label With {.Text = "نوع العملية:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft}
+            Dim lblE As New Label With {.Text = "الموظف:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft}
+            Dim lblD As New Label With {.Text = "التاريخ:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft}
+            Dim lblA As New Label With {.Text = "المبلغ (ج.م):", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft}
+            Dim lblN As New Label With {.Text = "البيان / ملاحظات:", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetBold(10.0F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleLeft}
+            chkAdvAsExpense = New CheckBox With {.Text = "صرف نقدي من الدرج", .Dock = DockStyle.Fill, .Font = KufamFontManager.GetSemiBold(9.0F), .ForeColor = ThemeManager.TextColor, .Checked = True}
 
-            ' Date
-            Dim pnlD As New Panel With {.Width = 140, .Height = 55, .Margin = New Padding(8, 0, 8, 0)}
-            pnlD.Controls.Add(New Label With {.Text = "تاريخ السلفة:", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight})
-            dtpAdvDate = New DateTimePicker With {.Dock = DockStyle.Top, .Font = KufamFontManager.GetRegular(10.5F), .Format = DateTimePickerFormat.Short, .Value = DateTime.Today}
-            pnlD.Controls.Add(dtpAdvDate)
+            tblAdv.Controls.Add(lblType, 0, 0)
+            tblAdv.Controls.Add(lblE, 1, 0)
+            tblAdv.Controls.Add(lblD, 2, 0)
+            tblAdv.Controls.Add(lblA, 3, 0)
+            tblAdv.Controls.Add(lblN, 4, 0)
+            tblAdv.Controls.Add(chkAdvAsExpense, 5, 0)
 
-            ' Amount
-            Dim pnlA As New Panel With {.Width = 120, .Height = 55, .Margin = New Padding(8, 0, 8, 0)}
-            pnlA.Controls.Add(New Label With {.Text = "المبلغ (ج.م):", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight})
-            txtAdvAmount = New TextBox With {.Dock = DockStyle.Top, .Font = KufamFontManager.GetBold(11.0F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .Text = "200", .RightToLeft = RightToLeft.Yes}
-            pnlA.Controls.Add(txtAdvAmount)
+            ' Row 1: Inputs
+            ' 0. Type Dropdown
+            Dim pnlTypeWrapper As New Panel With {.Dock = DockStyle.Fill, .Height = 36, .Padding = New Padding(4, 5, 4, 4)}
+            UIStyleHelper.ApplyPillContainerStyle(pnlTypeWrapper, 8)
+            cboAdvType = New ComboBox With {
+                .Dock = DockStyle.Fill,
+                .Font = KufamFontManager.GetRegular(10.0F),
+                .BackColor = ThemeManager.Surface,
+                .ForeColor = ThemeManager.TextColor,
+                .DropDownStyle = ComboBoxStyle.DropDownList,
+                .FlatStyle = FlatStyle.Flat,
+                .RightToLeft = RightToLeft.Yes
+            }
+            cboAdvType.Items.AddRange(New String() {"سلفة نقدية", "خصم / جزاء إداري"})
+            cboAdvType.SelectedIndex = 0
+            AddHandler cboAdvType.SelectedIndexChanged, Sub()
+                If cboAdvType.SelectedIndex = 1 Then
+                    ' Penalty / Deduction mode
+                    chkAdvAsExpense.Checked = False
+                    chkAdvAsExpense.Enabled = False
+                    btnSaveAdv.Text = "تسجيل الخصم"
+                    txtAdvNotes.Text = "خصم / جزاء إداري على الراتب"
+                    lblAdvTitle.Text = "تسجيل خصم أو جزاء مالي على موظف (يُخصم من الراتب):"
+                Else
+                    ' Cash advance mode
+                    chkAdvAsExpense.Enabled = True
+                    chkAdvAsExpense.Checked = True
+                    btnSaveAdv.Text = "صرف السلفة"
+                    txtAdvNotes.Text = "سلفة على حساب الراتب"
+                    lblAdvTitle.Text = "صرف وتسجيل سلفة جديدة لموظف:"
+                End If
+            End Sub
+            pnlTypeWrapper.Controls.Add(cboAdvType)
+            tblAdv.Controls.Add(pnlTypeWrapper, 0, 1)
 
-            ' Notes
-            Dim pnlN As New Panel With {.Width = 230, .Height = 55, .Margin = New Padding(8, 0, 8, 0)}
-            pnlN.Controls.Add(New Label With {.Text = "البيان / ملاحظات:", .Dock = DockStyle.Top, .Height = 22, .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .TextAlign = ContentAlignment.MiddleRight})
-            txtAdvNotes = New TextBox With {.Dock = DockStyle.Top, .Font = KufamFontManager.GetRegular(10.5F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .BorderStyle = BorderStyle.FixedSingle, .Text = "سلفة على حساب الراتب", .RightToLeft = RightToLeft.Yes}
-            pnlN.Controls.Add(txtAdvNotes)
+            ' 1. Employee Dropdown with container
+            Dim pnlCboWrapper As New Panel With {.Dock = DockStyle.Fill, .Height = 36, .Padding = New Padding(4, 5, 4, 4)}
+            UIStyleHelper.ApplyPillContainerStyle(pnlCboWrapper, 8)
+            cboAdvEmployee = New ComboBox With {
+                .Dock = DockStyle.Fill,
+                .Font = KufamFontManager.GetRegular(10.0F),
+                .BackColor = ThemeManager.Surface,
+                .ForeColor = ThemeManager.TextColor,
+                .DropDownStyle = ComboBoxStyle.DropDownList,
+                .FlatStyle = FlatStyle.Flat,
+                .RightToLeft = RightToLeft.Yes
+            }
+            pnlCboWrapper.Controls.Add(cboAdvEmployee)
+            tblAdv.Controls.Add(pnlCboWrapper, 1, 1)
 
-            ' Checkbox & Save Button
-            Dim pnlBtn As New FlowLayoutPanel With {.Width = 330, .Height = 55, .FlowDirection = FlowDirection.LeftToRight, .RightToLeft = RightToLeft.Yes, .Margin = New Padding(8, 0, 0, 0)}
-            chkAdvAsExpense = New CheckBox With {.Text = "تسجيل كمصروف من درج الكاشير", .Font = KufamFontManager.GetSemiBold(10.5F), .ForeColor = ThemeManager.TextColor, .Checked = True, .Width = 240, .Height = 22}
-            btnSaveAdv = New Button With {.Width = 150, .Height = 36, .Text = "💵 صرف السلفة", .Font = KufamFontManager.GetBold(11.0F)}
-            UIStyleHelper.ApplyPillButton(btnSaveAdv, ThemeManager.Accent, ThemeManager.TextDarkOnAccent, 50)
+            ' 2. Date Picker
+            dtpAdvDate = New ZexDatePicker With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Value = DateTime.Today}
+            tblAdv.Controls.Add(dtpAdvDate, 2, 1)
+
+            ' 3. Amount Box
+            txtAdvAmount = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Text = "200", .Placeholder = "200"}
+            tblAdv.Controls.Add(txtAdvAmount, 3, 1)
+
+            ' 4. Notes Box
+            txtAdvNotes = New ZexInputBox With {.Dock = DockStyle.Fill, .Height = 40, .CornerRadius = 10, .Text = "سلفة على حساب الراتب", .Placeholder = "ملاحظات..."}
+            tblAdv.Controls.Add(txtAdvNotes, 4, 1)
+
+            ' 5. Save Button
+            btnSaveAdv = New Button With {.Dock = DockStyle.Fill, .Height = 40, .Text = "صرف السلفة", .Font = KufamFontManager.GetBold(10.5F)}
+            UIStyleHelper.ApplyPillButton(btnSaveAdv, ThemeManager.Accent, Color.White, 50)
             AddHandler btnSaveAdv.Click, AddressOf OnSaveAdvanceClicked
+            tblAdv.Controls.Add(btnSaveAdv, 5, 1)
 
-            pnlBtn.Controls.Add(chkAdvAsExpense)
-            pnlBtn.Controls.Add(btnSaveAdv)
-
-            flowAdv.Controls.Add(pnlE)
-            flowAdv.Controls.Add(pnlD)
-            flowAdv.Controls.Add(pnlA)
-            flowAdv.Controls.Add(pnlN)
-            flowAdv.Controls.Add(pnlBtn)
-            grpAdvForm.Controls.Add(flowAdv)
+            grpAdvForm.Controls.Add(tblAdv)
+            grpAdvForm.Controls.Add(lblAdvTitle)
+            tblAdv.BringToFront()
 
             ' Filter & Grid Container
             Dim pnlAdvGrid As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(0, 10, 0, 0), .BackColor = Color.Transparent}
 
-            Dim pnlFilter As New Panel With {.Dock = DockStyle.Top, .Height = 48, .BackColor = ThemeManager.Surface, .Padding = New Padding(10, 8, 10, 8)}
+            Dim pnlFilter As New Panel With {.Dock = DockStyle.Top, .Height = 52, .BackColor = ThemeManager.Surface, .Padding = New Padding(14, 8, 14, 8)}
             Dim flowFilter As New FlowLayoutPanel With {.Dock = DockStyle.Fill, .RightToLeft = RightToLeft.Yes, .FlowDirection = FlowDirection.LeftToRight}
 
-            flowFilter.Controls.Add(New Label With {.Text = "فلترة حسب الموظف:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 130, .TextAlign = ContentAlignment.MiddleRight})
-            cboFilterAdvEmployee = New ComboBox With {.Width = 170, .Font = KufamFontManager.GetRegular(10.5F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
+            Dim lblFilterEmp = New Label With {.Text = "فلترة حسب الموظف:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 140, .Height = 34, .TextAlign = ContentAlignment.MiddleRight}
+            Dim pnlFilterEmpWrapper As New Panel With {.Width = 180, .Height = 34, .Padding = New Padding(4, 5, 4, 4), .Margin = New Padding(4, 0, 14, 0)}
+            UIStyleHelper.ApplyPillContainerStyle(pnlFilterEmpWrapper, 8)
+            cboFilterAdvEmployee = New ComboBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(10.0F), .BackColor = ThemeManager.Surface, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
             AddHandler cboFilterAdvEmployee.SelectedIndexChanged, Sub() LoadAdvancesData()
+            pnlFilterEmpWrapper.Controls.Add(cboFilterAdvEmployee)
 
-            flowFilter.Controls.Add(cboFilterAdvEmployee)
-            flowFilter.Controls.Add(New Label With {.Text = "الحالة:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 60, .TextAlign = ContentAlignment.MiddleRight})
-            cboFilterAdvStatus = New ComboBox With {.Width = 150, .Font = KufamFontManager.GetRegular(10.5F), .BackColor = ThemeManager.SurfaceElevated, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
+            Dim lblFilterStatus = New Label With {.Text = "الحالة:", .Font = KufamFontManager.GetBold(10.5F), .ForeColor = ThemeManager.TextColor, .Width = 55, .Height = 34, .TextAlign = ContentAlignment.MiddleRight}
+            Dim pnlFilterStatusWrapper As New Panel With {.Width = 170, .Height = 34, .Padding = New Padding(4, 5, 4, 4), .Margin = New Padding(4, 0, 14, 0)}
+            UIStyleHelper.ApplyPillContainerStyle(pnlFilterStatusWrapper, 8)
+            cboFilterAdvStatus = New ComboBox With {.Dock = DockStyle.Fill, .Font = KufamFontManager.GetRegular(10.0F), .BackColor = ThemeManager.Surface, .ForeColor = ThemeManager.TextColor, .DropDownStyle = ComboBoxStyle.DropDownList, .FlatStyle = FlatStyle.Flat, .RightToLeft = RightToLeft.Yes}
             cboFilterAdvStatus.Items.AddRange(New String() {"الكل", "سلف معلقة (لم تخصم)", "سلف تم خصمها"})
             cboFilterAdvStatus.SelectedIndex = 1 ' Default pending
             AddHandler cboFilterAdvStatus.SelectedIndexChanged, Sub() LoadAdvancesData()
+            pnlFilterStatusWrapper.Controls.Add(cboFilterAdvStatus)
 
-            flowFilter.Controls.Add(cboFilterAdvStatus)
+            flowFilter.Controls.Add(lblFilterEmp)
+            flowFilter.Controls.Add(pnlFilterEmpWrapper)
+            flowFilter.Controls.Add(lblFilterStatus)
+            flowFilter.Controls.Add(pnlFilterStatusWrapper)
             pnlFilter.Controls.Add(flowFilter)
 
             lblAdvancesSummary = New Label With {
@@ -890,7 +1105,7 @@ Namespace SalonPOS.Forms
                     totalPending += adv.Amount
                     dgvAdvances.Rows(i).Cells("StatusStr").Value = "⏳ معلقة (لم تخصم)"
                 Else
-                    dgvAdvances.Rows(i).Cells("StatusStr").Value = "✓ تم الخصم من الراتب"
+                    dgvAdvances.Rows(i).Cells("StatusStr").Value = "تم الخصم من الراتب"
                 End If
             Next
 
@@ -905,20 +1120,25 @@ Namespace SalonPOS.Forms
 
             Dim amount As Double = 0.0
             If Not Double.TryParse(txtAdvAmount.Text, amount) OrElse amount <= 0 Then
-                MessageBox.Show("يرجى إدخال مبلغ سلفة صحيح أكبر من صفر.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show("يرجى إدخال مبلغ صحيح أكبر من صفر.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 txtAdvAmount.Focus()
                 Return
             End If
 
             Dim selectedEmp = CType(cboAdvEmployee.SelectedItem, Employee)
             Dim advDate = dtpAdvDate.Value.ToString("yyyy-MM-dd")
+            Dim isPenalty As Boolean = (cboAdvType IsNot Nothing AndAlso cboAdvType.SelectedIndex = 1)
+            Dim userNotes = txtAdvNotes.Text.Trim()
+            If isPenalty AndAlso Not userNotes.StartsWith("[خصم/جزاء]") Then
+                userNotes = "[خصم/جزاء] " & userNotes
+            End If
 
             Dim adv As New EmployeeAdvance With {
                 .EmployeeId = selectedEmp.Id,
                 .EmployeeName = selectedEmp.Name,
                 .AdvanceDate = advDate,
                 .Amount = amount,
-                .Notes = txtAdvNotes.Text.Trim(),
+                .Notes = userNotes,
                 .IsDeducted = False
             }
 
@@ -928,12 +1148,18 @@ Namespace SalonPOS.Forms
 
                 _repo.SaveAdvance(adv, createExpense:=chkAdvAsExpense.Checked, currentShiftId:=shiftId, currentUserId:=userId)
 
-                MessageBox.Show($"تم تسجيل وصرف سلفة بقيمة {amount:N0} ج.م للموظف ({selectedEmp.Name}) بنجاح!", "نجاح الصرف", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                If isPenalty Then
+                    MessageBox.Show($"تم تسجيل خصم/جزاء إداري بقيمة {amount:N0} ج.م على الموظف ({selectedEmp.Name}) بنجاح!" & vbCrLf & "سيتم خصمه تلقائياً عند اعتماد واحتساب راتب الشهر في مسير الرواتب.", "تم تسجيل الخصم", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    txtAdvNotes.Text = "خصم / جزاء إداري على الراتب"
+                Else
+                    MessageBox.Show($"تم تسجيل وصرف سلفة بقيمة {amount:N0} ج.م للموظف ({selectedEmp.Name}) بنجاح!", "نجاح الصرف", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    txtAdvNotes.Text = "سلفة على حساب الراتب"
+                End If
+
                 txtAdvAmount.Text = "200"
-                txtAdvNotes.Text = "سلفة على حساب الراتب"
                 LoadAdvancesData()
             Catch ex As Exception
-                MessageBox.Show($"تعذر تسجيل السلفة: {ex.Message}", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show($"تعذر تسجيل العملية: {ex.Message}", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
 
@@ -993,7 +1219,7 @@ Namespace SalonPOS.Forms
             btnCalcPayroll = New Button With {
                 .Width = 220,
                 .Height = 38,
-                .Text = "📊 احتساب مسير رواتب الشهر",
+                .Text = "احتساب مسير رواتب الشهر",
                 .Font = KufamFontManager.GetBold(11.5F),
                 .Margin = New Padding(12, 0, 12, 0)
             }
@@ -1052,7 +1278,7 @@ Namespace SalonPOS.Forms
                 .Font = KufamFontManager.GetBold(11.5F),
                 .ForeColor = ThemeManager.AmberGlow,
                 .TextAlign = ContentAlignment.MiddleRight,
-                .Text = "📋 سجل الرواتب والمستحقات المعتمدة والمصروفة لهذا الشهر:"
+                .Text = "سجل الرواتب والمستحقات المعتمدة والمصروفة لهذا الشهر:"
             }
 
             dgvPaidHistory = New DataGridView With {
@@ -1268,6 +1494,32 @@ Namespace SalonPOS.Forms
             End If
         End Sub
 
-    End Class
+    
+        Private Sub OnDeleteEmployeeClicked(sender As Object, e As EventArgs)
+            If Not CanManageEmployees Then
+                MessageBox.Show("عفواً، لا تملك صلاحية حذف موظف من الكادر.", "صلاحية غير كافية", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
+            If _selectedEmpId <= 0 Then
+                MessageBox.Show("يرجى تحديد موظف من الجدول لحذفه أولاً.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+
+            Dim empName = txtEmpName.Text.Trim()
+            Dim res = MessageBox.Show($"هل أنت متأكد من رغبتك في حذف الموظف '{empName}'؟", "تأكيد حذف موظف", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
+            If res = DialogResult.Yes Then
+                Try
+                    _repo.DeleteEmployee(_selectedEmpId)
+                    MessageBox.Show("تم حذف الموظف بنجاح.", "تم الحذف", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    ClearEmployeeForm(Nothing, EventArgs.Empty)
+                    LoadEmployeesGrid()
+                Catch ex As Exception
+                    MessageBox.Show("حدث خطأ أثناء حذف الموظف: " & ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                End Try
+            End If
+        End Sub
+
+End Class
 
 End Namespace

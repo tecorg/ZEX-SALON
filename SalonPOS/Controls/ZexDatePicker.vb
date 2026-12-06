@@ -153,7 +153,7 @@ Namespace SalonPOS.Controls
 
             Using path = GetRoundedPath(drawRect, rad)
                 ' Fill Translucent Background
-                Using brFill As New SolidBrush(Color.FromArgb(200, 22, 22, 26))
+                Using brFill As New SolidBrush(ThemeManager.Surface)
                     g.FillPath(brFill, path)
                 End Using
 
@@ -180,7 +180,7 @@ Namespace SalonPOS.Controls
                     End Using
 
                 Else
-                    Using pNormal As New Pen(Color.FromArgb(60, 60, 68), 1.0F)
+                    Using pNormal As New Pen(ThemeManager.BorderColor, 1.0F)
                         g.DrawPath(pNormal, path)
                     End Using
                 End If

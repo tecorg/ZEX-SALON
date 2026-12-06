@@ -212,11 +212,126 @@ Namespace SalonPOS.Data.Repositories
                     cmd.Parameters.AddWithValue("@created", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))
                     cmd.ExecuteNonQuery()
                 End Using
+                ' المصروف خارج من درج الوردية: المتوقع = الافتتاحي + كاش المبيعات − المصروفات
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "UPDATE Shifts SET TotalExpenses = TotalExpenses + @a WHERE Id = @s AND Status = 'OPEN';"
+                    cmd.Parameters.AddWithValue("@a", exp.Amount)
+                    cmd.Parameters.AddWithValue("@s", exp.ShiftId)
+                    cmd.ExecuteNonQuery()
+                End Using
             End Using
         End Sub
+
+        Public Sub DeleteExpense(id As Integer)
+            ' مصروف اترفع لـ ZEX أونلاين مايتمسحش من هنا: الحسابات أونلاين لازم تتعكس من هناك
+            If SalonPOS.Sync.ZexSyncService.IsExpenseSynced(id) Then
+                Throw New InvalidOperationException("المصروف ده اترفع لـ ZEX أونلاين؛ اعكسه من هناك بدل ما تمسحه من الجهاز.")
+            End If
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "UPDATE Shifts SET TotalExpenses = MAX(0, TotalExpenses - (SELECT Amount FROM Expenses WHERE Id = @id)) WHERE Status = 'OPEN' AND Id = (SELECT ShiftId FROM Expenses WHERE Id = @id);"
+                    cmd.Parameters.AddWithValue("@id", id)
+                    cmd.ExecuteNonQuery()
+                End Using
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "DELETE FROM Expenses WHERE Id = @id;"
+                    cmd.Parameters.AddWithValue("@id", id)
+                    cmd.ExecuteNonQuery()
+                End Using
+            End Using
+        End Sub
+
+        Public Function GetAllCategories(Optional activeOnly As Boolean = False) As List(Of ExpenseCategory)
+            Dim list As New List(Of ExpenseCategory)()
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    Dim sql As String = "SELECT Id, Name, DisplayOrder, IsActive, CreatedAt FROM ExpenseCategories "
+                    If activeOnly Then sql &= "WHERE IsActive = 1 "
+                    sql &= "ORDER BY DisplayOrder ASC, Name ASC;"
+                    cmd.CommandText = sql
+                    Using reader = cmd.ExecuteReader()
+                        While reader.Read()
+                            list.Add(New ExpenseCategory With {
+                                .Id = Convert.ToInt32(reader("Id")),
+                                .Name = reader("Name").ToString(),
+                                .DisplayOrder = Convert.ToInt32(reader("DisplayOrder")),
+                                .IsActive = DbConnectionFactory.ToBool(reader("IsActive")),
+                                .CreatedAt = Convert.ToDateTime(reader("CreatedAt"))
+                            })
+                        End While
+                    End Using
+                End Using
+            End Using
+            Return list
+        End Function
+
+        Public Function GetActiveCategoryNames() As List(Of String)
+            Dim list As New List(Of String)()
+            Dim cats = GetAllCategories(activeOnly:=True)
+            For Each c In cats
+                If Not String.IsNullOrWhiteSpace(c.Name) Then list.Add(c.Name)
+            Next
+            Return list
+        End Function
+
+        Public Function SaveCategory(cat As ExpenseCategory) As Integer
+            If cat Is Nothing OrElse String.IsNullOrWhiteSpace(cat.Name) Then Return 0
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    If cat.Id = 0 Then
+                        cmd.CommandText = "INSERT INTO ExpenseCategories (Name, DisplayOrder, IsActive, CreatedAt) VALUES (@n, @o, @a, @c); SELECT last_insert_rowid();"
+                    Else
+                        cmd.CommandText = "UPDATE ExpenseCategories SET Name = @n, DisplayOrder = @o, IsActive = @a WHERE Id = @id;"
+                        cmd.Parameters.AddWithValue("@id", cat.Id)
+                    End If
+                    cmd.Parameters.AddWithValue("@n", cat.Name.Trim())
+                    cmd.Parameters.AddWithValue("@o", cat.DisplayOrder)
+                    cmd.Parameters.AddWithValue("@a", If(cat.IsActive, 1, 0))
+                    cmd.Parameters.AddWithValue("@c", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))
+                    If cat.Id = 0 Then
+                        cat.Id = Convert.ToInt32(cmd.ExecuteScalar())
+                    Else
+                        cmd.ExecuteNonQuery()
+                    End If
+                    Return cat.Id
+                End Using
+            End Using
+        End Function
+
+        Public Function DeleteCategory(id As Integer) As Boolean
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    ' Check if used in Expenses
+                    cmd.CommandText = "SELECT COUNT(*) FROM Expenses WHERE Category = (SELECT Name FROM ExpenseCategories WHERE Id = @id);"
+                    cmd.Parameters.AddWithValue("@id", id)
+                    Dim count As Long = Convert.ToInt64(cmd.ExecuteScalar())
+                    If count > 0 Then
+                        ' Soft-delete (deactivate) so historical records are intact
+                        cmd.CommandText = "UPDATE ExpenseCategories SET IsActive = 0 WHERE Id = @id;"
+                        cmd.ExecuteNonQuery()
+                        Return False ' Indicates deactivated
+                    Else
+                        ' Hard delete
+                        cmd.CommandText = "DELETE FROM ExpenseCategories WHERE Id = @id;"
+                        cmd.ExecuteNonQuery()
+                        Return True
+                    End If
+                End Using
+            End Using
+        End Function
     End Class
 
     Public Class UserRepository
+
+        Public Sub ResetAdminPassword(Optional newPassword As String = "01096060003")
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "UPDATE Users SET PasswordHash = @p WHERE Username = 'admin' OR Role = 'ADMIN';"
+                    cmd.Parameters.AddWithValue("@p", Helpers.SecurityHelper.HashPassword(newPassword))
+                    cmd.ExecuteNonQuery()
+                End Using
+            End Using
+        End Sub
 
         Public Function Authenticate(username As String, password As String) As User
             Using conn = DbConnectionFactory.CreateConnection()

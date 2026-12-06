@@ -19,7 +19,7 @@ Namespace SalonPOS.Controls
         Private WithEvents _innerBox As TextBox
         Private _isHovered As Boolean = False
         Private _isFocused As Boolean = False
-        Private _cornerRadius As Integer = 50
+        Private _cornerRadius As Integer = 10
         Private _placeholder As String = ""
         Private _glowColor As Color = Color.FromArgb(230, 81, 0)
         Private _amberColor As Color = Color.FromArgb(255, 184, 77)
@@ -36,7 +36,7 @@ Namespace SalonPOS.Controls
         Public Sub New()
             SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.UserPaint Or ControlStyles.OptimizedDoubleBuffer Or ControlStyles.ResizeRedraw, True)
             Me.DoubleBuffered = True
-            Me.Height = 38
+            Me.Height = 40
             Me.Width = 200
             Me.BackColor = Color.Transparent
             Me.RightToLeft = RightToLeft.Yes
@@ -44,11 +44,11 @@ Namespace SalonPOS.Controls
 
             _innerBox = New TextBox With {
                 .BorderStyle = BorderStyle.None,
-                .BackColor = Color.FromArgb(28, 28, 32),
-                .ForeColor = Color.FromArgb(245, 242, 235),
-                .Font = KufamFontManager.GetRegular(11.0F),
+                .BackColor = ThemeManager.Surface,
+                .ForeColor = ThemeManager.TextColor,
+                .Font = KufamFontManager.GetRegular(10.5F),
                 .RightToLeft = RightToLeft.Yes,
-                .TextAlign = HorizontalAlignment.Right,
+                .TextAlign = HorizontalAlignment.Left,
                 .Dock = DockStyle.Fill
             }
 
@@ -58,6 +58,7 @@ Namespace SalonPOS.Controls
             AddHandler _innerBox.LostFocus, AddressOf OnInnerLostFocus
             AddHandler _innerBox.TextChanged, AddressOf OnInnerTextChanged
             AddHandler _innerBox.KeyDown, AddressOf OnInnerKeyDown
+            AddHandler _innerBox.KeyPress, AddressOf OnInnerKeyPress
             AddHandler _innerBox.HandleCreated, AddressOf OnInnerHandleCreated
 
             Me.Controls.Add(_innerBox)
@@ -89,7 +90,7 @@ Namespace SalonPOS.Controls
                 Return _innerBox.Text
             End Get
             Set(value As String)
-                _innerBox.Text = value
+                _innerBox.Text = ConvertToArabicIndicToWestern(value)
                 Me.Invalidate()
             End Set
         End Property
@@ -168,7 +169,17 @@ Namespace SalonPOS.Controls
             Me.Invalidate()
         End Sub
 
+        Private _isNormalizing As Boolean = False
         Private Sub OnInnerTextChanged(sender As Object, e As EventArgs)
+            If _isNormalizing Then Return
+            Dim norm = ConvertToArabicIndicToWestern(_innerBox.Text)
+            If norm <> _innerBox.Text Then
+                _isNormalizing = True
+                Dim sel = _innerBox.SelectionStart
+                _innerBox.Text = norm
+                _innerBox.SelectionStart = Math.Min(sel, _innerBox.Text.Length)
+                _isNormalizing = False
+            End If
             RaiseEvent InputTextChanged(Me, EventArgs.Empty)
             Me.Invalidate()
         End Sub
@@ -180,10 +191,10 @@ Namespace SalonPOS.Controls
         Protected Overrides Sub OnResize(e As EventArgs)
             MyBase.OnResize(e)
             If _innerBox Is Nothing Then Return
-            ' Maintain a well-proportioned horizontal inner padding so text doesn't touch the curved edges
-            Dim hPad = Math.Min(16, Math.Max(10, Me.Height \ 3))
-            Dim vPad = Math.Max(2, (Me.Height - _innerBox.PreferredHeight) \ 2)
-            Me.Padding = New Padding(hPad, vPad, hPad, vPad)
+            ' Maintain balanced horizontal & vertical inner padding so Arabic text is centered and never clipped
+            Dim hPad = Math.Min(14, Math.Max(10, Me.Height \ 3))
+            Dim vPad = Math.Max(4, (Me.Height - _innerBox.PreferredHeight) \ 2)
+            Me.Padding = New Padding(hPad, vPad, hPad, Math.Max(3, vPad - 1))
             Me.Invalidate()
         End Sub
 
@@ -199,7 +210,7 @@ Namespace SalonPOS.Controls
 
             Using path = GetRoundedPath(drawRect, rad)
                 ' 1. Clear visible surface background (so box stands out clearly against dark form)
-                Using brFill As New SolidBrush(Color.FromArgb(28, 28, 32))
+                Using brFill As New SolidBrush(ThemeManager.Surface)
                     g.FillPath(brFill, path)
                 End Using
 
@@ -224,7 +235,7 @@ Namespace SalonPOS.Controls
 
                 Else
                     ' الوضع الطبيعي: ستروك مرئي وواضح
-                    Using pNormal As New Pen(Color.FromArgb(75, 75, 82), 1.0F)
+                    Using pNormal As New Pen(ThemeManager.BorderColor, 1.0F)
                         g.DrawPath(pNormal, path)
                     End Using
                 End If
@@ -245,6 +256,32 @@ Namespace SalonPOS.Controls
             Return path
         End Function
 
-    End Class
+    
+        Public Shared Function ConvertToArabicIndicToWestern(input As String) As String
+            If String.IsNullOrEmpty(input) Then Return input
+            Dim sb As New System.Text.StringBuilder(input.Length)
+            For Each ch In input
+                If ch >= ChrW(&H0660) AndAlso ch <= ChrW(&H0669) Then
+                    sb.Append(ChrW(AscW("0"c) + (AscW(ch) - &H0660)))
+                ElseIf ch >= ChrW(&H06F0) AndAlso ch <= ChrW(&H06F9) Then
+                    sb.Append(ChrW(AscW("0"c) + (AscW(ch) - &H06F0)))
+                Else
+                    sb.Append(ch)
+                End If
+            Next
+            Return sb.ToString()
+        End Function
+
+
+        Private Sub OnInnerKeyPress(sender As Object, e As KeyPressEventArgs)
+            Dim ch = e.KeyChar
+            If ch >= ChrW(&H0660) AndAlso ch <= ChrW(&H0669) Then
+                e.KeyChar = ChrW(AscW("0"c) + (AscW(ch) - &H0660))
+            ElseIf ch >= ChrW(&H06F0) AndAlso ch <= ChrW(&H06F9) Then
+                e.KeyChar = ChrW(AscW("0"c) + (AscW(ch) - &H06F0))
+            End If
+        End Sub
+
+End Class
 
 End Namespace

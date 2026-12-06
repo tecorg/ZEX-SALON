@@ -97,15 +97,12 @@ Namespace SalonPOS.Controls
 
             Dim rect As New Rectangle(0, 0, Me.Width, Me.Height)
 
-            ' 1. Draw 9-slice service card surface (service_card.png insets: 28)
-            Dim cardSurface As Bitmap = ZexAssetManager.GetSurface("service_card")
-            If cardSurface IsNot Nothing Then
-                ZexAssetManager.Draw9Slice(g, cardSurface, rect, ZexAssetManager.InsetServiceCard)
-            Else
-                Using br As New SolidBrush(ThemeManager.Surface)
-                    g.FillRectangle(br, rect)
+            ' 1. Draw rounded luxury card surface
+            Using br As New SolidBrush(ThemeManager.Surface)
+                Using pth = UIStyleHelper.GetRoundedPath(New Rectangle(1, 1, Me.Width - 2, Me.Height - 2), 16)
+                    g.FillPath(br, pth)
                 End Using
-            End If
+            End Using
 
             ' 2. Draw card_bottom_mask glow when hovered
             If _isHovered Then

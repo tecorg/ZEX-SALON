@@ -87,7 +87,7 @@ Namespace SalonPOS.Services
 
             ' 2. Execute Reset SQL inside transaction
             Using conn = DbConnectionFactory.CreateConnection()
-                conn.Open()
+                If conn.State <> ConnectionState.Open Then conn.Open()
                 Using trans = conn.BeginTransaction()
                     Try
                         Using cmd = conn.CreateCommand()
@@ -112,7 +112,10 @@ DELETE FROM sqlite_sequence WHERE name IN ('Sales', 'SaleItems', 'SaleItemExtras
                         End Using
                         trans.Commit()
                     Catch
-                        trans.Rollback()
+                        Try
+                            trans.Rollback()
+                        Catch
+                        End Try
                         Throw
                     End Try
                 End Using

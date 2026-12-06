@@ -23,7 +23,7 @@ Namespace SalonPOS.Data
             Dim conn As New SQLiteConnection(GetConnectionString())
             conn.Open()
             Using cmd = conn.CreateCommand()
-                cmd.CommandText = "PRAGMA foreign_keys = ON;"
+                cmd.CommandText = "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 8000;" ' المزامنة بتكتب في الخلفية: أي كتابة تانية تستنى بدل «database is locked»
                 cmd.ExecuteNonQuery()
             End Using
             Return conn

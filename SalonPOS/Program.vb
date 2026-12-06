@@ -30,6 +30,12 @@ Namespace SalonPOS
                 ' 2. Perform daily automatic database backup
                 BackupService.PerformDailyAutoBackup()
 
+                ' مزامنة ZEX أونلاين في الخلفية (البيع مابيستناش النت)
+                Try
+                    SalonPOS.Sync.ZexSyncService.Start()
+                Catch
+                End Try
+
                 ' 3. Validate License
                 Dim licResult = LicenseValidator.ValidateCurrentLicense()
                 If licResult.Status <> LicenseStatus.ACTIVE Then

@@ -1646,7 +1646,21 @@
                     currentSession = {
                         chairId: chair.id,
                         id: res.id,
-                        items: res.items || [],
+                        items: (res.items || []).map(it => ({
+                            ...it,
+                            id: it.id,
+                            service_id: it.service_id || it.serviceId,
+                            serviceId: it.service_id || it.serviceId,
+                            name: it.name || it.service_name || it.serviceName || 'خدمة',
+                            service_name: it.service_name || it.name || it.serviceName || 'خدمة',
+                            serviceName: it.service_name || it.name || it.serviceName || 'خدمة',
+                            price: it.price || 0,
+                            quantity: it.quantity || 1,
+                            employee_id: it.employee_id || it.employeeId,
+                            employeeId: it.employee_id || it.employeeId,
+                            stylistName: it.stylistName || it.employee_name || it.employeeName || (authenticatedStylist ? authenticatedStylist.name : 'مصفف'),
+                            employee_name: it.employee_name || it.stylistName || it.employeeName || (authenticatedStylist ? authenticatedStylist.name : 'مصفف')
+                        })),
                         total: res.total_amount || 0,
                         chairTotal: res.chair_total || res.total_amount || 0,
                         status: res.status || 'IN_SERVICE',
@@ -1875,6 +1889,9 @@
                 const row = document.createElement('div');
                 row.className = 'cart-item-row';
 
+                const itemName = item.name || item.service_name || item.serviceName || 'خدمة';
+                const stylistName = item.stylistName || item.employee_name || item.employeeName || (authenticatedStylist ? authenticatedStylist.name : 'مصفف');
+
                 let actionControls = '';
                 if (isLocked) {
                     actionControls = `<span style="font-size: 0.78rem; color: var(--accent-glow); font-weight: 700;">🔒 مؤكدة (${item.quantity})</span>`;
@@ -1891,9 +1908,9 @@
 
                 row.innerHTML = `
                     <div class="cart-item-details">
-                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-name">${itemName}</div>
                         <div class="cart-item-price">${item.price} ج.م × ${item.quantity} = ${item.price * item.quantity} ج.م</div>
-                        <div class="cart-item-stylist">المصفف: ${item.stylistName || (authenticatedStylist ? authenticatedStylist.name : 'مصفف')}</div>
+                        <div class="cart-item-stylist">المصفف: ${stylistName}</div>
                     </div>
                     ${actionControls}
                 `;
@@ -1920,7 +1937,7 @@
             if (!item) return;
 
             const srvId = item.service_id || item.serviceId;
-            const srvName = item.name;
+            const srvName = item.name || item.service_name || item.serviceName || 'الخدمة';
 
             currentSession.items.splice(index, 1);
             recalcSessionTotal();
@@ -2068,7 +2085,7 @@
 
                     let itemsHtml = '';
                     if (inv.items && inv.items.length) {
-                        itemsHtml = inv.items.map(it => `<div>• ${it.service_name} (${it.price} ج.م × ${it.quantity})</div>`).join('');
+                        itemsHtml = inv.items.map(it => `<div>• ${it.service_name || it.name || it.serviceName || 'خدمة'} (${it.price} ج.م × ${it.quantity})</div>`).join('');
                     }
 
                     const isWaiting = (inv.status === 'WAITING_PAYMENT' || inv.is_locked);

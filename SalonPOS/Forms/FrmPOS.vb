@@ -193,7 +193,7 @@ Namespace SalonPOS.Forms
             txtCustomerSearch = New TextBox With {
                 .Dock = DockStyle.Fill,
                 .BorderStyle = BorderStyle.None,
-                .BackColor = Color.FromArgb(22, 22, 26),
+                .BackColor = ThemeManager.Surface,
                 .ForeColor = ThemeManager.TextColor,
                 .Font = KufamFontManager.GetRegular(11.0F),
                 .RightToLeft = RightToLeft.Yes,
@@ -243,7 +243,7 @@ Namespace SalonPOS.Forms
                 .Width = 300,
                 .Height = 100,
                 .Visible = False,
-                .BackColor = Color.FromArgb(24, 24, 28),
+                .BackColor = ThemeManager.Surface,
                 .ForeColor = ThemeManager.TextColor,
                 .Font = KufamFontManager.GetRegular(11.0F),
                 .BorderStyle = BorderStyle.FixedSingle,
@@ -331,7 +331,7 @@ Namespace SalonPOS.Forms
             txtSearchService = New TextBox With {
                 .Dock = DockStyle.Fill,
                 .BorderStyle = BorderStyle.None,
-                .BackColor = Color.FromArgb(22, 22, 26),
+                .BackColor = ThemeManager.Surface,
                 .ForeColor = ThemeManager.TextColor,
                 .Font = KufamFontManager.GetRegular(11.5F),
                 .RightToLeft = RightToLeft.Yes,
@@ -621,6 +621,31 @@ Namespace SalonPOS.Forms
         Private Sub WireServerEvents()
             AddHandler SalonPOS.Server.ZexApiServer.SessionUpdated, AddressOf OnServerSessionUpdated
             AddHandler SalonPOS.Server.ZexApiServer.CheckoutRequested, AddressOf OnServerCheckoutRequested
+            ' كتالوج ZEX أونلاين اتغيّر: الكراسي والحلاقين والخدمات بتتحدّث من غير ما السلة تضيع
+            AddHandler SalonPOS.Sync.ZexSyncService.CatalogChanged, AddressOf OnZexCatalogChanged
+            AddHandler Me.Disposed, Sub() RemoveHandler SalonPOS.Sync.ZexSyncService.CatalogChanged, AddressOf OnZexCatalogChanged
+        End Sub
+
+        Private Sub OnZexCatalogChanged(sender As Object, e As EventArgs)
+            If Me.IsDisposed OrElse Not Me.IsHandleCreated Then Return
+            Me.BeginInvoke(Sub()
+                               Try
+                                   ' الكتالوج اتغير (ربط بنشاط تاني): المشغل/الكرسي المختار ممكن يكون اتقفل
+                                   Dim emps = empRepo.GetActiveEmployees()
+                                   If Not _selectedEmployeeId.HasValue OrElse Not emps.Exists(Function(x) x.Id = _selectedEmployeeId.Value) Then
+                                       _selectedEmployeeId = If(emps.Count > 0, CType(emps(0).Id, Integer?), Nothing)
+                                   End If
+                                   If _selectedChairId.HasValue AndAlso Not chairRepo.GetAllChairs().Exists(Function(c) c.Id = _selectedChairId.Value AndAlso c.IsActive) Then
+                                       _selectedChairId = Nothing
+                                   End If
+                                   LoadChairsBar()
+                                   LoadEmployeesBar()
+                                   LoadCategoryTabs()
+                                   LoadServicesCatalog()
+                                   UpdateContextBanner()
+                               Catch
+                               End Try
+                           End Sub)
         End Sub
 
         Private Sub OnServerSessionUpdated(chairId As Integer, sessionId As Integer, action As String)
@@ -865,7 +890,7 @@ Namespace SalonPOS.Forms
             If e.Index < 0 OrElse e.Index >= lstCustomerSearchResults.Items.Count Then Return
 
             Dim isSelected As Boolean = (e.State And DrawItemState.Selected) = DrawItemState.Selected
-            Dim bgCol As Color = If(isSelected, Color.FromArgb(70, ThemeManager.Accent.R, ThemeManager.Accent.G, ThemeManager.Accent.B), Color.FromArgb(24, 24, 28))
+            Dim bgCol As Color = If(isSelected, Color.FromArgb(70, ThemeManager.Accent.R, ThemeManager.Accent.G, ThemeManager.Accent.B), ThemeManager.Surface)
             Dim fgCol As Color = If(isSelected, ThemeManager.AmberGlow, ThemeManager.TextColor)
 
             Using brBg As New SolidBrush(bgCol)

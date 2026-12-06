@@ -441,12 +441,18 @@ Namespace SalonPOS.Server
                             itemsList.Add(New With {
                                 .id = itm.Id,
                                 .service_id = itm.ServiceId,
+                                .serviceId = itm.ServiceId,
                                 .service_name = itm.ServiceName,
+                                .serviceName = itm.ServiceName,
+                                .name = itm.ServiceName,
                                 .price = itm.Price,
                                 .quantity = itm.Quantity,
                                 .line_total = itm.LineTotal,
                                 .employee_id = itmEmpId,
-                                .employee_name = empName
+                                .employeeId = itmEmpId,
+                                .employee_name = empName,
+                                .employeeName = empName,
+                                .stylistName = empName
                             })
                             empTotal += itm.LineTotal
                         End If
@@ -518,12 +524,18 @@ Namespace SalonPOS.Server
                         itemsList.Add(New With {
                             .id = itm.Id,
                             .service_id = itm.ServiceId,
+                            .serviceId = itm.ServiceId,
                             .service_name = itm.ServiceName,
+                            .serviceName = itm.ServiceName,
+                            .name = itm.ServiceName,
                             .price = itm.Price,
                             .quantity = itm.Quantity,
                             .line_total = itm.LineTotal,
                             .employee_id = itmEmpId,
+                            .employeeId = itmEmpId,
                             .employee_name = empName,
+                            .employeeName = empName,
+                            .stylistName = empName,
                             .extras = exList
                         })
                         stylistTotal += itm.LineTotal

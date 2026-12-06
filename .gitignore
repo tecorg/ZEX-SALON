@@ -36,3 +36,14 @@ ehthumbs.db
 Desktop.ini
 
 ZEX-SALON-UI-Kit/
+
+## Local test runs and build outputs
+scratch/
+ZEX_SALON_UPDATE_SYNC/
+/ZEX_SALON_OPERATOR.apk
+*.idsig
+*.pdb
+
+## Signing keys never go in the repo
+*.keystore
+*.jks

@@ -77,16 +77,12 @@ Namespace SalonPOS.Controls
 
             Dim rect As New Rectangle(0, 0, Me.Width, Me.Height)
 
-            ' 1. Draw 9-slice chair surface (chair.png insets: 18)
-            Dim chairSurface As Bitmap = ZexAssetManager.GetSurface("chair")
-            If chairSurface IsNot Nothing Then
-                ZexAssetManager.Draw9Slice(g, chairSurface, rect, ZexAssetManager.InsetChair)
-            Else
-                ' Fallback surface fill
-                Using br As New SolidBrush(ThemeManager.Surface)
-                    g.FillRectangle(br, rect)
+            ' 1. Draw rounded luxury chair surface
+            Using br As New SolidBrush(ThemeManager.Surface)
+                Using pth = UIStyleHelper.GetRoundedPath(New Rectangle(1, 1, Me.Width - 2, Me.Height - 2), 16)
+                    g.FillPath(br, pth)
                 End Using
-            End If
+            End Using
 
             ' 2. Determine state & status
             Dim statusText As String = "○ متاح"

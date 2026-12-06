@@ -48,6 +48,8 @@ Namespace SalonPOS.Forms
 
         Private dgvServices As DataGridView
         Private btnAddService As Button
+        Private btnEditService As Button
+        Private btnDeleteService As Button
         Private srvRepo As New ServiceRepository()
 
         ' License UI Controls in About Tab
@@ -167,11 +169,25 @@ Namespace SalonPOS.Forms
             ' Build Service Panel Container
             pnlServiceContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = Color.Transparent}
             Dim pnlSrvTop As New Panel With {.Dock = DockStyle.Top, .Height = 50, .Padding = New Padding(10), .BackColor = ThemeManager.Surface}
-            btnAddService = New Button With {.Text = "+ إضافة خدمة جديدة", .Dock = DockStyle.Right, .Width = 180, .Font = KufamFontManager.GetSemiBold(11.0F)}
+
+            btnAddService = New Button With {.Text = "+ إضافة خدمة جديدة", .Dock = DockStyle.Right, .Width = 170, .Font = KufamFontManager.GetSemiBold(11.0F)}
             UIStyleHelper.ApplyButtonFlat(btnAddService, ThemeManager.Accent, ThemeManager.TextDarkOnAccent)
             AddHandler btnAddService.Click, AddressOf OnAddServiceClicked
+
+            btnEditService = New Button With {.Text = "تعديل الخدمة المحددة", .Dock = DockStyle.Right, .Width = 170, .Font = KufamFontManager.GetSemiBold(11.0F), .Margin = New Padding(0, 0, 10, 0)}
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnEditService, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.BorderColor, 1)
+            AddHandler btnEditService.Click, AddressOf OnEditServiceClicked
+
+            btnDeleteService = New Button With {.Text = "حذف الخدمة", .Dock = DockStyle.Left, .Width = 140, .Font = KufamFontManager.GetSemiBold(11.0F)}
+            UIStyleHelper.ApplyButtonFlat(btnDeleteService, ThemeManager.DangerColor, ThemeManager.TextColor)
+            AddHandler btnDeleteService.Click, AddressOf OnDeleteServiceClicked
+
+            pnlSrvTop.Controls.Add(btnEditService)
             pnlSrvTop.Controls.Add(btnAddService)
+            pnlSrvTop.Controls.Add(btnDeleteService)
+
             dgvServices = CreateGrid()
+            AddHandler dgvServices.CellDoubleClick, AddressOf OnEditServiceClicked
             pnlServiceContainer.Controls.Add(dgvServices)
             pnlServiceContainer.Controls.Add(pnlSrvTop)
 
@@ -236,7 +252,7 @@ Namespace SalonPOS.Forms
                 .DataPropertyName = "Username",
                 .HeaderText = "اسم الدخول",
                 .Width = 140,
-                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleLeft, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
+                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleLeft, .Font = UIStyleHelper.FontBold, .ForeColor = ThemeManager.TextColor}
             })
             dgvUsers.Columns.Add(New DataGridViewTextBoxColumn With {
                 .DataPropertyName = "DisplayName",
@@ -321,8 +337,14 @@ Namespace SalonPOS.Forms
             dgvServices.Columns.Add(New DataGridViewTextBoxColumn With {
                 .DataPropertyName = "Id",
                 .HeaderText = "رقم الخدمة",
-                .Width = 90,
+                .Width = 85,
                 .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = UIStyleHelper.FontBold}
+            })
+            dgvServices.Columns.Add(New DataGridViewTextBoxColumn With {
+                .DataPropertyName = "CategoryName",
+                .HeaderText = "القسم / التصنيف",
+                .Width = 150,
+                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = UIStyleHelper.FontBold, .ForeColor = ThemeManager.AmberGlow}
             })
             dgvServices.Columns.Add(New DataGridViewTextBoxColumn With {
                 .DataPropertyName = "Name",
@@ -332,15 +354,20 @@ Namespace SalonPOS.Forms
             })
             dgvServices.Columns.Add(New DataGridViewTextBoxColumn With {
                 .DataPropertyName = "Price",
-                .HeaderText = "سعر الخدمة",
-                .Width = 130,
-                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = UIStyleHelper.FontBold, .ForeColor = UIStyleHelper.ZexNavy}
+                .HeaderText = "سعر الخدمة (ج.م)",
+                .Width = 140,
+                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = UIStyleHelper.FontBold, .ForeColor = ThemeManager.TextColor, .Format = "N0"}
             })
             dgvServices.Columns.Add(New DataGridViewTextBoxColumn With {
                 .DataPropertyName = "DurationMinutes",
                 .HeaderText = "المدة التقديرية (دقيقة)",
-                .Width = 160,
+                .Width = 150,
                 .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleCenter, .Font = UIStyleHelper.FontRegular}
+            })
+            dgvServices.Columns.Add(New DataGridViewCheckBoxColumn With {
+                .DataPropertyName = "IsActive",
+                .HeaderText = "نشطة (متاحة)",
+                .Width = 110
             })
         End Sub
 
@@ -419,15 +446,45 @@ Namespace SalonPOS.Forms
         End Sub
 
         Private Sub OnAddServiceClicked(sender As Object, e As EventArgs)
-            Dim name = InputBox("أدخل اسم الخدمة الجديدة:", "إضافة خدمة")
-            If Not String.IsNullOrWhiteSpace(name) Then
-                Dim priceStr = InputBox("أدخل سعر الخدمة:", "سعر الخدمة", "50")
-                Dim price As Double = 0
-                Double.TryParse(priceStr, price)
-                Dim cats = srvRepo.GetCategories()
-                Dim catId As Integer = If(cats.Count > 0, cats(0).Id, 1)
-                srvRepo.SaveService(New ServiceItem With {.Id = 0, .CategoryId = catId, .Name = name.Trim(), .Price = price, .DurationMinutes = 30, .IsActive = True})
-                LoadAllData()
+            Using frm As New FrmServiceModal()
+                If frm.ShowDialog() = DialogResult.OK Then
+                    srvRepo.SaveService(frm.ServiceItem)
+                    LoadAllData()
+                    MessageBox.Show("تمت إضافة الخدمة بنجاح!", "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                End If
+            End Using
+        End Sub
+
+        Private Sub OnEditServiceClicked(sender As Object, e As EventArgs)
+            If dgvServices.CurrentRow IsNot Nothing AndAlso dgvServices.CurrentRow.DataBoundItem IsNot Nothing Then
+                Dim selectedService As ServiceItem = CType(dgvServices.CurrentRow.DataBoundItem, ServiceItem)
+                Using frm As New FrmServiceModal(selectedService)
+                    If frm.ShowDialog() = DialogResult.OK Then
+                        srvRepo.SaveService(frm.ServiceItem)
+                        LoadAllData()
+                        MessageBox.Show("تم تحديث بيانات وسعر الخدمة بنجاح!", "تم التحديث", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    End If
+                End Using
+            Else
+                MessageBox.Show("يرجى اختيار خدمة من الجدول لتعديلها أولاً.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            End If
+        End Sub
+
+        Private Sub OnDeleteServiceClicked(sender As Object, e As EventArgs)
+            If dgvServices.CurrentRow IsNot Nothing AndAlso dgvServices.CurrentRow.DataBoundItem IsNot Nothing Then
+                Dim selectedService As ServiceItem = CType(dgvServices.CurrentRow.DataBoundItem, ServiceItem)
+                Dim res = MessageBox.Show($"هل أنت متأكد من رغبتك في حذف خدمة '{selectedService.Name}'؟", "تأكيد حذف الخدمة", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+                If res = DialogResult.Yes Then
+                    Dim hardDeleted = srvRepo.DeleteService(selectedService.Id)
+                    LoadAllData()
+                    If hardDeleted Then
+                        MessageBox.Show($"تم حذف خدمة '{selectedService.Name}' نهائياً بنجاح.", "تم الحذف", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    Else
+                        MessageBox.Show($"نظراً لوجود مبيعات وفواتير سابقة مرتبطة بخدمة '{selectedService.Name}'، تم إلغاء تفعيلها وإخفاؤها من الكاشير وتطبيق الجوال بنجاح دون التأثير على الفواتير القديمة.", "تم التعطيل والإخفاء", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    End If
+                End If
+            Else
+                MessageBox.Show("يرجى اختيار خدمة من الجدول لحذفها أولاً.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             End If
         End Sub
 

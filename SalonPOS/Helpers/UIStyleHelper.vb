@@ -39,7 +39,7 @@ Namespace SalonPOS.Helpers
 
         Public Shared ReadOnly Property ZexNavy As Color
             Get
-                Return ThemeManager.Surface
+                Return ThemeManager.TextColor
             End Get
         End Property
 
@@ -159,15 +159,8 @@ Namespace SalonPOS.Helpers
             Catch
             End Try
 
-            ' Apply composite celestial luxury background
-            Try
-                Dim compBg = ZexAssetManager.GetCompositeAppBackground()
-                If compBg IsNot Nothing Then
-                    form.BackgroundImage = compBg
-                    form.BackgroundImageLayout = ImageLayout.Stretch
-                End If
-            Catch
-            End Try
+            ' Luxury clean light beige background (no black celestial image)
+            form.BackgroundImage = Nothing
 
             Try
                 Dim prop = GetType(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance Or System.Reflection.BindingFlags.NonPublic)
@@ -208,6 +201,7 @@ Namespace SalonPOS.Helpers
                     txt.BackColor = ThemeManager.SurfaceElevated
                     txt.ForeColor = ThemeManager.TextColor
                     txt.Font = FontRegular
+                    AttachEnglishDigitsNormalizer(txt)
                 ElseIf TypeOf c Is ComboBox Then
                     Dim cbo As ComboBox = DirectCast(c, ComboBox)
                     cbo.BackColor = ThemeManager.SurfaceElevated
@@ -364,7 +358,7 @@ Namespace SalonPOS.Helpers
                                       Dim rad = Math.Min(cornerRadius, drawRect.Height \ 2)
 
                                       Using path = GetRoundedPath(drawRect, rad)
-                                          Using brFill As New SolidBrush(Color.FromArgb(200, 22, 22, 26))
+                                          Using brFill As New SolidBrush(ThemeManager.Surface)
                                               g.FillPath(brFill, path)
                                           End Using
 
@@ -389,7 +383,7 @@ Namespace SalonPOS.Helpers
                                                   g.DrawPath(pEdge, path)
                                               End Using
                                           Else
-                                              Using pNormal As New Pen(Color.FromArgb(60, 60, 68), 1.0F)
+                                              Using pNormal As New Pen(ThemeManager.BorderColor, 1.0F)
                                                   g.DrawPath(pNormal, path)
                                               End Using
                                           End If
@@ -418,7 +412,7 @@ Namespace SalonPOS.Helpers
             dgv.EnableHeadersVisualStyles = False
             dgv.RightToLeft = RightToLeft.Yes
             dgv.Font = KufamFontManager.GetRegular(11.0F)
-            dgv.BackgroundColor = Color.FromArgb(22, 22, 26)
+            dgv.BackgroundColor = ThemeManager.Background
             dgv.BorderStyle = BorderStyle.None
             dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal
             dgv.GridColor = ThemeManager.BorderColor
@@ -431,23 +425,23 @@ Namespace SalonPOS.Helpers
             ' Executive Header Style (#1A1A1D) with Kufam Bold and Warm Light text
             dgv.ColumnHeadersHeight = 44
             dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None
-            dgv.ColumnHeadersDefaultCellStyle.BackColor = ThemeManager.Surface
-            dgv.ColumnHeadersDefaultCellStyle.ForeColor = ThemeManager.AmberGlow
+            dgv.ColumnHeadersDefaultCellStyle.BackColor = ThemeManager.SurfaceElevated
+            dgv.ColumnHeadersDefaultCellStyle.ForeColor = ThemeManager.TextColor
             dgv.ColumnHeadersDefaultCellStyle.Font = KufamFontManager.GetSemiBold(12.0F)
             dgv.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
             ' Default Cell Style (#1A1A1D / Alternating #222225)
             dgv.DefaultCellStyle.BackColor = ThemeManager.Surface
             dgv.DefaultCellStyle.ForeColor = ThemeManager.TextColor
-            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(55, 35, 20)
-            dgv.DefaultCellStyle.SelectionForeColor = ThemeManager.AmberGlow
+            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(255, 237, 213)
+            dgv.DefaultCellStyle.SelectionForeColor = Color.FromArgb(194, 65, 12)
             dgv.DefaultCellStyle.Font = KufamFontManager.GetRegular(11.0F)
             dgv.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-            dgv.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(30, 30, 34)
+            dgv.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 244, 238)
             dgv.AlternatingRowsDefaultCellStyle.ForeColor = ThemeManager.TextColor
-            dgv.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.FromArgb(55, 35, 20)
-            dgv.AlternatingRowsDefaultCellStyle.SelectionForeColor = ThemeManager.AmberGlow
+            dgv.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.FromArgb(255, 237, 213)
+            dgv.AlternatingRowsDefaultCellStyle.SelectionForeColor = Color.FromArgb(194, 65, 12)
 
             ' Watermark hint on empty tables to eliminate pitch black voids
             AddHandler dgv.Paint, Sub(s As Object, pe As PaintEventArgs)
@@ -462,6 +456,44 @@ Namespace SalonPOS.Helpers
                                   End Sub
         End Sub
 
-    End Class
+    
+        Public Shared Sub AttachEnglishDigitsNormalizer(txt As TextBox)
+            If txt Is Nothing Then Return
+            AddHandler txt.KeyPress, Sub(s As Object, e As KeyPressEventArgs)
+                Dim ch = e.KeyChar
+                If ch >= ChrW(&H0660) AndAlso ch <= ChrW(&H0669) Then
+                    e.KeyChar = ChrW(AscW("0"c) + (AscW(ch) - &H0660))
+                ElseIf ch >= ChrW(&H06F0) AndAlso ch <= ChrW(&H06F9) Then
+                    e.KeyChar = ChrW(AscW("0"c) + (AscW(ch) - &H06F0))
+                End If
+            End Sub
+            AddHandler txt.TextChanged, Sub(s As Object, e As EventArgs)
+                Dim t = TryCast(s, TextBox)
+                If t Is Nothing OrElse String.IsNullOrEmpty(t.Text) Then Return
+                Dim norm = NormalizeToEnglishDigits(t.Text)
+                If norm <> t.Text Then
+                    Dim sel = t.SelectionStart
+                    t.Text = norm
+                    t.SelectionStart = Math.Min(sel, t.Text.Length)
+                End If
+            End Sub
+        End Sub
+
+        Public Shared Function NormalizeToEnglishDigits(input As String) As String
+            If String.IsNullOrEmpty(input) Then Return input
+            Dim sb As New System.Text.StringBuilder(input.Length)
+            For Each ch In input
+                If ch >= ChrW(&H0660) AndAlso ch <= ChrW(&H0669) Then
+                    sb.Append(ChrW(AscW("0"c) + (AscW(ch) - &H0660)))
+                ElseIf ch >= ChrW(&H06F0) AndAlso ch <= ChrW(&H06F9) Then
+                    sb.Append(ChrW(AscW("0"c) + (AscW(ch) - &H06F0)))
+                Else
+                    sb.Append(ch)
+                End If
+            Next
+            Return sb.ToString()
+        End Function
+
+End Class
 
 End Namespace

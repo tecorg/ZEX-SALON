@@ -240,6 +240,14 @@ Namespace SalonPOS.Data
                 FOREIGN KEY(SaleItemId) REFERENCES SaleItems(Id) ON DELETE CASCADE
             );
 
+            CREATE TABLE IF NOT EXISTS ExpenseCategories (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Name TEXT NOT NULL UNIQUE,
+                DisplayOrder INTEGER NOT NULL DEFAULT 1,
+                IsActive INTEGER NOT NULL DEFAULT 1,
+                CreatedAt TEXT NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS Expenses (
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,
                 Amount REAL NOT NULL,
@@ -321,21 +329,23 @@ Namespace SalonPOS.Data
         End Function
 
         Private Shared Sub SeedDefaultData(conn As SQLiteConnection)
-            ' 1. Seed Users (Default admin user: admin / admin123)
+            ' 1. Seed Users (Default admin user: admin / 01096060003)
             Using cmdCheck = conn.CreateCommand()
                 cmdCheck.CommandText = "SELECT COUNT(*) FROM Users WHERE Username = 'admin';"
                 Dim adminCount As Long = Convert.ToInt64(cmdCheck.ExecuteScalar())
                 If adminCount = 0 Then
                     Using cmdInsert = conn.CreateCommand()
                         cmdInsert.CommandText = "INSERT INTO Users (Username, PasswordHash, DisplayName, Role, IsActive, CreatedAt) VALUES ('admin', @p, 'مدير النظام', 'ADMIN', 1, @c);"
-                        cmdInsert.Parameters.AddWithValue("@p", SecurityHelper.HashPassword("admin123"))
+                        cmdInsert.Parameters.AddWithValue("@p", SecurityHelper.HashPassword("01096060003"))
                         cmdInsert.Parameters.AddWithValue("@c", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))
                         cmdInsert.ExecuteNonQuery()
                     End Using
                 Else
+                    ' Only migrate legacy 'admin123' hash; preserve any custom password changed by the admin
                     Using cmdUpdate = conn.CreateCommand()
-                        cmdUpdate.CommandText = "UPDATE Users SET PasswordHash = @p WHERE Username = 'admin';"
-                        cmdUpdate.Parameters.AddWithValue("@p", SecurityHelper.HashPassword("admin123"))
+                        cmdUpdate.CommandText = "UPDATE Users SET PasswordHash = @p WHERE Username = 'admin' AND PasswordHash = @oldP;"
+                        cmdUpdate.Parameters.AddWithValue("@p", SecurityHelper.HashPassword("01096060003"))
+                        cmdUpdate.Parameters.AddWithValue("@oldP", SecurityHelper.HashPassword("admin123"))
                         cmdUpdate.ExecuteNonQuery()
                     End Using
                 End If
@@ -358,16 +368,30 @@ Namespace SalonPOS.Data
                 End If
             End Using
 
-            ' 3. Seed Sample Employees
+            ' 3. Seed Sample Employees (11 Employees)
             Using cmdCheck = conn.CreateCommand()
                 cmdCheck.CommandText = "SELECT COUNT(*) FROM Employees;"
                 Dim empCount As Long = Convert.ToInt64(cmdCheck.ExecuteScalar())
                 If empCount = 0 Then
-                    Dim defaultEmployees = New String() {"محمد", "أحمد", "محمود", "مصطفى"}
-                    For Each empName In defaultEmployees
+                    Dim defaultEmployees = New Tuple(Of String, String, String)() {
+                        Tuple.Create("مصطفي البربري", "مدير مسئول", "1001"),
+                        Tuple.Create("خميس", "كوافير رئيسي", "2020"),
+                        Tuple.Create("أحمد بوجرا", "مصفف شعر", "1002"),
+                        Tuple.Create("ابراهيم", "مصفف شعر", "1003"),
+                        Tuple.Create("احمد وحيد", "مصفف شعر", "1004"),
+                        Tuple.Create("عبوده", "مصفف شعر", "1005"),
+                        Tuple.Create("كمه", "مصفف شعر", "1006"),
+                        Tuple.Create("محمدرضا", "مصفف شعر", "1007"),
+                        Tuple.Create("ياسر", "مصفف شعر", "1008"),
+                        Tuple.Create("يحيي", "مصفف شعر", "1009"),
+                        Tuple.Create("يوسف", "مصفف شعر", "1010")
+                    }
+                    For Each emp In defaultEmployees
                         Using cmdInsert = conn.CreateCommand()
-                            cmdInsert.CommandText = "INSERT INTO Employees (Name, JobTitle, BaseSalary, CommissionRate, IsActive, CreatedAt) VALUES (@n, 'مصفف / حلاق', 3500.0, 10.0, 1, @c);"
-                            cmdInsert.Parameters.AddWithValue("@n", empName)
+                            cmdInsert.CommandText = "INSERT INTO Employees (Name, JobTitle, PinCode, BaseSalary, CommissionRate, IsActive, CreatedAt) VALUES (@n, @j, @pin, 3500.0, 10.0, 1, @c);"
+                            cmdInsert.Parameters.AddWithValue("@n", emp.Item1)
+                            cmdInsert.Parameters.AddWithValue("@j", emp.Item2)
+                            cmdInsert.Parameters.AddWithValue("@pin", emp.Item3)
                             cmdInsert.Parameters.AddWithValue("@c", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))
                             cmdInsert.ExecuteNonQuery()
                         End Using
@@ -375,42 +399,55 @@ Namespace SalonPOS.Data
                 End If
             End Using
 
-            ' 4. Seed Service Categories & Services with Extras
+            ' 4. Seed Service Categories & Services
             Using cmdCheck = conn.CreateCommand()
                 cmdCheck.CommandText = "SELECT COUNT(*) FROM ServiceCategories;"
                 Dim catCount As Long = Convert.ToInt64(cmdCheck.ExecuteScalar())
                 If catCount = 0 Then
                     ' Categories
-                    Dim catHairId As Long = InsertCategory(conn, "شعر", 1)
-                    Dim catBeardId As Long = InsertCategory(conn, "ذقن", 2)
-                    Dim catCareId As Long = InsertCategory(conn, "عناية وبشرة", 3)
+                    Dim catMainId As Long = InsertCategory(conn, "الخدمات", 1)
+                    Dim catExtraId As Long = InsertCategory(conn, "خدمات إضافية", 2)
+                    Dim catOtherId As Long = InsertCategory(conn, "خدمات أخرى", 3)
 
-                    ' Services for Hair
-                    Dim s1 As Long = InsertService(conn, catHairId, "قص شعر", 100, 30)
-                    InsertExtra(conn, s1, "غسيل", 20)
-                    InsertExtra(conn, s1, "ماسك", 30)
-                    InsertExtra(conn, s1, "استشوار", 40)
+                    ' Category 1: الخدمات
+                    InsertService(conn, catMainId, "شعر فقط", 80, 20)
+                    InsertService(conn, catMainId, "شعر + ذقن", 100, 30)
+                    InsertService(conn, catMainId, "شعر + ذقن + ماسك + حمام كريم", 120, 40)
+                    InsertService(conn, catMainId, "حلاقة أطفال", 70, 20)
+                    InsertService(conn, catMainId, "ذقن + استشوار", 80, 25)
+                    InsertService(conn, catMainId, "شعر + استشوار", 100, 30)
+                    InsertService(conn, catMainId, "ذقن ماكينة + ماسك", 50, 15)
+                    InsertService(conn, catMainId, "ذقن فوم", 50, 15)
+                    InsertService(conn, catMainId, "ذقن فوم + ماسك", 60, 20)
+                    InsertService(conn, catMainId, "استشوار", 50, 15)
+                    InsertService(conn, catMainId, "استشوار + مكواة", 80, 25)
+                    InsertService(conn, catMainId, "شعر + استشوار + ذقن", 130, 35)
+                    InsertService(conn, catMainId, "استشوار + إسبراي", 60, 20)
+                    InsertService(conn, catMainId, "حمام كريم + ماسك", 20, 15)
+                    InsertService(conn, catMainId, "كيرلي عادي", 30, 20)
 
-                    Dim s2 As Long = InsertService(conn, catHairId, "تدريج شعر", 120, 35)
-                    InsertExtra(conn, s2, "غسيل", 20)
-                    InsertExtra(conn, s2, "استشوار", 40)
+                    ' Category 2: خدمات إضافية
+                    InsertService(conn, catExtraId, "كيرلي مكواة", 70, 30)
+                    InsertService(conn, catExtraId, "كيرلي أفرو", 50, 25)
+                    InsertService(conn, catExtraId, "تنظيف بشرة عادي", 100, 30)
+                    InsertService(conn, catExtraId, "تنظيف بشرة عميق VIP", 200, 45)
+                    InsertService(conn, catExtraId, "فرد شعر عادي", 20, 20)
+                    InsertService(conn, catExtraId, "فرد أمريكي", 100, 45)
+                    InsertService(conn, catExtraId, "فرد ليزر", 100, 45)
+                    InsertService(conn, catExtraId, "فرد بروتين — يبدأ من", 300, 60)
+                    InsertService(conn, catExtraId, "فرد كولاجين — يبدأ من", 350, 60)
+                    InsertService(conn, catExtraId, "فرد مائي فيتامين — يبدأ من", 400, 60)
+                    InsertService(conn, catExtraId, "صبغة شعر", 50, 30)
+                    InsertService(conn, catExtraId, "صبغة ذقن", 30, 20)
+                    InsertService(conn, catExtraId, "حنة شعر", 50, 30)
+                    InsertService(conn, catExtraId, "تقشير ذقن", 30, 20)
+                    InsertService(conn, catExtraId, "شمع أنف", 10, 10)
+                    InsertService(conn, catExtraId, "شمع أذن", 20, 10)
 
-                    Dim s3 As Long = InsertService(conn, catHairId, "صبغة شعر", 150, 45)
-                    Dim s4 As Long = InsertService(conn, catHairId, "استشوار سادة", 50, 15)
-
-                    ' Services for Beard
-                    Dim b1 As Long = InsertService(conn, catBeardId, "حلاقة ذقن", 50, 20)
-                    InsertExtra(conn, b1, "فوطة سخنة", 15)
-                    InsertExtra(conn, b1, "تدريج ذقن", 20)
-
-                    Dim b2 As Long = InsertService(conn, catBeardId, "تحديد ذقن", 40, 15)
-
-                    ' Services for Care
-                    Dim c1 As Long = InsertService(conn, catCareId, "تنظيف بشرة", 80, 25)
-                    InsertExtra(conn, c1, "بخار", 25)
-                    InsertExtra(conn, c1, "ماسكات إضافية", 35)
-
-                    Dim c2 As Long = InsertService(conn, catCareId, "حمام كريم", 60, 20)
+                    ' Category 3: خدمات أخرى
+                    InsertService(conn, catOtherId, "شمع وجه كامل", 50, 20)
+                    InsertService(conn, catOtherId, "توبك", 30, 10)
+                    InsertService(conn, catOtherId, "بخار شعر", 30, 20)
                 End If
             End Using
 
@@ -426,6 +463,33 @@ Namespace SalonPOS.Data
                     SaveSetting(conn, "CurrencySymbol", "ج.م")
                     SaveSetting(conn, "PrinterName", "")
                     SaveSetting(conn, "AutoPrintReceipt", "True")
+                End If
+            End Using
+
+            ' 6. Seed Expense Categories
+            Using cmdCheck = conn.CreateCommand()
+                cmdCheck.CommandText = "SELECT COUNT(*) FROM ExpenseCategories;"
+                Dim catCount As Long = Convert.ToInt64(cmdCheck.ExecuteScalar())
+                If catCount = 0 Then
+                    Dim defaultCats = New String() {
+                        "أدوات ومستلزمات",
+                        "مياه وكهرباء",
+                        "شاي وقهوة وضيافة",
+                        "صيانة ونظافة",
+                        "إيجار ومرافق",
+                        "مصروفات إدارية",
+                        "سلف موظفين",
+                        "أخرى"
+                    }
+                    For i As Integer = 0 To defaultCats.Length - 1
+                        Using cmdIns = conn.CreateCommand()
+                            cmdIns.CommandText = "INSERT INTO ExpenseCategories (Name, DisplayOrder, IsActive, CreatedAt) VALUES (@n, @o, 1, @c);"
+                            cmdIns.Parameters.AddWithValue("@n", defaultCats(i))
+                            cmdIns.Parameters.AddWithValue("@o", i + 1)
+                            cmdIns.Parameters.AddWithValue("@c", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))
+                            cmdIns.ExecuteNonQuery()
+                        End Using
+                    Next
                 End If
             End Using
         End Sub

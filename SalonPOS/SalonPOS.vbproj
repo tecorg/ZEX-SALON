@@ -57,6 +57,7 @@
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Management" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Core" />
@@ -79,6 +80,7 @@
     <Compile Include="Models\ChairSession.vb" />
     <Compile Include="Models\Sale.vb" />
     <Compile Include="Models\OperationalModels.vb" />
+    <Compile Include="Models\ExpenseCategory.vb" />
     <Compile Include="Models\SalonSettings.vb" />
     <Compile Include="Models\ActivityLog.vb" />
     <Compile Include="DTOs\DailySummaryDto.vb" />
@@ -114,8 +116,11 @@
     <Compile Include="Forms\FrmPaymentModal.vb" />
     <Compile Include="Forms\FrmQuickCustomerModalAndShift.vb" />
     <Compile Include="Forms\FrmExpenses.vb" />
+    <Compile Include="Forms\FrmExpenseCategories.vb" />
     <Compile Include="Forms\FrmReports.vb" />
     <Compile Include="Forms\FrmEmployeesAndPayroll.vb" />
+    <Compile Include="Forms\FrmAttendanceEditModal.vb" />
+    <Compile Include="Forms\FrmServiceModal.vb" />
     <Compile Include="Forms\FrmProcessSalaryModal.vb" />
     <Compile Include="Forms\FrmCustomersAndSettings.vb" />
     <Compile Include="Forms\FrmAdminManagement.vb" />
@@ -128,6 +133,8 @@
     <Compile Include="Helpers\ThemeManager.vb" />
     <Compile Include="Helpers\UIStyleHelper.vb" />
     <Compile Include="Server\ZexApiServer.vb" />
+    <Compile Include="Sync\ZexSyncService.vb" />
+    <Compile Include="Forms\FrmZexSync.vb" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.ico" />

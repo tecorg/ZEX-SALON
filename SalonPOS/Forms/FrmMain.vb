@@ -122,7 +122,24 @@ Namespace SalonPOS.Forms
             UIStyleHelper.ApplyButtonFlatWithBorder(btnMobileSync, ThemeManager.SurfaceLight, ThemeManager.AmberGlow, ThemeManager.Accent, 1)
             AddHandler btnMobileSync.Click, AddressOf OnMobileSyncClicked
 
+            btnCloudSync = New Button With {
+                .Dock = DockStyle.Left,
+                .Width = 210,
+                .Font = KufamFontManager.GetSemiBold(10.0F),
+                .Cursor = Cursors.Hand
+            }
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnCloudSync, ThemeManager.SurfaceLight, ThemeManager.TextColor, ThemeManager.BorderColor, 1)
+            AddHandler btnCloudSync.Click, Sub()
+                                               Using f As New FrmZexSync()
+                                                   f.ShowDialog(Me)
+                                               End Using
+                                           End Sub
+            AddHandler SalonPOS.Sync.ZexSyncService.StatusChanged, AddressOf OnCloudSyncStatus
+            AddHandler Me.FormClosed, Sub() RemoveHandler SalonPOS.Sync.ZexSyncService.StatusChanged, AddressOf OnCloudSyncStatus
+            RenderCloudSync()
+
             pnlHeader.Controls.Add(lblUserInfo)
+            pnlHeader.Controls.Add(btnCloudSync)
             pnlHeader.Controls.Add(btnMobileSync)
             pnlHeader.Controls.Add(lblLicenseBadge)
             pnlHeader.Controls.Add(lblDateTime)
@@ -182,9 +199,7 @@ Namespace SalonPOS.Forms
             ' 3. Main Content Panel (#0B0B0B Background with Luxury Celestial Orbits)
             pnlContent = New Panel With {
                 .Dock = DockStyle.Fill,
-                .BackColor = ThemeManager.Background,
-                .BackgroundImage = ZexAssetManager.GetCompositeAppBackground(),
-                .BackgroundImageLayout = ImageLayout.Stretch
+                .BackColor = ThemeManager.Background
             }
 
             Me.Controls.Add(pnlContent)
@@ -201,6 +216,40 @@ Namespace SalonPOS.Forms
             AddHandler Me.FormClosing, Sub()
                                            SalonPOS.Server.ZexApiServer.StopServer()
                                        End Sub
+        End Sub
+
+        Private btnCloudSync As Button
+
+        Private Sub OnCloudSyncStatus(sender As Object, e As EventArgs)
+            If Me.IsDisposed OrElse Not Me.IsHandleCreated Then Return
+            Try
+                Me.BeginInvoke(New MethodInvoker(AddressOf RenderCloudSync))
+            Catch
+            End Try
+        End Sub
+
+        ''' <summary>شارة المزامنة في الهيدر: نص + رمز (مش لون بس)</summary>
+        Private Sub RenderCloudSync()
+            If btnCloudSync Is Nothing Then Return
+            Dim svc = SalonPOS.Sync.ZexSyncService.State
+            Dim n = SalonPOS.Sync.ZexSyncService.PendingCount
+            Select Case svc
+                Case SalonPOS.Sync.SyncState.NotLinked
+                    btnCloudSync.Text = "☁ ربط بـ ZEX أونلاين"
+                    btnCloudSync.ForeColor = ThemeManager.TextMuted
+                Case SalonPOS.Sync.SyncState.Online
+                    btnCloudSync.Text = "☁ ✓ متزامن"
+                    btnCloudSync.ForeColor = ThemeManager.Accent
+                Case SalonPOS.Sync.SyncState.Pending
+                    btnCloudSync.Text = If(n > 0, $"☁ ⟳ بيرفع ({n})", "☁ ⟳ بيتصل…")
+                    btnCloudSync.ForeColor = ThemeManager.AmberGlow
+                Case SalonPOS.Sync.SyncState.Offline
+                    btnCloudSync.Text = $"☁ ○ أوفلاين ({n})"
+                    btnCloudSync.ForeColor = ThemeManager.TextMuted
+                Case Else
+                    btnCloudSync.Text = "☁ ⚠ المزامنة واقفة"
+                    btnCloudSync.ForeColor = ThemeManager.DangerColor
+            End Select
         End Sub
 
         Private Sub OnMobileSyncClicked(sender As Object, e As EventArgs)
@@ -339,8 +388,9 @@ Namespace SalonPOS.Forms
         End Sub
 
         Private Sub OnEmployeesClicked(sender As Object, e As EventArgs)
-            If Not AuthService.HasPermission("Employees") AndAlso Not AuthService.HasPermission("Admin") Then
-                MessageBox.Show("عفواً، هذه الشاشة مقتصرة على مدير النظام والمخول لهم بإدارة شؤون الموظفين والرواتب.", "تنبيه الصلاحيات", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Dim canAccess = AuthService.HasPermission("Admin") OrElse AuthService.HasPermission("Employees") OrElse AuthService.HasPermission("Attendance") OrElse AuthService.HasPermission("ManageEmployees") OrElse AuthService.HasPermission("Payroll")
+            If Not canAccess Then
+                MessageBox.Show("عفواً، هذه الشاشة مقتصرة على مدير النظام والمخول لهم بإدارة شؤون الموظفين والرواتب أو تسجيل الحضور.", "تنبيه الصلاحيات", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
             OpenSubForm(New FrmEmployeesAndPayroll())

@@ -134,6 +134,39 @@ Namespace SalonPOS.Data.Repositories
             End Using
         End Sub
 
+        ''' <summary>
+        ''' Deletes a service. If the service has existing sales history, it is deactivated (soft-deleted)
+        ''' to preserve invoice integrity. If no sales exist, it is hard-deleted from database.
+        ''' Returns True if hard-deleted, False if soft-deleted (deactivated).
+        ''' </summary>
+        Public Function DeleteService(serviceId As Integer) As Boolean
+            Using conn = DbConnectionFactory.CreateConnection()
+                ' 1. Check if used in previous sales
+                Using cmdCheck = conn.CreateCommand()
+                    cmdCheck.CommandText = "SELECT COUNT(*) FROM SaleItems WHERE ServiceId = @id;"
+                    cmdCheck.Parameters.AddWithValue("@id", serviceId)
+                    Dim saleCount As Long = Convert.ToInt64(cmdCheck.ExecuteScalar())
+                    If saleCount > 0 Then
+                        ' Soft delete: deactivate so it vanishes from POS and mobile app without breaking invoices
+                        Using cmdDeact = conn.CreateCommand()
+                            cmdDeact.CommandText = "UPDATE Services SET IsActive = 0 WHERE Id = @id;"
+                            cmdDeact.Parameters.AddWithValue("@id", serviceId)
+                            cmdDeact.ExecuteNonQuery()
+                        End Using
+                        Return False
+                    Else
+                        ' Hard delete: remove extras and service completely
+                        Using cmdDel = conn.CreateCommand()
+                            cmdDel.CommandText = "DELETE FROM ServiceExtras WHERE ServiceId = @id; DELETE FROM Services WHERE Id = @id;"
+                            cmdDel.Parameters.AddWithValue("@id", serviceId)
+                            cmdDel.ExecuteNonQuery()
+                        End Using
+                        Return True
+                    End If
+                End Using
+            End Using
+        End Function
+
         Public Sub SaveExtra(extra As ServiceExtra)
             Using conn = DbConnectionFactory.CreateConnection()
                 Using cmd = conn.CreateCommand()

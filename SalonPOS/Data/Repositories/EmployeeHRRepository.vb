@@ -15,7 +15,7 @@ Namespace SalonPOS.Data.Repositories
             Dim list As New List(Of Employee)()
             Using conn = DbConnectionFactory.CreateConnection()
                 Using cmd = conn.CreateCommand()
-                    Dim sql As String = "SELECT Id, Name, Phone, JobTitle, BaseSalary, CommissionRate, HireDate, IsActive, CreatedAt FROM Employees "
+                    Dim sql As String = "SELECT Id, Name, Phone, JobTitle, BaseSalary, CommissionRate, HireDate, IsActive, CreatedAt, PinCode FROM Employees "
                     If activeOnly Then
                         sql &= "WHERE IsActive = 1 "
                     End If
@@ -35,7 +35,7 @@ Namespace SalonPOS.Data.Repositories
         Public Function GetEmployeeById(id As Integer) As Employee
             Using conn = DbConnectionFactory.CreateConnection()
                 Using cmd = conn.CreateCommand()
-                    cmd.CommandText = "SELECT Id, Name, Phone, JobTitle, BaseSalary, CommissionRate, HireDate, IsActive, CreatedAt FROM Employees WHERE Id = @id;"
+                    cmd.CommandText = "SELECT Id, Name, Phone, JobTitle, BaseSalary, CommissionRate, HireDate, IsActive, CreatedAt, PinCode FROM Employees WHERE Id = @id;"
                     cmd.Parameters.AddWithValue("@id", id)
                     Using reader = cmd.ExecuteReader()
                         If reader.Read() Then
@@ -88,9 +88,17 @@ WHERE Id = @id;
         Public Sub DeleteEmployee(id As Integer)
             Using conn = DbConnectionFactory.CreateConnection()
                 Using cmd = conn.CreateCommand()
-                    ' Soft-delete to preserve foreign key historical data
-                    cmd.CommandText = "UPDATE Employees SET IsActive = 0 WHERE Id = @id;"
+                    cmd.CommandText = "SELECT COUNT(*) FROM Invoices WHERE EmployeeId = @id;"
                     cmd.Parameters.AddWithValue("@id", id)
+                    Dim count = Convert.ToInt32(cmd.ExecuteScalar())
+
+                    cmd.Parameters.Clear()
+                    cmd.Parameters.AddWithValue("@id", id)
+                    If count = 0 Then
+                        cmd.CommandText = "DELETE FROM Employees WHERE Id = @id;"
+                    Else
+                        cmd.CommandText = "UPDATE Employees SET IsActive = 0 WHERE Id = @id;"
+                    End If
                     cmd.ExecuteNonQuery()
                 End Using
             End Using
@@ -264,6 +272,28 @@ WHERE Id = @id;
             End Using
         End Sub
 
+
+        Public Sub DeleteAttendance(id As Integer)
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "DELETE FROM EmployeeAttendance WHERE Id = @id;"
+                    cmd.Parameters.AddWithValue("@id", id)
+                    cmd.ExecuteNonQuery()
+                End Using
+            End Using
+        End Sub
+
+        Public Sub DeleteAttendanceByEmpAndDate(employeeId As Integer, attendanceDate As String)
+            Using conn = DbConnectionFactory.CreateConnection()
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "DELETE FROM EmployeeAttendance WHERE EmployeeId = @empId AND AttendanceDate = @date;"
+                    cmd.Parameters.AddWithValue("@empId", employeeId)
+                    cmd.Parameters.AddWithValue("@date", attendanceDate)
+                    cmd.ExecuteNonQuery()
+                End Using
+            End Using
+        End Sub
+
         Public Sub RecordQuickCheckIn(employeeId As Integer, attendanceDate As String)
             Dim nowTime = DateTime.Now.ToString("hh:mm tt")
             Dim attList = GetAttendanceForDate(attendanceDate)
@@ -412,7 +442,7 @@ WHERE 1=1
 
         Public Function SaveAdvance(adv As EmployeeAdvance, Optional createExpense As Boolean = False, Optional currentShiftId As Integer = 0, Optional currentUserId As Integer = 1) As Integer
             Using conn = DbConnectionFactory.CreateConnection()
-                conn.Open()
+                If conn.State <> ConnectionState.Open Then conn.Open()
                 Using trans = conn.BeginTransaction()
                     Try
                         Using cmd = conn.CreateCommand()
@@ -467,7 +497,10 @@ VALUES (@amt, 'سلف موظفين', @notes, @shift, @user, @created);
                         trans.Commit()
                         Return adv.Id
                     Catch
-                        trans.Rollback()
+                        Try
+                            trans.Rollback()
+                        Catch
+                        End Try
                         Throw
                     End Try
                 End Using
@@ -579,7 +612,7 @@ WHERE si.EmployeeId = @empId AND substr(s.CreatedAt, 1, 7) = @ym;
 
         Public Function ProcessPayroll(payroll As EmployeePayroll, advanceIdsToDeduct As List(Of Integer)) As Integer
             Using conn = DbConnectionFactory.CreateConnection()
-                conn.Open()
+                If conn.State <> ConnectionState.Open Then conn.Open()
                 Using trans = conn.BeginTransaction()
                     Try
                         ' 1. Insert Payroll Record
@@ -626,7 +659,10 @@ SELECT last_insert_rowid();
                         trans.Commit()
                         Return payrollId
                     Catch
-                        trans.Rollback()
+                        Try
+                            trans.Rollback()
+                        Catch
+                        End Try
                         Throw
                     End Try
                 End Using
@@ -677,7 +713,7 @@ ORDER BY p.Id DESC;
 
         Public Function DeletePayroll(payrollId As Integer) As Boolean
             Using conn = DbConnectionFactory.CreateConnection()
-                conn.Open()
+                If conn.State <> ConnectionState.Open Then conn.Open()
                 Using trans = conn.BeginTransaction()
                     Try
                         ' 1. Unmark advances
@@ -699,7 +735,10 @@ ORDER BY p.Id DESC;
                         trans.Commit()
                         Return True
                     Catch
-                        trans.Rollback()
+                        Try
+                            trans.Rollback()
+                        Catch
+                        End Try
                         Throw
                     End Try
                 End Using

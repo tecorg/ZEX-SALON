@@ -2,14 +2,29 @@ Imports System
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
+Imports SalonPOS.Controls
 Imports SalonPOS.Data.Repositories
 Imports SalonPOS.Helpers
+Imports SalonPOS.Models
 Imports SalonPOS.Services
 
 Namespace SalonPOS.Forms
 
     Public Class FrmLogin
         Inherits Form
+
+        Private Class LoginUserItem
+            Public Property Username As String
+            Public Property DisplayName As String
+            Public Property RoleArabic As String
+
+            Public Overrides Function ToString() As String
+                If String.IsNullOrWhiteSpace(DisplayName) OrElse DisplayName.Equals(Username, StringComparison.OrdinalIgnoreCase) Then
+                    Return Username
+                End If
+                Return $"{DisplayName}  -  {Username}"
+            End Function
+        End Class
 
         ' Repositories
         Private userRepo As New UserRepository()
@@ -21,16 +36,14 @@ Namespace SalonPOS.Forms
         Private pnlCard As Panel
 
         ' Form Controls
-        Private txtUsername As TextBox
+        Private cboUsername As ZexComboBox
         Private txtPassword As TextBox
         Private btnEyeToggle As Button
-        Private chkRememberMe As CheckBox
         Private btnLogin As Button
         Private pnlErrorAlert As Panel
         Private lblErrorAlert As Label
 
         ' Input Container Panels for Focus Bordering
-        Private pnlUserContainer As Panel
         Private pnlPassContainer As Panel
 
         Public Sub New()
@@ -42,6 +55,16 @@ Namespace SalonPOS.Forms
             Me.BackColor = ThemeManager.Background
 
             InitializeLayout()
+            LoadRegisteredUsers()
+        End Sub
+
+        Protected Overrides Sub OnShown(e As EventArgs)
+            MyBase.OnShown(e)
+            If cboUsername IsNot Nothing AndAlso cboUsername.SelectedIndex >= 0 Then
+                txtPassword.Focus()
+            ElseIf cboUsername IsNot Nothing Then
+                cboUsername.Focus()
+            End If
         End Sub
 
         Private Sub InitializeLayout()
@@ -66,7 +89,7 @@ Namespace SalonPOS.Forms
             ' 3. Centered White Login Card
             pnlCard = New Panel With {
                 .Width = 450,
-                .Height = 620,
+                .Height = 560,
                 .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(30, 25, 30, 25)
             }
@@ -142,7 +165,7 @@ Namespace SalonPOS.Forms
             ' Space
             Dim pnlSpace1 As New Panel With {.Dock = DockStyle.Top, .Height = 15}
 
-            ' C. Username Field Group
+            ' C. Username Field Group (Selectable dropdown of registered active users)
             Dim lblUsernameLabel As New Label With {
                 .Dock = DockStyle.Top,
                 .Height = 25,
@@ -152,31 +175,18 @@ Namespace SalonPOS.Forms
                 .TextAlign = ContentAlignment.MiddleRight
             }
 
-            pnlUserContainer = New Panel With {
+            cboUsername = New ZexComboBox With {
                 .Dock = DockStyle.Top,
-                .Height = 46,
-                .BackColor = ThemeManager.SurfaceElevated,
-                .Padding = New Padding(5)
+                .Height = 48,
+                .CornerRadius = 6,
+                .Placeholder = "اختر المستخدم..."
             }
-            AddHandler pnlUserContainer.Paint, Sub(s, pe) DrawInputContainerBorder(pnlUserContainer, pe.Graphics, txtUsername.Focused)
-
-            ' User Icon Picture/Paint
-            Dim pnlUserIcon As New Panel With {.Dock = DockStyle.Right, .Width = 40}
-            AddHandler pnlUserIcon.Paint, AddressOf OnPaintUserIcon
-
-            txtUsername = New TextBox With {
-                .Dock = DockStyle.Fill,
-                .Font = KufamFontManager.GetRegular(11.0F),
-                .BorderStyle = BorderStyle.None,
-                .BackColor = ThemeManager.SurfaceElevated,
-                .ForeColor = ThemeManager.TextColor,
-                .Text = "admin"
-            }
-            AddHandler txtUsername.GotFocus, Sub() pnlUserContainer.Invalidate()
-            AddHandler txtUsername.LostFocus, Sub() pnlUserContainer.Invalidate()
-
-            pnlUserContainer.Controls.Add(txtUsername)
-            pnlUserContainer.Controls.Add(pnlUserIcon)
+            AddHandler cboUsername.SelectedIndexChanged, Sub()
+                                                             HideError()
+                                                             If txtPassword IsNot Nothing AndAlso Me.Visible Then
+                                                                 txtPassword.Focus()
+                                                             End If
+                                                         End Sub
 
             ' Space
             Dim pnlSpace2 As New Panel With {.Dock = DockStyle.Top, .Height = 12}
@@ -223,7 +233,7 @@ Namespace SalonPOS.Forms
                 .BackColor = ThemeManager.SurfaceElevated,
                 .ForeColor = ThemeManager.TextColor,
                 .UseSystemPasswordChar = True,
-                .Text = "admin123"
+                .Text = ""
             }
             AddHandler txtPassword.GotFocus, Sub() pnlPassContainer.Invalidate()
             AddHandler txtPassword.LostFocus, Sub() pnlPassContainer.Invalidate()
@@ -235,15 +245,19 @@ Namespace SalonPOS.Forms
             ' Space
             Dim pnlSpace3 As New Panel With {.Dock = DockStyle.Top, .Height = 10}
 
-            ' E. Remember Me CheckBox
-            chkRememberMe = New CheckBox With {
+            ' E. Recover Password Link
+            Dim lnkRecoverPassword As New LinkLabel With {
                 .Dock = DockStyle.Top,
-                .Height = 25,
-                .Text = "تذكرني على هذا الجهاز",
-                .Font = KufamFontManager.GetRegular(10.5F),
-                .ForeColor = ThemeManager.TextColor,
-                .Checked = True
+                .Height = 30,
+                .Text = "هل نسيت كلمة المرور؟ استرجاع كلمة المرور",
+                .Font = KufamFontManager.GetBold(9.5F),
+                .LinkColor = ThemeManager.AmberGlow,
+                .ActiveLinkColor = ThemeManager.Accent,
+                .VisitedLinkColor = ThemeManager.AmberGlow,
+                .TextAlign = ContentAlignment.MiddleRight,
+                .Cursor = Cursors.Hand
             }
+            AddHandler lnkRecoverPassword.LinkClicked, AddressOf OnRecoverPasswordClicked
 
             ' Space
             Dim pnlSpace4 As New Panel With {.Dock = DockStyle.Top, .Height = 10}
@@ -252,16 +266,16 @@ Namespace SalonPOS.Forms
             pnlErrorAlert = New Panel With {
                 .Dock = DockStyle.Top,
                 .Height = 36,
-                .BackColor = Color.FromArgb(45, 15, 15),
+                .BackColor = Color.FromArgb(254, 242, 242),
                 .Visible = False,
                 .Padding = New Padding(5)
             }
             lblErrorAlert = New Label With {
                 .Dock = DockStyle.Fill,
-                .Font = KufamFontManager.GetBold(10.5F),
+                .Font = KufamFontManager.GetBold(10.0F),
                 .ForeColor = ThemeManager.DangerColor,
                 .TextAlign = ContentAlignment.MiddleCenter,
-                .Text = "⚠ اسم المستخدم أو كلمة المرور غير صحيحة"
+                .Text = "اسم المستخدم أو كلمة المرور غير صحيحة"
             }
             pnlErrorAlert.Controls.Add(lblErrorAlert)
 
@@ -274,7 +288,7 @@ Namespace SalonPOS.Forms
                 .Height = 52,
                 .Text = "تسجيل الدخول",
                 .Font = KufamFontManager.GetBold(12.5F),
-                .ForeColor = Color.FromArgb(11, 11, 11),
+                .ForeColor = Color.White,
                 .BackColor = ThemeManager.Accent,
                 .FlatStyle = FlatStyle.Flat,
                 .Cursor = Cursors.Hand
@@ -282,27 +296,18 @@ Namespace SalonPOS.Forms
             btnLogin.FlatAppearance.BorderSize = 0
             AddHandler btnLogin.Click, AddressOf OnLoginClicked
 
-            ' H. Bottom Support Footer Info Inside Card
+            ' H. Bottom Support Footer Info Inside Card (Support only, no public default credentials)
             Dim pnlCardFooter As New Panel With {
                 .Dock = DockStyle.Bottom,
-                .Height = 65,
+                .Height = 46,
                 .BackColor = Color.Transparent
-            }
-
-            Dim lblDefaultHint As New Label With {
-                .Dock = DockStyle.Top,
-                .Height = 22,
-                .Text = "🔑 الحساب الافتراضي: admin | كلمة المرور: admin123",
-                .Font = KufamFontManager.GetBold(9.5F),
-                .ForeColor = ThemeManager.AmberGlow,
-                .TextAlign = ContentAlignment.MiddleCenter
             }
 
             Dim lblSupport As New Label With {
                 .Dock = DockStyle.Top,
-                .Height = 20,
+                .Height = 22,
                 .Text = "الدعم الفني: 01022422010 | 01096060003",
-                .Font = KufamFontManager.GetBold(8.5F),
+                .Font = KufamFontManager.GetBold(9.0F),
                 .ForeColor = ThemeManager.TextMuted,
                 .TextAlign = ContentAlignment.MiddleCenter
             }
@@ -318,7 +323,6 @@ Namespace SalonPOS.Forms
             }
 
             pnlCardFooter.Controls.Add(lblSupport)
-            pnlCardFooter.Controls.Add(lblDefaultHint)
             pnlCardFooter.Controls.Add(lblCopyright)
 
             ' Add controls in Top-to-Bottom order
@@ -327,12 +331,12 @@ Namespace SalonPOS.Forms
             pnlCard.Controls.Add(pnlSpace5)
             pnlCard.Controls.Add(pnlErrorAlert)
             pnlCard.Controls.Add(pnlSpace4)
-            pnlCard.Controls.Add(chkRememberMe)
+            pnlCard.Controls.Add(lnkRecoverPassword)
             pnlCard.Controls.Add(pnlSpace3)
             pnlCard.Controls.Add(pnlPassContainer)
             pnlCard.Controls.Add(lblPasswordLabel)
             pnlCard.Controls.Add(pnlSpace2)
-            pnlCard.Controls.Add(pnlUserContainer)
+            pnlCard.Controls.Add(cboUsername)
             pnlCard.Controls.Add(lblUsernameLabel)
             pnlCard.Controls.Add(pnlSpace1)
             pnlCard.Controls.Add(lblSubHeading)
@@ -340,6 +344,28 @@ Namespace SalonPOS.Forms
             pnlCard.Controls.Add(pnlDivider)
             pnlCard.Controls.Add(lblSubBrand)
             pnlCard.Controls.Add(lblBrand)
+        End Sub
+
+        Private Sub LoadRegisteredUsers()
+            If cboUsername Is Nothing Then Return
+            cboUsername.Items.Clear()
+            Try
+                Dim users = userRepo.GetAllUsers()
+                For Each u In users
+                    If u.IsActive Then
+                        cboUsername.Items.Add(New LoginUserItem With {
+                            .Username = u.Username,
+                            .DisplayName = u.DisplayName,
+                            .RoleArabic = u.RoleArabic
+                        })
+                    End If
+                Next
+                If cboUsername.Items.Count > 0 Then
+                    cboUsername.SelectedIndex = 0
+                End If
+            Catch
+                ' Fallback if DB read fails transiently
+            End Try
         End Sub
 
         ' =========================================================================
@@ -427,17 +453,6 @@ Namespace SalonPOS.Forms
             End Using
         End Sub
 
-        Private Sub OnPaintUserIcon(sender As Object, e As PaintEventArgs)
-            Dim g As Graphics = e.Graphics
-            g.SmoothingMode = SmoothingMode.AntiAlias
-            Using pen As New Pen(UIStyleHelper.ZexTextMuted, 2.0F)
-                ' Head circle
-                g.DrawEllipse(pen, 12, 10, 14, 14)
-                ' Body arc
-                g.DrawArc(pen, 8, 24, 22, 16, 180, 180)
-            End Using
-        End Sub
-
         Private Sub OnPaintLockIcon(sender As Object, e As PaintEventArgs)
             Dim g As Graphics = e.Graphics
             g.SmoothingMode = SmoothingMode.AntiAlias
@@ -470,7 +485,7 @@ Namespace SalonPOS.Forms
         End Sub
 
         ' =========================================================================
-        ' AUTHENTICATION & LOGIN LOGIC (PRESERVED EXACTLY AS IS)
+        ' AUTHENTICATION & LOGIN LOGIC
         ' =========================================================================
 
         Private Sub ShowError(msg As String)
@@ -485,17 +500,18 @@ Namespace SalonPOS.Forms
         Private Sub OnLoginClicked(sender As Object, e As EventArgs)
             HideError()
 
-            Dim username As String = txtUsername.Text.Trim()
+            Dim selectedItem = TryCast(cboUsername.SelectedItem, LoginUserItem)
+            Dim username As String = If(selectedItem IsNot Nothing, selectedItem.Username.Trim(), "")
             Dim password As String = txtPassword.Text
 
             If String.IsNullOrEmpty(username) Then
-                ShowError("⚠ يرجى إدخال اسم المستخدم")
-                txtUsername.Focus()
+                ShowError("يرجى اختيار اسم المستخدم أولاً")
+                cboUsername.Focus()
                 Return
             End If
 
             If String.IsNullOrEmpty(password) Then
-                ShowError("⚠ يرجى إدخال كلمة المرور")
+                ShowError("يرجى إدخال كلمة المرور")
                 txtPassword.Focus()
                 Return
             End If
@@ -522,16 +538,42 @@ Namespace SalonPOS.Forms
                     mainForm.ShowDialog()
                     Me.Close()
                 Else
-                    ShowError("⚠ اسم المستخدم أو كلمة المرور غير صحيحة (الافتراضي: admin / admin123)")
+                    ShowError("اسم المستخدم أو كلمة المرور غير صحيحة")
                     btnLogin.Enabled = True
                     btnLogin.Text = "تسجيل الدخول"
+                    txtPassword.SelectAll()
+                    txtPassword.Focus()
                 End If
             Catch ex As Exception
-                ShowError($"⚠ تعذر تسجيل الدخول: {ex.Message}")
+                ShowError($"تعذر تسجيل الدخول: {ex.Message}")
                 btnLogin.Enabled = True
                 btnLogin.Text = "تسجيل الدخول"
             End Try
         End Sub
-    End Class
+
+        Private Sub OnRecoverPasswordClicked(sender As Object, e As LinkLabelLinkClickedEventArgs)
+            Dim msg As String = "هل ترغب في استرجاع كلمة مرور المسؤول (admin) إلى كلمة المرور الافتراضية؟"
+            If MessageBox.Show(msg, "استرجاع كلمة المرور", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+                Try
+                    userRepo.ResetAdminPassword("01096060003")
+                    LoadRegisteredUsers()
+                    For i As Integer = 0 To cboUsername.Items.Count - 1
+                        Dim item = TryCast(cboUsername.Items(i), LoginUserItem)
+                        If item IsNot Nothing AndAlso item.Username.Equals("admin", StringComparison.OrdinalIgnoreCase) Then
+                            cboUsername.SelectedIndex = i
+                            Exit For
+                        End If
+                    Next
+                    txtPassword.Text = ""
+                    pnlErrorAlert.Visible = False
+                    MessageBox.Show("تم استرجاع كلمة مرور المسؤول بنجاح:" & vbCrLf & "اسم المستخدم: admin" & vbCrLf & "كلمة المرور: 01096060003", "تم الاسترجاع", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    txtPassword.Focus()
+                Catch ex As Exception
+                    MessageBox.Show("حدث خطأ أثناء استرجاع كلمة المرور: " & ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                End Try
+            End If
+        End Sub
+
+End Class
 
 End Namespace

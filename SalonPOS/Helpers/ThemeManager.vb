@@ -12,19 +12,19 @@ Namespace SalonPOS.Helpers
     ''' </summary>
     Public NotInheritable Class ThemeManager
 
-        ' Core Palette
-        Public Shared Property Background As Color = Color.FromArgb(11, 11, 11)      ' #0B0B0B
-        Public Shared Property Surface As Color = Color.FromArgb(26, 26, 29)         ' #1A1A1D
-        Public Shared Property SurfaceLight As Color = Color.FromArgb(38, 38, 43)    ' #26262B
-        Public Shared Property SurfaceElevated As Color = Color.FromArgb(38, 38, 43) ' #26262B (Alias for SurfaceLight)
-        Public Shared Property SurfaceHover As Color = Color.FromArgb(50, 50, 56)    ' #323238
-        Public Shared Property TextColor As Color = Color.FromArgb(245, 242, 235)    ' #F5F2EB
-        Public Shared Property TextMuted As Color = Color.FromArgb(184, 174, 164)    ' #B8AEA4
-        Public Shared Property TextDarkOnAccent As Color = Color.FromArgb(11, 11, 11)' #0B0B0B (High contrast > 4.5:1 on bright buttons)
+        ' Core Palette - Luxury Light Beige Palette
+        Public Shared Property Background As Color = Color.FromArgb(245, 240, 232)      ' #F5F0E8 Warm Light Beige
+        Public Shared Property Surface As Color = Color.FromArgb(255, 253, 249)         ' #FFFDF9 Cream / Off-White
+        Public Shared Property SurfaceLight As Color = Color.FromArgb(238, 232, 222)    ' #EEE8DE Warm Light Accent
+        Public Shared Property SurfaceElevated As Color = Color.FromArgb(238, 232, 222) ' #EEE8DE
+        Public Shared Property SurfaceHover As Color = Color.FromArgb(228, 220, 208)    ' #E4DCD0
+        Public Shared Property TextColor As Color = Color.FromArgb(28, 28, 30)          ' #1C1C1E Deep Charcoal
+        Public Shared Property TextMuted As Color = Color.FromArgb(115, 105, 95)        ' #73695F Warm Muted Text
+        Public Shared Property TextDarkOnAccent As Color = Color.FromArgb(255, 255, 255)' White text on high-contrast orange
         Public Shared Property Accent As Color = Color.FromArgb(230, 81, 0)          ' #E65100 (Executive Orange)
-        Public Shared Property AmberGlow As Color = Color.FromArgb(255, 184, 77)     ' #FFB84D (Warm Amber)
-        Public Shared Property BorderColor As Color = Color.FromArgb(46, 46, 51)     ' #2E2E33
-        Public Shared Property DangerColor As Color = Color.FromArgb(168, 50, 36)    ' #A83224 (Restricted to danger/deletion only)
+        Public Shared Property AmberGlow As Color = Color.FromArgb(195, 90, 0)      ' Warm Amber / Bronze #C35A00
+        Public Shared Property BorderColor As Color = Color.FromArgb(220, 212, 200)     ' #DCD4C8 Warm Border
+        Public Shared Property DangerColor As Color = Color.FromArgb(180, 40, 30)       ' #B4281E (Restricted to danger/deletion only)
 
         ' Feature Flags
         Public Shared Property GlowEnabled As Boolean = True
