@@ -52,8 +52,11 @@ Namespace SalonPOS.Sync
 
         Private Shared Sub RaiseCatalogChanged()
             Try
+                Dim n = If(CatalogChangedEvent Is Nothing, 0, CatalogChangedEvent.GetInvocationList().Length)
+                LogInfo($"catalog changed -> {n} screen(s)")
                 RaiseEvent CatalogChanged(Nothing, EventArgs.Empty)
-            Catch
+            Catch ex As Exception
+                LogError(ex)
             End Try
         End Sub
 
@@ -701,6 +704,15 @@ Namespace SalonPOS.Sync
         End Function
 
         ''' <summary>سجل أخطاء المزامنة جنب البرنامج (للدعم الفني) — من غير مفاتيح ولا بيانات عملاء.</summary>
+        ''' <summary>سطر متابعة في zex_sync.log (أحداث الكتالوج وإعادة تحميل شاشة البيع)</summary>
+        Public Shared Sub LogInfo(msg As String)
+            Try
+                Dim dir = Path.GetDirectoryName(DbConnectionFactory.DatabasePath)
+                File.AppendAllText(Path.Combine(dir, "zex_sync.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") & " " & msg & Environment.NewLine, Encoding.UTF8)
+            Catch
+            End Try
+        End Sub
+
         Private Shared Sub LogError(ex As Exception)
             Try
                 Dim dir = Path.GetDirectoryName(DbConnectionFactory.DatabasePath)

@@ -631,6 +631,7 @@ Namespace SalonPOS.Forms
             Me.BeginInvoke(Sub()
                                Try
                                    ' الكتالوج اتغير (ربط بنشاط تاني): المشغل/الكرسي المختار ممكن يكون اتقفل
+                                   SalonPOS.Sync.ZexSyncService.LogInfo($"pos reload start: chair={If(_selectedChairId.HasValue, _selectedChairId.Value.ToString(), "-")} emp={If(_selectedEmployeeId.HasValue, _selectedEmployeeId.Value.ToString(), "-")}")
                                    Dim emps = empRepo.GetActiveEmployees()
                                    If Not _selectedEmployeeId.HasValue OrElse Not emps.Exists(Function(x) x.Id = _selectedEmployeeId.Value) Then
                                        _selectedEmployeeId = If(emps.Count > 0, CType(emps(0).Id, Integer?), Nothing)
@@ -643,7 +644,9 @@ Namespace SalonPOS.Forms
                                    LoadCategoryTabs()
                                    LoadServicesCatalog()
                                    UpdateContextBanner()
-                               Catch
+                                   SalonPOS.Sync.ZexSyncService.LogInfo($"pos reloaded: chair={If(_selectedChairId.HasValue, _selectedChairId.Value.ToString(), "-")} emp={If(_selectedEmployeeId.HasValue, _selectedEmployeeId.Value.ToString(), "-")}")
+                               Catch ex As Exception
+                                   SalonPOS.Sync.ZexSyncService.LogInfo("pos reload failed: " & ex.ToString())
                                End Try
                            End Sub)
         End Sub
