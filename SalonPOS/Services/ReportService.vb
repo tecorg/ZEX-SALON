@@ -19,7 +19,8 @@ Namespace SalonPOS.Services
                                IFNULL(SUM(CASE WHEN PaymentMethod = 'CARD' THEN TotalAmount ELSE 0 END), 0) AS CardSales,
                                IFNULL(SUM(CASE WHEN PaymentMethod = 'TRANSFER' THEN TotalAmount ELSE 0 END), 0) AS TransferSales
                         FROM Sales
-                        WHERE date(CreatedAt) = date('now', 'localtime');
+                        WHERE date(CreatedAt) = date('now', 'localtime')
+                          AND Id NOT IN (SELECT SaleId FROM SaleReturns);
                     "
                     Using reader = cmd.ExecuteReader()
                         If reader.Read() Then
@@ -38,7 +39,8 @@ Namespace SalonPOS.Services
                         SELECT IFNULL(SUM(si.Quantity), 0)
                         FROM SaleItems si
                         INNER JOIN Sales s ON si.SaleId = s.Id
-                        WHERE date(s.CreatedAt) = date('now', 'localtime');
+                        WHERE date(s.CreatedAt) = date('now', 'localtime')
+                          AND s.Id NOT IN (SELECT SaleId FROM SaleReturns);
                     "
                     summary.ServiceCount = Convert.ToInt32(cmd.ExecuteScalar())
                 End Using

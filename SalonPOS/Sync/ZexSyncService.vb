@@ -448,6 +448,7 @@ Namespace SalonPOS.Sync
             Dim q As New List(Of String()) From {
                 New String() {"sale", "SELECT Id, CreatedAt, InvoiceNumber FROM Sales WHERE CreatedAt >= @f"},
                 New String() {"expense", "SELECT Id, CreatedAt, '' FROM Expenses WHERE CreatedAt >= @f"},
+                New String() {"return", "SELECT r.Id, r.CreatedAt, s.InvoiceNumber FROM SaleReturns r INNER JOIN Sales s ON s.Id = r.SaleId WHERE r.CreatedAt >= @f"},
                 New String() {"shift", "SELECT Id, EndedAt, StartedAt FROM Shifts WHERE Status='CLOSED' AND EndedAt >= @f"}
             }
             For Each qi In q
@@ -460,7 +461,7 @@ Namespace SalonPOS.Sync
                             DateTime.TryParse(rd(1).ToString(), at)
                             Dim id = CLng(rd(0))
                             ' المعرّف الثابت: رقم السطر + وقته (+ رقم الفاتورة) — لو القاعدة اترجعت من نسخة قديمة مايتلخبطش بحركة تانية
-                            Dim uid = dk & "-" & qi(0) & "-" & id.ToString() & "-" & at.ToString("yyyyMMddHHmmss") & If(qi(0) = "sale", "-" & rd(2).ToString(), "")
+                            Dim uid = dk & "-" & qi(0) & "-" & id.ToString() & "-" & at.ToString("yyyyMMddHHmmss") & If(qi(0) = "sale" OrElse qi(0) = "return", "-" & rd(2).ToString(), "")
                             list.Add(New SyncEvent With {.Kind = qi(0), .LocalId = id, .At = at, .Uid = uid})
                         End While
                     End Using
@@ -480,7 +481,9 @@ Namespace SalonPOS.Sync
             list.Sort(Function(a, b)
                           Dim c = a.At.CompareTo(b.At)
                           If c <> 0 Then Return c
-                          Return If(a.Kind = "shift", 1, 0).CompareTo(If(b.Kind = "shift", 1, 0))
+                          ' في نفس اللحظة: الفاتورة/المصروف، بعدين المرتجع، وآخر حاجة قفل الوردية
+                          Dim rank = Function(k As String) If(k = "shift", 2, If(k = "return", 1, 0))
+                          Return rank(a.Kind).CompareTo(rank(b.Kind))
                       End Function)
             Return list
         End Function
@@ -547,6 +550,8 @@ Namespace SalonPOS.Sync
                         r = Api("POST", "/sales", New Dictionary(Of String, Object) From {{"sales", payloads}})
                     ElseIf ev.Kind = "expense" Then
                         r = Api("POST", "/expenses", New Dictionary(Of String, Object) From {{"expenses", payloads}})
+                    ElseIf ev.Kind = "return" Then
+                        r = Api("POST", "/returns", New Dictionary(Of String, Object) From {{"returns", payloads}})
                     Else
                         r = Api("POST", "/shifts/close", New Dictionary(Of String, Object) From {{"shift", payloads(0)}})
                     End If
@@ -630,6 +635,30 @@ Namespace SalonPOS.Sync
                 End Using
                 sale("items") = items
                 Return sale
+            ElseIf ev.Kind = "return" Then
+                ' مرتجع فاتورة كاملة: بيشاور على الفاتورة بنفس معرّفها الثابت؛ ولو الفاتورة من قبل الربط (ZEX ماشافهاش) بيتعلّم pre_link
+                Dim p As Dictionary(Of String, Object) = Nothing
+                Dim shiftId As Long = 0
+                Dim dk = DeviceKey() ' قبل فتح أي قراءة (نفس السبب بتاع BuildTimeline)
+                Dim startFrom As DateTime
+                Dim hasStart = DateTime.TryParse(GetSetting(K_START), startFrom)
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "SELECT r.Amount, r.RefundMethod, r.Reason, r.ShiftId, s.Id AS SaleId, s.CreatedAt AS SaleAt, s.InvoiceNumber FROM SaleReturns r INNER JOIN Sales s ON s.Id = r.SaleId WHERE r.Id=@id;"
+                    cmd.Parameters.AddWithValue("@id", ev.LocalId)
+                    Using rd = cmd.ExecuteReader()
+                        If Not rd.Read() Then Return "المرتجع اتمسح من الجهاز."
+                        Dim saleAt As DateTime
+                        DateTime.TryParse(rd("SaleAt").ToString(), saleAt)
+                        Dim preLink = hasStart AndAlso saleAt < startFrom
+                        Dim saleUid = dk & "-sale-" & CLng(rd("SaleId")).ToString() & "-" & saleAt.ToString("yyyyMMddHHmmss") & "-" & rd("InvoiceNumber").ToString()
+                        shiftId = CLng(rd("ShiftId"))
+                        p = New Dictionary(Of String, Object) From {{"uid", ev.Uid}, {"sale_uid", saleUid}, {"invoice_number", rd("InvoiceNumber").ToString()},
+                            {"amount", Math.Round(DbConnectionFactory.ToDbl(rd("Amount")), 2)}, {"refund_method", rd("RefundMethod").ToString()},
+                            {"reason", If(IsDBNull(rd("Reason")), "", rd("Reason").ToString())}, {"happened_at", ev.At.ToString("yyyy-MM-dd HH:mm:ss")}, {"pre_link", preLink}}
+                    End Using
+                End Using
+                p("shift") = ShiftRef(conn, shiftId)
+                Return p
             ElseIf ev.Kind = "expense" Then
                 Using cmd = conn.CreateCommand()
                     cmd.CommandText = "SELECT * FROM Expenses WHERE Id=@id;"

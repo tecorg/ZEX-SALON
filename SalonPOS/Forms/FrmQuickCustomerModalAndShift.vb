@@ -239,7 +239,8 @@ Namespace SalonPOS.Forms
                 Dim cardSales As Double = activeShift.CardSales
                 Dim transferSales As Double = activeShift.TransferSales
                 Dim expenses As Double = activeShift.TotalExpenses
-                Dim expectedCash As Double = openingCash + cashSales - expenses
+                Dim refunds As Double = activeShift.CashRefunds
+                Dim expectedCash As Double = activeShift.ExpectedDrawer
                 Dim uName As String = If(Not String.IsNullOrEmpty(activeShift.UserName), activeShift.UserName, "الكاشير")
 
                 pnlInfo.Controls.Add(New Label With {.Text = $"رقم الوردية: #{activeShift.Id}  •  المسؤول: {uName}", .Location = New Point(10, 10), .Size = New Size(440, 25), .Font = KufamFontManager.GetBold(11.5F), .ForeColor = ThemeManager.AmberGlow})
@@ -248,7 +249,7 @@ Namespace SalonPOS.Forms
                 pnlInfo.Controls.Add(New Label With {.Text = $"✦ إجمالي المبيعات النقدية (الكاش): +{cashSales:N2} ج.م", .Location = New Point(10, 96), .Size = New Size(440, 24), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.AmberGlow})
                 pnlInfo.Controls.Add(New Label With {.Text = $"💳 مبيعات البطاقات (الفيزا): {cardSales:N2} ج.م (غير مضافة للدرج)", .Location = New Point(10, 124), .Size = New Size(440, 22), .Font = KufamFontManager.GetRegular(10.5F), .ForeColor = ThemeManager.TextMuted})
                 pnlInfo.Controls.Add(New Label With {.Text = $"📲 مبيعات التحويل الشبكي: {transferSales:N2} ج.م (غير مضافة للدرج)", .Location = New Point(10, 148), .Size = New Size(440, 22), .Font = KufamFontManager.GetRegular(10.5F), .ForeColor = ThemeManager.TextMuted})
-                pnlInfo.Controls.Add(New Label With {.Text = $"• إجمالي المصروفات المدفوعة: -{expenses:N2} ج.م", .Location = New Point(10, 174), .Size = New Size(440, 24), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.DangerColor})
+                pnlInfo.Controls.Add(New Label With {.Text = If(refunds > 0, $"• المصروفات: -{expenses:N2}  •  كاش المرتجعات: -{refunds:N2} ج.م", $"• إجمالي المصروفات المدفوعة: -{expenses:N2} ج.م"), .Location = New Point(10, 174), .Size = New Size(440, 24), .Font = KufamFontManager.GetBold(11.0F), .ForeColor = ThemeManager.DangerColor})
                 pnlInfo.Controls.Add(New Label With {.Text = $"------------------------------------------------------------", .Location = New Point(10, 202), .Size = New Size(440, 15), .ForeColor = ThemeManager.BorderColor})
 
                 lblExpectedCash = New Label With {
@@ -280,7 +281,7 @@ Namespace SalonPOS.Forms
                 .BackColor = ThemeManager.SurfaceElevated,
                 .ForeColor = ThemeManager.TextColor,
                 .BorderStyle = BorderStyle.FixedSingle,
-                .Text = If(activeShift IsNot Nothing, $"{(activeShift.OpeningCash + activeShift.CashSales - activeShift.TotalExpenses):N0}", "0")
+                .Text = If(activeShift IsNot Nothing, $"{activeShift.ExpectedDrawer:N0}", "0")
             }
             AddHandler txtActualCash.TextChanged, Sub() CalculateVariance()
 
@@ -336,7 +337,7 @@ Namespace SalonPOS.Forms
             If activeShift Is Nothing Then Return
             Dim actual As Double = 0
             Double.TryParse(txtActualCash.Text, actual)
-            Dim expected As Double = activeShift.OpeningCash + activeShift.CashSales - activeShift.TotalExpenses
+            Dim expected As Double = activeShift.ExpectedDrawer
             Dim variance As Double = actual - expected
 
             If variance = 0 Then
@@ -362,7 +363,7 @@ Namespace SalonPOS.Forms
 
             shiftRepo.CloseShift(activeShift.Id, actual)
             activeShift.ActualCash = actual
-            activeShift.Variance = actual - (activeShift.OpeningCash + activeShift.CashSales - activeShift.TotalExpenses)
+            activeShift.Variance = actual - activeShift.ExpectedDrawer
             activeShift.Status = ShiftStatus.CLOSED
             activeShift.EndedAt = DateTime.Now
 

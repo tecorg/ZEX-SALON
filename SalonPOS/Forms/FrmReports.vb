@@ -31,6 +31,8 @@ Namespace SalonPOS.Forms
 
         ' DataGrids
         Private dgvSales As DataGridView
+        Private pnlSalesContainer As Panel
+        Private btnReturnSale As Button
         Private dgvServices As DataGridView
         Private dgvShifts As DataGridView
 
@@ -133,6 +135,7 @@ Namespace SalonPOS.Forms
 
             dgvSales = CreateReportGrid()
             dgvServices = CreateReportGrid()
+            InitializeSalesTab()
 
             ' Initialize Custom Tab Panels
             InitializeExpensesTab()
@@ -144,7 +147,7 @@ Namespace SalonPOS.Forms
             Me.Controls.Add(pnlTabHeader)
 
             ' Default show Sales tab
-            ShowTabContent(btnTabSales, dgvSales)
+            ShowTabContent(btnTabSales, pnlSalesContainer)
         End Sub
 
         ' =========================================================================
@@ -424,6 +427,7 @@ Namespace SalonPOS.Forms
                         LEFT JOIN SaleItems si ON e.Id = si.EmployeeId
                         LEFT JOIN Sales s ON si.SaleId = s.Id
                         WHERE s.CreatedAt >= @fromDate AND s.CreatedAt <= @toDate
+                          AND s.Id NOT IN (SELECT SaleId FROM SaleReturns)
                     "
                     cmd.Parameters.AddWithValue("@fromDate", dtpEmpFromDate.Value.ToString("yyyy-MM-dd 00:00:00"))
                     cmd.Parameters.AddWithValue("@toDate", dtpEmpToDate.Value.ToString("yyyy-MM-dd 23:59:59"))
@@ -699,7 +703,55 @@ Namespace SalonPOS.Forms
         End Function
 
         Private Sub OnTabSalesClicked(sender As Object, e As EventArgs)
-            ShowTabContent(btnTabSales, dgvSales)
+            ShowTabContent(btnTabSales, pnlSalesContainer)
+            LoadSalesReport()
+        End Sub
+
+        ' =========================================================================
+        ' مبيعات اليوم + مرتجع فاتورة كاملة (مدير/مشرف، ولو مفعّل من الإعدادات)
+        ' =========================================================================
+        Private Sub InitializeSalesTab()
+            pnlSalesContainer = New Panel With {.Dock = DockStyle.Fill, .BackColor = ThemeManager.Background}
+            Dim bar As New FlowLayoutPanel With {
+                .Dock = DockStyle.Top, .Height = 48, .RightToLeft = RightToLeft.Yes, .FlowDirection = FlowDirection.LeftToRight,
+                .WrapContents = False, .BackColor = ThemeManager.Background, .Padding = New Padding(0, 4, 0, 4)
+            }
+            btnReturnSale = New Button With {.Text = "↩ مرتجع الفاتورة المحددة", .Width = 220, .Height = 38, .Font = UIStyleHelper.FontBold, .Margin = New Padding(4, 2, 4, 4)}
+            UIStyleHelper.ApplyButtonFlatWithBorder(btnReturnSale, ThemeManager.SurfaceLight, ThemeManager.DangerColor, ThemeManager.DangerColor, 1)
+            AddHandler btnReturnSale.Click, AddressOf OnReturnSaleClicked
+            btnReturnSale.Visible = SaleReturnRepository.CanReturn()
+            bar.Controls.Add(btnReturnSale)
+            dgvSales.Dock = DockStyle.Fill
+            pnlSalesContainer.Controls.Add(dgvSales)
+            pnlSalesContainer.Controls.Add(bar)
+        End Sub
+
+        Private Sub OnReturnSaleClicked(sender As Object, e As EventArgs)
+            If dgvSales.CurrentRow Is Nothing OrElse dgvSales.CurrentRow.Cells("Id").Value Is Nothing Then
+                MessageBox.Show("اختار الفاتورة من الجدول الأول.", "مرتجع", MessageBoxButtons.OK, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1, MessageBoxOptions.RightAlign Or MessageBoxOptions.RtlReading)
+                Return
+            End If
+            Dim saleId = Convert.ToInt32(dgvSales.CurrentRow.Cells("Id").Value)
+            Dim inv = Convert.ToString(dgvSales.CurrentRow.Cells("رقم الفاتورة").Value)
+            Dim total = Convert.ToDouble(dgvSales.CurrentRow.Cells("الصافي المسدد").Value)
+            Dim how = Convert.ToString(dgvSales.CurrentRow.Cells("طريقة الدفع").Value)
+            Dim reason = Microsoft.VisualBasic.Interaction.InputBox(
+                $"مرتجع الفاتورة {inv} بالكامل ({total:N2} ج.م — {how})." & Environment.NewLine &
+                If(how = "CASH", "الفلوس هتخرج كاش من درج الوردية المفتوحة.", "الفلوس هترجع بنفس طريقة الدفع (مش من الدرج).") & Environment.NewLine & Environment.NewLine &
+                "اكتب سبب المرتجع:", "مرتجع فاتورة", "")
+            If String.IsNullOrWhiteSpace(reason) Then Return
+            Dim err As String
+            Try
+                err = SaleReturnRepository.ReturnSale(saleId, reason)
+            Catch ex As Exception
+                err = "ماقدرناش نسجل المرتجع: " & ex.Message
+            End Try
+            If err IsNot Nothing Then
+                MessageBox.Show(err, "مرتجع", MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, MessageBoxOptions.RightAlign Or MessageBoxOptions.RtlReading)
+                Return
+            End If
+            MessageBox.Show($"اتسجل مرتجع الفاتورة {inv}.", "مرتجع", MessageBoxButtons.OK, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1, MessageBoxOptions.RightAlign Or MessageBoxOptions.RtlReading)
+            LoadSalesReport()
         End Sub
 
         Private Sub OnTabExpensesClicked(sender As Object, e As EventArgs)
@@ -730,15 +782,18 @@ Namespace SalonPOS.Forms
             Using conn = DbConnectionFactory.CreateConnection()
                 Using cmd = conn.CreateCommand()
                     cmd.CommandText = "
-                        SELECT s.InvoiceNumber AS 'رقم الفاتورة',
+                        SELECT s.Id AS 'Id',
+                               s.InvoiceNumber AS 'رقم الفاتورة',
                                s.CreatedAt AS 'التاريخ والوقت',
                                e.Name AS 'الموظف',
                                IFNULL(c.Name, 'عميل نقدي') AS 'العميل',
                                s.SubTotal AS 'المجموع',
                                s.Discount AS 'الخصم',
                                s.TotalAmount AS 'الصافي المسدد',
-                               s.PaymentMethod AS 'طريقة الدفع'
+                               s.PaymentMethod AS 'طريقة الدفع',
+                               CASE WHEN r.Id IS NULL THEN '' ELSE '↩ مرتجع' END AS 'الحالة'
                         FROM Sales s
+                        LEFT JOIN SaleReturns r ON r.SaleId = s.Id
                         INNER JOIN Employees e ON s.EmployeeId = e.Id
                         LEFT JOIN Customers c ON s.CustomerId = c.Id
                         WHERE date(s.CreatedAt) = date('now', 'localtime')
@@ -747,6 +802,7 @@ Namespace SalonPOS.Forms
                     Dim dt As New DataTable()
                     dt.Load(cmd.ExecuteReader())
                     dgvSales.DataSource = dt
+                    If dgvSales.Columns.Contains("Id") Then dgvSales.Columns("Id").Visible = False
                 End Using
             End Using
         End Sub
@@ -760,6 +816,7 @@ Namespace SalonPOS.Forms
                                SUM(si.SubTotal) AS 'إجمالي الإيراد'
                         FROM SaleItems si
                         INNER JOIN Sales s ON si.SaleId = s.Id AND date(s.CreatedAt) = date('now', 'localtime')
+                            AND s.Id NOT IN (SELECT SaleId FROM SaleReturns)
                         GROUP BY si.ServiceName
                         ORDER BY SUM(si.Quantity) DESC;
                     "
@@ -805,7 +862,7 @@ Namespace SalonPOS.Forms
                 Dim varStr As String = If(sh.Variance.HasValue, $"{sh.Variance.Value:N2} ج.م", "-")
                 Dim statusStr As String = If(sh.Status = ShiftStatus.OPEN, "مفتوحة ⏳", "مغلقة 🔒")
 
-                Dim expectedCash As Double = sh.OpeningCash + sh.CashSales - sh.TotalExpenses
+                Dim expectedCash As Double = sh.ExpectedDrawer
 
                 dt.Rows.Add(
                     sh.Id,

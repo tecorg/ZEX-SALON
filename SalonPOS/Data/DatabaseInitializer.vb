@@ -17,6 +17,15 @@ Namespace SalonPOS.Data
         End Sub
 
         Private Shared Sub EnsureMigrations(conn As SQLiteConnection)
+            ' كاش المرتجعات اللي خرج من درج الوردية
+            Try
+                Using cmd = conn.CreateCommand()
+                    cmd.CommandText = "ALTER TABLE Shifts ADD COLUMN CashRefunds REAL NOT NULL DEFAULT 0.0;"
+                    cmd.ExecuteNonQuery()
+                End Using
+            Catch
+            End Try
+
             Try
                 Using cmd = conn.CreateCommand()
                     cmd.CommandText = "ALTER TABLE Users ADD COLUMN PermissionsJson TEXT NULL;"
@@ -195,6 +204,18 @@ Namespace SalonPOS.Data
                 Variance REAL NULL,
                 Status TEXT NOT NULL CHECK(Status IN ('OPEN', 'CLOSED')),
                 FOREIGN KEY(UserId) REFERENCES Users(Id)
+            );
+
+            -- مرتجع فاتورة كاملة (مرة واحدة لكل فاتورة): الفلوس بترجع بنفس طريقة الدفع، والكاش بيخرج من درج الوردية المفتوحة
+            CREATE TABLE IF NOT EXISTS SaleReturns (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                SaleId INTEGER NOT NULL UNIQUE,
+                Amount REAL NOT NULL,
+                RefundMethod TEXT NOT NULL,
+                Reason TEXT NULL,
+                ShiftId INTEGER NOT NULL,
+                CreatedByUserId INTEGER NOT NULL,
+                CreatedAt TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS Sales (

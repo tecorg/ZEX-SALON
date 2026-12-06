@@ -26,7 +26,15 @@ Namespace SalonPOS.Models
         Public Property CardSales As Double = 0.0
         Public Property TransferSales As Double = 0.0
         Public Property TotalExpenses As Double = 0.0
+        Public Property CashRefunds As Double = 0.0
         Public Property ExpectedCash As Double = 0.0
+
+        ''' <summary>المتوقع في الدرج دلوقتي: الافتتاحي + كاش المبيعات − المصروفات − كاش المرتجعات</summary>
+        Public ReadOnly Property ExpectedDrawer As Double
+            Get
+                Return OpeningCash + CashSales - TotalExpenses - CashRefunds
+            End Get
+        End Property
         Public Property ActualCash As Double?
         Public Property Variance As Double?
         Public Property Status As ShiftStatus = ShiftStatus.OPEN

@@ -141,6 +141,7 @@ Namespace SalonPOS.Forms
 
         Private txtTaxRate As TextBox
         Private chkEnableTax As CheckBox
+        Private chkEnableReturns As CheckBox
         Private cboPrinters As ComboBox
 
         Private btnSaveSettings As Button
@@ -344,8 +345,8 @@ Namespace SalonPOS.Forms
             ' -----------------------------------------------------------------
             Dim cardTax As New GroupBox With {
                 .Dock = DockStyle.Top,
-                .Height = 110,
-                .Text = "  إعدادات الضريبة والعمل بدون ضريبة  ",
+                .Height = 150,
+                .Text = "  إعدادات الضريبة والمرتجعات  ",
                 .Font = KufamFontManager.GetSemiBold(12.0F),
                 .ForeColor = ThemeManager.AmberGlow,
                 .BackColor = ThemeManager.Surface,
@@ -357,7 +358,7 @@ Namespace SalonPOS.Forms
                 .Dock = DockStyle.Fill,
                 .RightToLeft = RightToLeft.Yes,
                 .FlowDirection = FlowDirection.LeftToRight,
-                .WrapContents = False,
+                .WrapContents = True,
                 .BackColor = ThemeManager.Surface,
                 .Padding = New Padding(8, 12, 8, 8)
             }
@@ -400,6 +401,16 @@ Namespace SalonPOS.Forms
             flowTax.Controls.Add(chkEnableTax)
             flowTax.Controls.Add(lblTaxLabel)
             flowTax.Controls.Add(txtTaxRate)
+            flowTax.SetFlowBreak(txtTaxRate, True)
+            chkEnableReturns = New CheckBox With {
+                .Text = "السماح بمرتجع الفواتير من التقارير (للمدير والمشرف بس)",
+                .AutoSize = True,
+                .Font = KufamFontManager.GetSemiBold(11.5F),
+                .ForeColor = ThemeManager.TextColor,
+                .Checked = True,
+                .Margin = New Padding(4, 6, 24, 4)
+            }
+            flowTax.Controls.Add(chkEnableReturns)
             cardTax.Controls.Add(flowTax)
 
             ' Spacer
@@ -601,6 +612,7 @@ Namespace SalonPOS.Forms
             txtFooterMsg.Text = If(currentSettings.FooterMessage, "")
             txtTaxRate.Text = currentSettings.DefaultTaxRate.ToString("N1")
             chkEnableTax.Checked = currentSettings.EnableTax
+            chkEnableReturns.Checked = currentSettings.EnableSaleReturns
             txtTaxRate.Enabled = currentSettings.EnableTax
             txtTaxRate.BackColor = If(currentSettings.EnableTax, Color.White, Color.FromArgb(240, 244, 248))
 
@@ -658,6 +670,7 @@ Namespace SalonPOS.Forms
             currentSettings.Currency = If(String.IsNullOrWhiteSpace(txtCurrency.Text), "ج.م", txtCurrency.Text.Trim())
             currentSettings.FooterMessage = txtFooterMsg.Text.Trim()
             currentSettings.EnableTax = chkEnableTax.Checked
+            currentSettings.EnableSaleReturns = chkEnableReturns.Checked
             currentSettings.SelectedPrinterName = cboPrinters.SelectedItem.ToString()
             currentSettings.EnableSecondaryBackup = chkEnableSecondaryBackup.Checked
             currentSettings.SecondaryBackupPath = txtSecondaryBackupPath.Text.Trim()

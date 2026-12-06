@@ -535,7 +535,8 @@ SELECT IFNULL(SUM(si.SubTotal), 0) AS TotalSales,
        IFNULL(SUM(si.EmployeeCommissionAmount), 0) AS TotalCommission
 FROM SaleItems si
 INNER JOIN Sales s ON si.SaleId = s.Id
-WHERE si.EmployeeId = @empId AND substr(s.CreatedAt, 1, 7) = @ym;
+WHERE si.EmployeeId = @empId AND substr(s.CreatedAt, 1, 7) = @ym
+  AND s.Id NOT IN (SELECT SaleId FROM SaleReturns);
 "
                     cmd.Parameters.AddWithValue("@empId", employeeId)
                     cmd.Parameters.AddWithValue("@ym", yearMonth)

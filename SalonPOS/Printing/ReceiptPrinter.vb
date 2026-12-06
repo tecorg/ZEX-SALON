@@ -255,10 +255,14 @@ Namespace SalonPOS.Printing
                     y += 18.0F
                     g.DrawString($"إجمالي المصروفات: -{_shiftToPrint.TotalExpenses:N2} {curr}", fontBody, Brushes.Black, leftMargin, y)
                     y += 20.0F
+                    If _shiftToPrint.CashRefunds > 0 Then
+                        g.DrawString($"كاش المرتجعات: -{_shiftToPrint.CashRefunds:N2} {curr}", fontBody, Brushes.Black, leftMargin, y)
+                        y += 20.0F
+                    End If
                     g.DrawString("----------------------------------------", fontBody, Brushes.Black, leftMargin, y)
                     y += 18.0F
 
-                    Dim expCash As Double = _shiftToPrint.OpeningCash + _shiftToPrint.CashSales - _shiftToPrint.TotalExpenses
+                    Dim expCash As Double = _shiftToPrint.ExpectedDrawer
                     Dim actCash As Double = If(_shiftToPrint.ActualCash.HasValue, _shiftToPrint.ActualCash.Value, expCash)
                     Dim varCash As Double = If(_shiftToPrint.Variance.HasValue, _shiftToPrint.Variance.Value, 0.0)
 

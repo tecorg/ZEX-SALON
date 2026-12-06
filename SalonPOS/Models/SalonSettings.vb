@@ -12,6 +12,8 @@ Namespace SalonPOS.Models
         Public Property SelectedPrinterName As String = "(طابعة النظام الافتراضية)"
         Public Property SecondaryBackupPath As String = ""
         Public Property EnableSecondaryBackup As Boolean = False
+        ''' <summary>مرتجع الفواتير من التقارير (للمدير والمشرف بس)</summary>
+        Public Property EnableSaleReturns As Boolean = True
     End Class
 
 End Namespace

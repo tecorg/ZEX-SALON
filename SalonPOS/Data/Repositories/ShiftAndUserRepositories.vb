@@ -12,7 +12,7 @@ Namespace SalonPOS.Data.Repositories
                 Using cmd = conn.CreateCommand()
                     cmd.CommandText = "
                         SELECT s.Id, s.UserId, u.DisplayName AS UserName, s.StartedAt, s.EndedAt, s.OpeningCash,
-                               s.CashSales, s.CardSales, s.TransferSales, s.TotalExpenses, s.ExpectedCash,
+                               s.CashSales, s.CardSales, s.TransferSales, s.TotalExpenses, s.CashRefunds, s.ExpectedCash,
                                s.ActualCash, s.Variance, s.Status
                         FROM Shifts s
                         INNER JOIN Users u ON s.UserId = u.Id
@@ -53,7 +53,7 @@ Namespace SalonPOS.Data.Repositories
                 Dim activeShift = GetShiftById(conn, shiftId)
                 If activeShift Is Nothing Then Return
 
-                Dim expectedCash As Double = activeShift.OpeningCash + activeShift.CashSales - activeShift.TotalExpenses
+                Dim expectedCash As Double = activeShift.ExpectedDrawer
                 Dim variance As Double = actualCash - expectedCash
 
                 Using cmd = conn.CreateCommand()
@@ -86,7 +86,7 @@ Namespace SalonPOS.Data.Repositories
                 Using cmd = conn.CreateCommand()
                     Dim sql As String = "
                         SELECT s.Id, s.UserId, u.DisplayName AS UserName, s.StartedAt, s.EndedAt, s.OpeningCash,
-                               s.CashSales, s.CardSales, s.TransferSales, s.TotalExpenses, s.ExpectedCash,
+                               s.CashSales, s.CardSales, s.TransferSales, s.TotalExpenses, s.CashRefunds, s.ExpectedCash,
                                s.ActualCash, s.Variance, s.Status
                         FROM Shifts s
                         INNER JOIN Users u ON s.UserId = u.Id
@@ -126,7 +126,7 @@ Namespace SalonPOS.Data.Repositories
             Using cmd = conn.CreateCommand()
                 cmd.CommandText = "
                     SELECT s.Id, s.UserId, u.DisplayName AS UserName, s.StartedAt, s.EndedAt, s.OpeningCash,
-                           s.CashSales, s.CardSales, s.TransferSales, s.TotalExpenses, s.ExpectedCash,
+                           s.CashSales, s.CardSales, s.TransferSales, s.TotalExpenses, s.CashRefunds, s.ExpectedCash,
                            s.ActualCash, s.Variance, s.Status
                     FROM Shifts s
                     INNER JOIN Users u ON s.UserId = u.Id
@@ -157,6 +157,7 @@ Namespace SalonPOS.Data.Repositories
                 .CardSales = DbConnectionFactory.ToDbl(reader("CardSales")),
                 .TransferSales = DbConnectionFactory.ToDbl(reader("TransferSales")),
                 .TotalExpenses = DbConnectionFactory.ToDbl(reader("TotalExpenses")),
+                .CashRefunds = DbConnectionFactory.ToDbl(reader("CashRefunds")),
                 .ExpectedCash = DbConnectionFactory.ToDbl(reader("ExpectedCash")),
                 .Status = sStatus
             }

@@ -39,6 +39,8 @@ Namespace SalonPOS.Data.Repositories
                                     s.SecondaryBackupPath = val
                                 Case "EnableSecondaryBackup"
                                     Boolean.TryParse(val, s.EnableSecondaryBackup)
+                                Case "EnableSaleReturns"
+                                    Boolean.TryParse(val, s.EnableSaleReturns)
                             End Select
                         End While
                     End Using
@@ -63,6 +65,7 @@ Namespace SalonPOS.Data.Repositories
                         SaveSingleSetting(conn, trans, "SelectedPrinterName", If(s.SelectedPrinterName, "(طابعة النظام الافتراضية)"))
                         SaveSingleSetting(conn, trans, "SecondaryBackupPath", If(s.SecondaryBackupPath, ""))
                         SaveSingleSetting(conn, trans, "EnableSecondaryBackup", s.EnableSecondaryBackup.ToString())
+                        SaveSingleSetting(conn, trans, "EnableSaleReturns", s.EnableSaleReturns.ToString())
 
                         trans.Commit()
                     Catch

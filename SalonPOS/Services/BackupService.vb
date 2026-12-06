@@ -93,6 +93,7 @@ Namespace SalonPOS.Services
                         Using cmd = conn.CreateCommand()
                             cmd.Transaction = trans
                             cmd.CommandText = "
+DELETE FROM SaleReturns;
 DELETE FROM SaleItemExtras;
 DELETE FROM SaleItems;
 DELETE FROM Sales;
@@ -106,7 +107,7 @@ DELETE FROM ActivityLogs;
 DELETE FROM EmployeeAttendance;
 DELETE FROM EmployeeAdvances;
 DELETE FROM EmployeePayrolls;
-DELETE FROM sqlite_sequence WHERE name IN ('Sales', 'SaleItems', 'SaleItemExtras', 'Shifts', 'Expenses', 'ChairSessions', 'ChairSessionItems', 'ChairSessionItemExtras', 'Customers', 'ActivityLogs', 'EmployeeAttendance', 'EmployeeAdvances', 'EmployeePayrolls');
+DELETE FROM sqlite_sequence WHERE name IN ('SaleReturns', 'Sales', 'SaleItems', 'SaleItemExtras', 'Shifts', 'Expenses', 'ChairSessions', 'ChairSessionItems', 'ChairSessionItemExtras', 'Customers', 'ActivityLogs', 'EmployeeAttendance', 'EmployeeAdvances', 'EmployeePayrolls');
 "
                             cmd.ExecuteNonQuery()
                         End Using
